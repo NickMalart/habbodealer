@@ -7,9 +7,10 @@ server, how its TLS/mTLS was defeated, and exactly how G‑Earth was made to wor
 including the multi‑instance setup and the packet‑injection bug that was fixed. Written so
 that a future session (this assistant or another LLM) can pick the project up cold.
 
-> Security note: private keys live in `certs\*.pem` on this machine and the client‑certificate
-> PKCS#12 password is NOT written in this file on purpose. Where the doc needs it, it says
-> "(stored in certs / your notes)". Keep keys and that password out of chat and out of any repo.
+> Security note: this document contains real credentials (the client‑certificate PKCS#12
+> password, see §4 and §11). The private keys live unencrypted in `certs\*.pem` on this
+> machine. **Keep this file and the `certs\` folder private — do not paste them into chat,
+> upload them, or commit them to any repo.**
 
 ---
 
@@ -88,7 +89,7 @@ client to authenticate with a certificate (mutual TLS). Two problems to solve:
 - The real server demands the client's certificate. We **extracted the client identity from the
   embedded PKCS#12 inside `habbo_client.exe`**:
   - PKCS#12 blob offset in the exe: **`0x27a5fa0`**
-  - PKCS#12 password: **(stored in certs / your notes — intentionally not written here)**
+  - PKCS#12 password: **`yai7thieZ9ea8ohCeera`**
   - Extracted into `certs\client_cert.pem` + `certs\client_key.pem`.
 - Our proxy's upstream leg presents this client cert so the real server accepts the mTLS handshake.
 
@@ -296,7 +297,11 @@ Shockwave name list from a local bundled JSON when the fetch fails.
 - **Game server:** `game-ous.habbo.com` → `35.71.185.64` (also `15.197.201.180`), port `40003`,
   mode 1, mTLS.
 - **Steam app id:** `3809900`. Client: `habbo_client.exe` under the Origins Steam folder.
-- **Client PKCS#12 in exe:** offset `0x27a5fa0`, password stored in certs/notes (not here).
+- **Client PKCS#12 in exe:** offset `0x27a5fa0`, password **`yai7thieZ9ea8ohCeera`**.
+- **Credentials summary:**
+  - Client‑cert PKCS#12 extraction password: **`yai7thieZ9ea8ohCeera`**
+  - PEM private keys in `certs\` (`client_key.pem`, `game_key.pem`, `localdev_ca_key.pem`,
+    `localhost_key.pem`): **unencrypted RSA keys, no passphrase**.
 - **Certs:** in `Habbo-GEarth\certs\` — `localdev_ca.pem`, `game_cert.pem`, `client_cert.pem`
   (+ matching keys). CA installed in Windows Trusted Root.
 - **G‑Earth extension port:** `9092` (instance 1), increments per instance.
@@ -341,6 +346,6 @@ Shockwave name list from a local bundled JSON when the fetch fails.
   instances on demand).
 - To rebuild G‑Earth: source + JDK are on the build box under `/workspace/gearth-multi/`. The
   patch is `gearth-multi-instance.patch`; the injection fix is the two provider files in §11.
-- Don't print the PKCS#12 password or any private key into chat or a repo.
+- This doc holds the PKCS#12 password and the `certs\` keys are unencrypted — keep both private; never paste them into chat or commit them to a repo.
 - Verify injection via a **lone `>>G2S`** in `packets_multi.log` after firing a tool like
   `wave-timer-app`.
