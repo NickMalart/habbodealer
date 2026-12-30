@@ -8971,7 +8971,14 @@ func parseUsers28Int(raw string) int {
 }
 
 func handleUsers28Packet(a *App, e *g.Intercept) {
-	if e.Packet.Header.Dir != g.In || e.Packet.Header.Value != 28 {
+	if e.Packet.Header.Dir != g.In {
+		return
+	}
+	if e.Packet.Header.Value == 29 {
+		handleUserLogout29Packet(a, e)
+		return
+	}
+	if e.Packet.Header.Value != 28 {
 		return
 	}
 
@@ -8984,24 +8991,18 @@ func handleUsers28Packet(a *App, e *g.Intercept) {
 	changed := make([]string, 0)
 
 	users28Mu.Lock()
-	// Header 28 is a complete room snapshot. Replace the indexes so users
-	// who leave or whose room IDs change cannot leave stale malformed names.
-	clear(users28Canonical)
-	clear(users28ByToken)
-	clear(users28ByIndex)
-	clear(users28ByTradeID)
+	// Keystone sends incremental USERS[28] packets (e.g. existing room users
+	// followed milliseconds later by a single-user packet for the joining user).
+	// Merge updates into the room cache instead of wiping existing users; full
+	// resets happen on ROOM_READY / FLATINFO[54] and departures on LOGOUT[29].
 	for _, u := range parsed.Users {
-		u.Username = normalizeUsers28Name(u.Username, u.TokenHex)
-		username := strings.TrimSpace(u.Username)
+		u.Username = strings.TrimSpace(u.Username)
+		username := u.Username
 		if username == "" {
 			continue
 		}
 
-		// Compute a canonical key by stripping known token prefixes where possible.
-		canonical := strings.ToLower(strings.TrimSpace(normalizeUsers28Name(u.Username, u.TokenHex)))
-		if canonical == "" {
-			canonical = strings.ToLower(username)
-		}
+		canonical := strings.ToLower(username)
 
 		oldUser, exists := users28Canonical[canonical]
 		if !exists {
@@ -9010,7 +9011,7 @@ func handleUsers28Packet(a *App, e *g.Intercept) {
 			if token := strings.TrimSpace(u.TokenHex); token != "" {
 				users28ByToken[token] = u
 			}
-			if u.ChatID > 0 {
+			if u.ChatID >= 0 && strings.TrimSpace(u.ChatIDRaw) != "" {
 				users28ByIndex[u.ChatID] = u
 			}
 			if u.TradeID > 0 {
@@ -9029,12 +9030,27 @@ func handleUsers28Packet(a *App, e *g.Intercept) {
 			continue
 		}
 
+		// Clean up stale secondary index keys if IDs changed for this user.
+		if oldTok := strings.TrimSpace(oldUser.TokenHex); oldTok != "" && oldTok != strings.TrimSpace(u.TokenHex) {
+			delete(users28ByToken, oldTok)
+		}
+		if strings.TrimSpace(oldUser.ChatIDRaw) != "" && oldUser.ChatID != u.ChatID {
+			if cur, ok := users28ByIndex[oldUser.ChatID]; ok && strings.EqualFold(cur.Username, oldUser.Username) {
+				delete(users28ByIndex, oldUser.ChatID)
+			}
+		}
+		if oldUser.TradeID > 0 && oldUser.TradeID != u.TradeID {
+			if cur, ok := users28ByTradeID[oldUser.TradeID]; ok && strings.EqualFold(cur.Username, oldUser.Username) {
+				delete(users28ByTradeID, oldUser.TradeID)
+			}
+		}
+
 		// Significant change: update canonical record and associated indexes.
 		users28Canonical[canonical] = u
 		if token := strings.TrimSpace(u.TokenHex); token != "" {
 			users28ByToken[token] = u
 		}
-		if u.ChatID > 0 {
+		if u.ChatID >= 0 && strings.TrimSpace(u.ChatIDRaw) != "" {
 			users28ByIndex[u.ChatID] = u
 		}
 		if u.TradeID > 0 {
@@ -9057,6 +9073,44 @@ func handleUsers28Packet(a *App, e *g.Intercept) {
 	}
 
 	a.emitRoomIdentityUpdate()
+}
+
+func handleUserLogout29Packet(a *App, e *g.Intercept) {
+	raw := strings.TrimSpace(string(e.Packet.Data))
+	if raw == "" {
+		return
+	}
+	chatID, err := strconv.Atoi(raw)
+	if err != nil {
+		return
+	}
+
+	var removedName string
+	users28Mu.Lock()
+	if u, ok := users28ByIndex[chatID]; ok {
+		removedName = u.Username
+		delete(users28ByIndex, chatID)
+		canonical := strings.ToLower(strings.TrimSpace(u.Username))
+		if cur, exists := users28Canonical[canonical]; exists && cur.ChatID == chatID {
+			delete(users28Canonical, canonical)
+		}
+		if tok := strings.TrimSpace(u.TokenHex); tok != "" {
+			if cur, exists := users28ByToken[tok]; exists && cur.ChatID == chatID {
+				delete(users28ByToken, tok)
+			}
+		}
+		if u.TradeID > 0 {
+			if cur, exists := users28ByTradeID[u.TradeID]; exists && cur.ChatID == chatID {
+				delete(users28ByTradeID, u.TradeID)
+			}
+		}
+	}
+	users28Mu.Unlock()
+
+	if removedName != "" {
+		a.AddLogMsg(fmt.Sprintf("[ROOM_USERS] left: %s (chat_id=%d)", removedName, chatID))
+		a.emitRoomIdentityUpdate()
+	}
 }
 
 func clearRoomUserCaches(a *App) {

@@ -8,7 +8,7 @@ import (
 )
 
 var (
-	figureRegex          = regexp.MustCompile(`^(hr|hd|ch|lg|sh|ea|ha|fa|ca|wa)-\d+-\d+`)
+	figureRegex          = regexp.MustCompile(`^(hr|hd|ch|lg|sh|ea|ha|fa|ca|wa|he|cc|cp)-\d+-\d+`)
 	mottoSkipRegex       = regexp.MustCompile(`^[A-Z]{3,4}\d`)
 	alphaLowerUpperRegex = regexp.MustCompile(`^[a-z]+[A-Z]$`)
 )
@@ -18,11 +18,13 @@ type rawField struct {
 	str string
 }
 
+// cleanASCII preserves printable ASCII and 0x7F because Shockwave/Keystone
+// VL64 continuation bytes span 0x40..0x7F.
 func cleanASCII(data []byte) string {
 	var sb strings.Builder
 	sb.Grow(len(data))
 	for _, b := range data {
-		if b >= 32 && b <= 126 {
+		if b >= 32 && b <= 127 {
 			sb.WriteByte(b)
 		}
 	}
@@ -65,7 +67,7 @@ func vl64ChunkLength(text string) int {
 	return length
 }
 
-func decodeVL64(chunk string) int {
+func decodeVL64Bytes(chunk []byte) int {
 	if len(chunk) == 0 {
 		return 0
 	}
@@ -90,12 +92,16 @@ func decodeVL64(chunk string) int {
 	return value
 }
 
+func decodeVL64(chunk string) int {
+	return decodeVL64Bytes([]byte(chunk))
+}
+
 func prefixCountFromLiveBlock(text string) int {
 	if len(text) == 0 {
 		return 3
 	}
 	if vl64ChunkLength(text) == 2 {
-		return 5
+		return 6
 	}
 	return 3
 }
@@ -190,9 +196,213 @@ func extractEntityAndUsername(nameBlock string, nameBlockRaw []byte) (entityID, 
 	return
 }
 
+type users28Reader struct {
+	data []byte
+	pos  int
+}
+
+func (r *users28Reader) readVL64() (int, []byte, bool) {
+	if r.pos >= len(r.data) {
+		return 0, nil, false
+	}
+	first := r.data[r.pos]
+	if first < 0x40 || first > 0x7F {
+		return 0, nil, false
+	}
+	totalBytes := int((first >> 3) & 7)
+	if totalBytes <= 0 || totalBytes > 6 {
+		return 0, nil, false
+	}
+	if r.pos+totalBytes > len(r.data) {
+		return 0, nil, false
+	}
+	raw := r.data[r.pos : r.pos+totalBytes]
+	for i := 1; i < totalBytes; i++ {
+		if raw[i] < 0x40 || raw[i] > 0x7F {
+			return 0, nil, false
+		}
+	}
+	r.pos += totalBytes
+	return decodeVL64Bytes(raw), raw, true
+}
+
+func (r *users28Reader) readString() (string, bool) {
+	if r.pos > len(r.data) {
+		return "", false
+	}
+	for i := r.pos; i < len(r.data); i++ {
+		if r.data[i] == 0x02 {
+			s := string(r.data[r.pos:i])
+			r.pos = i + 1
+			return s, true
+		}
+	}
+	return "", false
+}
+
+// parseUsers28Keystone parses the sequential Keystone USERS[28] wire layout:
+//
+//	count (VL64)
+//	for each entity:
+//	  chatID (VL64)
+//	  tradeID (VL64)
+//	  username, figure, sex, motto (0x02-terminated strings)
+//	  x (VL64), y (VL64), z (0x02-terminated string)
+//	  poolFigure, badge (0x02-terminated strings)
+//	  entityType (VL64), std1, std2 (0x02-terminated strings)
+//	  v1, v2, v3 (VL64)
+//	  hasTitle (VL64) -> if != 0: titleKey, titleDisplay (0x02-terminated strings)
+//	  hasExtra (VL64) -> if != 0: extra (0x02-terminated string)
+func parseUsers28Keystone(packet []byte) ([]ParsedUsers28User, bool) {
+	data := packet
+	if len(data) >= 2 && data[0] == '@' && data[1] == '\\' {
+		data = data[2:]
+	}
+	if len(data) == 0 {
+		return nil, false
+	}
+
+	r := &users28Reader{data: data}
+	count, _, ok := r.readVL64()
+	if !ok || count < 0 || count > 500 {
+		return nil, false
+	}
+	if count == 0 {
+		return []ParsedUsers28User{}, true
+	}
+
+	users := make([]ParsedUsers28User, 0, count)
+	for i := 0; i < count; i++ {
+		entityStart := r.pos
+		chatID, chatRaw, ok := r.readVL64()
+		if !ok {
+			return nil, false
+		}
+		tradeID, tradeRaw, ok := r.readVL64()
+		if !ok {
+			return nil, false
+		}
+		username, ok := r.readString()
+		if !ok {
+			return nil, false
+		}
+		nameBlockEnd := r.pos - 1 // exclude 0x02 delimiter
+
+		figure, ok := r.readString()
+		if !ok {
+			return nil, false
+		}
+		sex, ok := r.readString()
+		if !ok {
+			return nil, false
+		}
+		motto, ok := r.readString()
+		if !ok {
+			return nil, false
+		}
+		if _, _, ok := r.readVL64(); !ok { // x
+			return nil, false
+		}
+		if _, _, ok := r.readVL64(); !ok { // y
+			return nil, false
+		}
+		if _, ok := r.readString(); !ok { // z
+			return nil, false
+		}
+		if _, ok := r.readString(); !ok { // poolFigure
+			return nil, false
+		}
+		if _, ok := r.readString(); !ok { // badge
+			return nil, false
+		}
+		if _, _, ok := r.readVL64(); !ok { // entityType
+			return nil, false
+		}
+		if _, ok := r.readString(); !ok { // std1
+			return nil, false
+		}
+		if _, ok := r.readString(); !ok { // std2
+			return nil, false
+		}
+		if _, _, ok := r.readVL64(); !ok { // v1
+			return nil, false
+		}
+		if _, _, ok := r.readVL64(); !ok { // v2
+			return nil, false
+		}
+		if _, _, ok := r.readVL64(); !ok { // v3
+			return nil, false
+		}
+		hasTitle, _, ok := r.readVL64()
+		if !ok {
+			return nil, false
+		}
+		if hasTitle != 0 {
+			if _, ok := r.readString(); !ok { // titleKey
+				return nil, false
+			}
+			if _, ok := r.readString(); !ok { // titleDisplay
+				return nil, false
+			}
+		}
+		hasExtra, _, ok := r.readVL64()
+		if !ok {
+			return nil, false
+		}
+		if hasExtra != 0 {
+			if _, ok := r.readString(); !ok { // extra
+				return nil, false
+			}
+		}
+
+		cleanName := strings.TrimSpace(username)
+		if cleanName == "" {
+			continue
+		}
+
+		tokenHex := ""
+		if len(tradeRaw) > 0 {
+			tokenHex = hex.EncodeToString(tradeRaw)
+		}
+
+		users = append(users, ParsedUsers28User{
+			Username:     cleanName,
+			TradeID:      tradeID,
+			TradeIDRaw:   string(tradeRaw),
+			ChatID:       chatID,
+			ChatIDRaw:    string(chatRaw),
+			EntityID:     string(chatRaw) + string(tradeRaw),
+			Figure:       strings.TrimSpace(figure),
+			Sex:          strings.TrimSpace(sex),
+			Motto:        strings.TrimSpace(motto),
+			TokenHex:     tokenHex,
+			RawNameBlock: string(data[entityStart:nameBlockEnd]),
+		})
+	}
+
+	sortUsers28(users)
+	return users, true
+}
+
+func sortUsers28(users []ParsedUsers28User) {
+	sort.Slice(users, func(i, j int) bool {
+		if users[i].ChatID != users[j].ChatID {
+			return users[i].ChatID < users[j].ChatID
+		}
+		if users[i].TradeID != users[j].TradeID {
+			return users[i].TradeID < users[j].TradeID
+		}
+		return users[i].Username < users[j].Username
+	})
+}
+
 // ParseUsers28 parses raw packet bytes for USERS[28] or SPACENODEUSERS[154]
 // natively in Go without invoking external Python processes.
 func ParseUsers28(packet []byte) ([]ParsedUsers28User, error) {
+	if users, ok := parseUsers28Keystone(packet); ok {
+		return users, nil
+	}
+
 	fields := splitPacketFields(packet)
 	var users []ParsedUsers28User
 
@@ -238,15 +448,6 @@ func ParseUsers28(packet []byte) ([]ParsedUsers28User, error) {
 		})
 	}
 
-	sort.Slice(users, func(i, j int) bool {
-		if users[i].ChatID != users[j].ChatID {
-			return users[i].ChatID < users[j].ChatID
-		}
-		if users[i].TradeID != users[j].TradeID {
-			return users[i].TradeID < users[j].TradeID
-		}
-		return users[i].Username < users[j].Username
-	})
-
+	sortUsers28(users)
 	return users, nil
 }
