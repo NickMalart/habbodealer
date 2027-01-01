@@ -405,9 +405,14 @@
 
         <div style="margin-top:18px;border-top:1px solid rgba(255,255,255,0.04);padding-top:12px;">
           <h3 class="section-subtitle">Dealer Open</h3>
-          <p class="config-intro">Control automatic "Dealer open" announcements and trade-window timeout.</p>
+          <p class="config-intro">Control automatic dealer shouts and trade-window timeout. Both shouts are off by default and saved across restarts.</p>
           <div class="form-group">
-            <label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" v-model="dealerOpenEnabled" /> Enable Dealer Open announcement</label>
+            <label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" v-model="dealerOpenEnabled" /> Enable Dealer Open shout</label>
+            <div style="font-size:11px;opacity:0.65;margin-top:4px;margin-left:22px;">Normally shouts: "You can bet up to X unique items, min-max per item - see my live hand - rollorigins.club"</div>
+          </div>
+          <div class="form-group">
+            <label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" v-model="bankerRedirectShoutEnabled" /> Enable Banker redirect shout (Split Dealer)</label>
+            <div style="font-size:11px;opacity:0.65;margin-top:4px;margin-left:22px;">Normally shouts: "{{ bankerNameInput ? ('Please trade ' + bankerNameInput) : 'Please trade <Banker Name>' }}" (or "Please trade the banker.") when someone trades the dealer.</div>
           </div>
           <div class="form-group">
             <label>Trade window timeout (seconds)</label>
@@ -415,7 +420,7 @@
           </div>
           <div class="form-group">
             <label>Dealer announce interval (seconds)</label>
-            <input type="number" min="1" v-model.number="dealerAnnounceSeconds" />
+            <input type="number" min="1" v-model.number="dealerAnnounceSeconds" :disabled="!dealerOpenEnabled" />
           </div>
           <div style="display:flex;gap:8px;justify-content:center;align-items:center;">
             <button class="save-button" @click="saveDealerOpen">Save</button>
@@ -880,7 +885,8 @@ export default {
       autoShoutNext2: 0,
       autoShoutCountdownTimer2: null,
       // Dealer open UI state
-      dealerOpenEnabled: true,
+      dealerOpenEnabled: false,
+      bankerRedirectShoutEnabled: false,
       dealerTradeSeconds: 45,
       dealerAnnounceSeconds: 45,
       dealerOpenNext: 0,
@@ -1385,18 +1391,21 @@ export default {
         const cfg = await window.go.main.App.SaveDealerOpenConfig(
           !!this.dealerOpenEnabled,
           Number(this.dealerTradeSeconds || 45),
-          Number(this.dealerAnnounceSeconds || 45)
+          Number(this.dealerAnnounceSeconds || 45),
+          !!this.bankerRedirectShoutEnabled
         );
 
         if (typeof cfg === 'string') {
           try {
             const parsed = JSON.parse(cfg || '{}') || {};
             this.dealerOpenEnabled = !!parsed.enabled;
+            this.bankerRedirectShoutEnabled = !!parsed.bankerRedirectShoutEnabled;
             this.dealerTradeSeconds = parsed.tradeSeconds || parsed.seconds || 45;
             this.dealerAnnounceSeconds = parsed.announceSeconds || parsed.seconds || 45;
           } catch (e) {}
         } else if (cfg) {
           this.dealerOpenEnabled = !!cfg.enabled;
+          this.bankerRedirectShoutEnabled = !!cfg.bankerRedirectShoutEnabled;
           this.dealerTradeSeconds = cfg.tradeSeconds || cfg.seconds || 45;
           this.dealerAnnounceSeconds = cfg.announceSeconds || cfg.seconds || 45;
         }
@@ -2140,11 +2149,13 @@ export default {
         try {
           const parsed = JSON.parse(cfg2 || '{}') || {};
           this.dealerOpenEnabled = !!parsed.enabled;
+          this.bankerRedirectShoutEnabled = !!parsed.bankerRedirectShoutEnabled;
           this.dealerTradeSeconds = parsed.tradeSeconds || parsed.seconds || 45;
           this.dealerAnnounceSeconds = parsed.announceSeconds || parsed.seconds || 45;
         } catch (e) {}
       } else if (cfg2) {
         this.dealerOpenEnabled = !!cfg2.enabled;
+        this.bankerRedirectShoutEnabled = !!cfg2.bankerRedirectShoutEnabled;
         this.dealerTradeSeconds = cfg2.tradeSeconds || cfg2.seconds || 45;
         this.dealerAnnounceSeconds = cfg2.announceSeconds || cfg2.seconds || 45;
       }
@@ -2557,6 +2568,7 @@ export default {
       try {
         const parsed = JSON.parse(jsonStr || '{}') || {};
         this.dealerOpenEnabled = !!parsed.enabled;
+        this.bankerRedirectShoutEnabled = !!parsed.bankerRedirectShoutEnabled;
         this.dealerTradeSeconds = parsed.tradeSeconds || parsed.seconds || 45;
         this.dealerAnnounceSeconds = parsed.announceSeconds || parsed.seconds || 45;
         if (!parsed.enabled) {

@@ -386,6 +386,7 @@ export namespace main {
 	    enabled: boolean;
 	    tradeSeconds: number;
 	    announceSeconds: number;
+	    bankerRedirectShoutEnabled: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new DealerOpenConfig(source);
@@ -396,6 +397,7 @@ export namespace main {
 	        this.enabled = source["enabled"];
 	        this.tradeSeconds = source["tradeSeconds"];
 	        this.announceSeconds = source["announceSeconds"];
+	        this.bankerRedirectShoutEnabled = source["bankerRedirectShoutEnabled"];
 	    }
 	}
 	

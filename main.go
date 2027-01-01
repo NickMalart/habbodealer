@@ -335,7 +335,8 @@ var (
 	tradeWindowDeadline         time.Time
 	tradeWindowTimeoutActive    bool
 	blockAllTrades              = true
-	dealerAnnouncementsEnabled  = true
+	dealerAnnouncementsEnabled  = false
+	bankerRedirectShoutEnabled  = false
 	// Auto shout configuration
 	autoShoutEnabled bool
 	autoShoutPhrase  string
@@ -863,9 +864,10 @@ type AutoShoutConfig struct {
 
 // DealerOpenConfig holds frontend-friendly dealer-open settings.
 type DealerOpenConfig struct {
-	Enabled         bool `json:"enabled"`
-	TradeSeconds    int  `json:"tradeSeconds"`
-	AnnounceSeconds int  `json:"announceSeconds"`
+	Enabled                    bool `json:"enabled"`
+	TradeSeconds               int  `json:"tradeSeconds"`
+	AnnounceSeconds            int  `json:"announceSeconds"`
+	BankerRedirectShoutEnabled bool `json:"bankerRedirectShoutEnabled"`
 }
 
 func NewApp(ext *g.Ext, assets embed.FS) *App {
@@ -876,6 +878,7 @@ func NewApp(ext *g.Ext, assets embed.FS) *App {
 	a.initUsers28ParserCommand()
 	// initialize chat buffer for early-player shout capture
 	a.chatBuf = NewChatBuffer(6 * time.Second)
+	a.loadDealerOpenConfig()
 	return a
 }
 
@@ -1236,21 +1239,82 @@ func (a *App) SaveAutoShoutConfig(phrase string, seconds int) AutoShoutConfig {
 	return cfg
 }
 
+func isDealerAnnouncementsEnabled() bool {
+	dealerOpenMu.Lock()
+	defer dealerOpenMu.Unlock()
+	return dealerAnnouncementsEnabled
+}
+
+func isBankerRedirectShoutEnabled() bool {
+	dealerOpenMu.Lock()
+	defer dealerOpenMu.Unlock()
+	return bankerRedirectShoutEnabled
+}
+
+func (a *App) loadDealerOpenConfig() {
+	path := getDealerOpenConfigFilePath()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return
+	}
+	var cfg DealerOpenConfig
+	if err := json.Unmarshal(data, &cfg); err != nil {
+		if a != nil {
+			a.AddLogMsg("[DEALER_OPEN] Error decoding saved config: " + err.Error())
+		}
+		return
+	}
+	if cfg.TradeSeconds < 1 {
+		cfg.TradeSeconds = 45
+	}
+	if cfg.AnnounceSeconds < 1 {
+		cfg.AnnounceSeconds = 45
+	}
+	dealerOpenMu.Lock()
+	dealerAnnouncementsEnabled = cfg.Enabled
+	tradeWindowSeconds = cfg.TradeSeconds
+	dealerAnnounceSeconds = cfg.AnnounceSeconds
+	bankerRedirectShoutEnabled = cfg.BankerRedirectShoutEnabled
+	dealerOpenMu.Unlock()
+}
+
+func (a *App) saveDealerOpenConfigToDisk(cfg DealerOpenConfig) {
+	path := getDealerOpenConfigFilePath()
+	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
+		if a != nil {
+			a.AddLogMsg("[DEALER_OPEN] Error creating config dir: " + err.Error())
+		}
+		return
+	}
+	data, err := json.MarshalIndent(cfg, "", "  ")
+	if err != nil {
+		if a != nil {
+			a.AddLogMsg("[DEALER_OPEN] Error encoding config: " + err.Error())
+		}
+		return
+	}
+	if err := os.WriteFile(path, data, 0600); err != nil {
+		if a != nil {
+			a.AddLogMsg("[DEALER_OPEN] Error saving config: " + err.Error())
+		}
+	}
+}
+
 // GetDealerOpenConfig returns the current dealer-open configuration.
 func (a *App) GetDealerOpenConfig() DealerOpenConfig {
 	dealerOpenMu.Lock()
 	defer dealerOpenMu.Unlock()
 
 	return DealerOpenConfig{
-		Enabled:         dealerAnnouncementsEnabled,
-		TradeSeconds:    tradeWindowSeconds,
-		AnnounceSeconds: dealerAnnounceSeconds,
+		Enabled:                    dealerAnnouncementsEnabled,
+		TradeSeconds:               tradeWindowSeconds,
+		AnnounceSeconds:            dealerAnnounceSeconds,
+		BankerRedirectShoutEnabled: bankerRedirectShoutEnabled,
 	}
 }
 
-// SaveDealerOpenConfig updates dealer-open announcement settings and emits an event.
-// SaveDealerOpenConfig updates dealer-open announcement settings and emits an event.
-func (a *App) SaveDealerOpenConfig(enabled bool, tradeSeconds int, announceSeconds int) DealerOpenConfig {
+// SaveDealerOpenConfig updates dealer-open announcement settings, persists them to disk, and emits an event.
+func (a *App) SaveDealerOpenConfig(enabled bool, tradeSeconds int, announceSeconds int, bankerRedirect bool) DealerOpenConfig {
 	if tradeSeconds < 1 {
 		tradeSeconds = 1
 	}
@@ -1262,27 +1326,31 @@ func (a *App) SaveDealerOpenConfig(enabled bool, tradeSeconds int, announceSecon
 	dealerAnnouncementsEnabled = enabled
 	tradeWindowSeconds = tradeSeconds
 	dealerAnnounceSeconds = announceSeconds
+	bankerRedirectShoutEnabled = bankerRedirect
 	// If a trade-window monitor is active, update its deadline.
 	if tradeWindowTimeoutActive {
 		tradeWindowDeadline = tradeWindowOpenedAt.Add(time.Duration(tradeWindowSeconds) * time.Second)
 	}
 	cfg := DealerOpenConfig{
-		Enabled:         dealerAnnouncementsEnabled,
-		TradeSeconds:    tradeWindowSeconds,
-		AnnounceSeconds: dealerAnnounceSeconds,
+		Enabled:                    dealerAnnouncementsEnabled,
+		TradeSeconds:               tradeWindowSeconds,
+		AnnounceSeconds:            dealerAnnounceSeconds,
+		BankerRedirectShoutEnabled: bankerRedirectShoutEnabled,
 	}
 	dealerOpenMu.Unlock()
+
+	a.saveDealerOpenConfigToDisk(cfg)
 
 	if a.ctx != nil {
 		b, _ := json.Marshal(cfg)
 		runtime.EventsEmit(a.ctx, "dealerOpenUpdate", string(b))
 	}
 
-	// Restart heartbeat to apply announce-interval changes immediately.
+	// Restart heartbeat to apply enabled/announce-interval changes immediately.
 	if dealerOpenHeartbeatActive {
 		stopDealerOpenHeartbeat()
 	}
-	if dealerAnnouncementsEnabled && awaitingTradeOpen && dealerTradeWindowOpen {
+	if enabled && awaitingTradeOpen && dealerTradeWindowOpen {
 		startDealerOpenHeartbeat(a)
 	}
 
@@ -2080,7 +2148,7 @@ func canAnnounceDealerOpen() bool {
 }
 
 func shouldAnnounceDealerOpen() bool {
-	if !dealerAnnouncementsEnabled || !canAnnounceDealerOpen() || dealerGameActive() {
+	if !isDealerAnnouncementsEnabled() || !canAnnounceDealerOpen() || dealerGameActive() {
 		return false
 	}
 
@@ -2094,6 +2162,18 @@ func shouldAnnounceDealerOpen() bool {
 	}
 
 	return true
+}
+
+var dealerOpenConfigPathOverride string
+
+func getDealerOpenConfigFilePath() string {
+	if dealerOpenConfigPathOverride != "" {
+		return dealerOpenConfigPathOverride
+	}
+	configDir, _ := os.UserConfigDir()
+	configPath := filepath.Join(configDir, "roll-origins")
+	os.MkdirAll(configPath, 0700)
+	return filepath.Join(configPath, "dealer_open_config.json")
 }
 
 func getConfigFilePath() string {
@@ -4570,10 +4650,16 @@ func handleMuteEnd() {
 
 		// Ensure the dealer open flags reflect that we'll be announcing now.
 		if dealerOpenQueued {
-			// If there are active banker_trades in progress, skip reopening dealer
-			// and remove the queued dealer-open message so we don't announce.
-			if app != nil && app.hasActiveBankerTrades() {
-				app.AddLogMsg("[TRADE_REOPEN] suppressed queued dealer-open due to active banker_trades")
+			// If announcements were disabled or there are active banker_trades in progress,
+			// remove the queued dealer-open message so we don't announce.
+			if !isDealerAnnouncementsEnabled() || (app != nil && app.hasActiveBankerTrades()) {
+				if app != nil {
+					if !isDealerAnnouncementsEnabled() {
+						app.AddLogMsg("[TRADE_REOPEN] suppressed queued dealer-open because announcements are disabled")
+					} else {
+						app.AddLogMsg("[TRADE_REOPEN] suppressed queued dealer-open due to active banker_trades")
+					}
+				}
 				filtered := make([]string, 0, len(messageQueue))
 				for _, m := range messageQueue {
 					if strings.TrimSpace(m) == dealerOpenMsg {
@@ -5189,10 +5275,14 @@ func handleTradePacket(a *App, e *g.Intercept) {
 			ignoreNextGuardCloseRecovery = true
 			suppressNextTradeCloseAnnouncement = true
 
-			if bankerName != "" {
-				sendPublicShout(fmt.Sprintf("Please trade %s", bankerName))
+			if isBankerRedirectShoutEnabled() {
+				if bankerName != "" {
+					sendPublicShout(fmt.Sprintf("Please trade %s", bankerName))
+				} else {
+					sendPublicShout("Please trade the banker.")
+				}
 			} else {
-				sendPublicShout("Please trade the banker.")
+				a.AddLogMsg("[SPLIT_DEALER] banker redirect shout suppressed (disabled in Utility -> Dealer Open)")
 			}
 			return
 		}
@@ -6390,11 +6480,9 @@ func startPayout(a *App, targetID int, targetName string) {
 			} else {
 				awaitingTradeOpen = true
 				dealerAcceptingTrades = true
+				dealerTradeWindowOpen = dealerDiceReady() && !dealerGameActive()
 				if shouldAnnounceDealerOpen() {
-					dealerTradeWindowOpen = true
 					go sendMessageWithDelay(a.dealerOpenMessage())
-				} else {
-					dealerTradeWindowOpen = false
 				}
 				startDealerOpenHeartbeat(a)
 			}
@@ -8527,6 +8615,10 @@ func stopTradeLimitMonitor() {
 }
 
 func startDealerOpenHeartbeat(a *App) {
+	if !isDealerAnnouncementsEnabled() {
+		stopDealerOpenHeartbeat()
+		return
+	}
 	dealerOpenHeartbeatID++
 	id := dealerOpenHeartbeatID
 	dealerOpenHeartbeatActive = true
@@ -8569,7 +8661,7 @@ func startDealerOpenHeartbeat(a *App) {
 				dealerOpenHeartbeatActive = false
 				return
 			}
-			if !awaitingTradeOpen || !dealerTradeWindowOpen {
+			if !isDealerAnnouncementsEnabled() || !awaitingTradeOpen || !dealerTradeWindowOpen {
 				dealerOpenHeartbeatActive = false
 				return
 			}
@@ -8591,7 +8683,7 @@ func startDealerOpenHeartbeat(a *App) {
 				dealerOpenHeartbeatActive = false
 				return
 			}
-			if !awaitingTradeOpen || !dealerTradeWindowOpen {
+			if !isDealerAnnouncementsEnabled() || !awaitingTradeOpen || !dealerTradeWindowOpen {
 				dealerOpenHeartbeatActive = false
 				return
 			}
@@ -8835,6 +8927,11 @@ func handleTradeConfirmTimeout(a *App) {
 		sendMessageWithDelay(closeMsg)
 		sendMessageWithDelay(a.dealerOpenMessage())
 		dealerTradeWindowOpen = true
+	} else if canAnnounceDealerOpen() && !dealerGameActive() {
+		tradeCloseAnnounced = true
+		sendMessageWithDelay(closeMsg)
+		dealerTradeWindowOpen = true
+		a.AddLogMsg("[TRADE_CONFIRM_ACCEPT] dealer-open announcements disabled; skipped dealer-open shout")
 	} else {
 		dealerTradeWindowOpen = false
 		a.AddLogMsg("[TRADE_CONFIRM_ACCEPT] user muted; skipped timeout close announcement")
@@ -10228,13 +10325,12 @@ func (a *App) resyncHandThenOpenDealer() {
 	}
 	awaitingTradeOpen = true
 	dealerAcceptingTrades = true
+	dealerTradeWindowOpen = dealerDiceReady() && !dealerGameActive()
 	if shouldAnnounceDealerOpen() {
-		dealerTradeWindowOpen = true
 		openMsg := a.dealerOpenMessage()
 		a.AddLogMsg(fmt.Sprintf("[TRADE_REOPEN] shouting: %q", openMsg))
 		go sendMessageWithDelay(openMsg)
 	} else {
-		dealerTradeWindowOpen = false
 		log.Printf("Dealer announcement skipped; incoming trades remain allowed.")
 	}
 	startDealerOpenHeartbeat(a)
@@ -10312,8 +10408,8 @@ func (a *App) reopenDealerIdle(reason string) {
 
 	awaitingTradeOpen = true
 	dealerAcceptingTrades = true
+	dealerTradeWindowOpen = dealerDiceReady() && !dealerGameActive()
 	if shouldAnnounceDealerOpen() {
-		dealerTradeWindowOpen = true
 		openMsg := a.dealerOpenMessage()
 		// Enforce a short cooldown to avoid rapid repeated dealer-open shouts
 		// when reopen cycles happen in quick succession.
@@ -10326,8 +10422,6 @@ func (a *App) reopenDealerIdle(reason string) {
 		} else {
 			a.AddLogMsg(fmt.Sprintf("[TRADE_REOPEN] skipping dealer-open shout due to cooldown (%s)", reason))
 		}
-	} else {
-		dealerTradeWindowOpen = false
 	}
 
 	startDealerOpenHeartbeat(a)
@@ -10456,14 +10550,13 @@ func (a *App) openDealerAfterRound() {
 	} else {
 		awaitingTradeOpen = true
 		dealerAcceptingTrades = true
+		dealerTradeWindowOpen = dealerDiceReady() && !dealerGameActive()
 		if shouldAnnounceDealerOpen() {
-			dealerTradeWindowOpen = true
 			openMsg := a.dealerOpenMessage()
 			a.AddLogMsg(fmt.Sprintf("[DEALER_REOPEN] shouting: %q", openMsg))
 			go sendMessageWithDelay(openMsg)
 		} else {
-			dealerTradeWindowOpen = false
-			log.Printf("[DEALER_REOPEN] dealer open skipped (muted or no dice)")
+			log.Printf("[DEALER_REOPEN] dealer open shout skipped (disabled, muted, or no dice)")
 		}
 		startDealerOpenHeartbeat(a)
 	}
@@ -14662,13 +14755,12 @@ func (a *App) openDealerAfterSetup(reason string) {
 
 	awaitingTradeOpen = true
 	dealerAcceptingTrades = true
+	dealerTradeWindowOpen = dealerDiceReady() && !dealerGameActive()
 	if shouldAnnounceDealerOpen() {
-		dealerTradeWindowOpen = true
 		openMsg := a.dealerOpenMessage()
 		a.AddLogMsg(fmt.Sprintf("[DEALER_SETUP] shouting: %q (%s)", openMsg, reason))
 		go sendMessageWithDelay(openMsg)
 	} else {
-		dealerTradeWindowOpen = false
 		log.Printf("[DEALER_SETUP] dealer announcement skipped but trades remain active (%s)", reason)
 	}
 
