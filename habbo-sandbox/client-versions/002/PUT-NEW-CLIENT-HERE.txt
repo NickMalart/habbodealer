@@ -1,0 +1,4 @@
+This numbered folder is OPTIONAL and only used by the explicit command-line workflow.
+
+For the normal UI method, ignore this folder: double-click ..\RUN UPDATE.cmd,
+click Browse..., and select the new client wherever it is on your computer.

@@ -1,0 +1,1209 @@
+{
+  "version": 1,
+  "source": "User collection defaults with exact construction exceptions from native catalogue review, 2026-09-20. Real rugs first, then exact reviewed pieces, then broad rules. Saved editor overrides take precedence.",
+  "supportPattern": "table|shel(?:f|ves|ving)|bardesk|(?:^|_)(?:bar|stand|plinth|stage)(?:_|$)",
+  "rules": [
+    {
+      "id": "floor-rugs",
+      "label": "Rugs and carpets",
+      "pattern": "(?:^|_)(?:[a-z0-9]*rug[0-9]*|carpet[a-z0-9]*|crpt|tatami[0-9]*)(?:_|$)|(?:^|_)doormat_",
+      "material": "soft",
+      "surface": "soft"
+    },
+    {
+      "id": "image-review-bar-basic",
+      "label": "Image review: bar_basic",
+      "families": [
+        "bar_basic"
+      ],
+      "material": "metal",
+      "surface": "metal",
+      "note": "Native preview shows a metal mini-fridge cabinet, not a moulded plastic bar."
+    },
+    {
+      "id": "image-review-bed-budget",
+      "label": "Image review: bed_budget, bed_budget_one, bed_budgetb, bed_budgetb_one",
+      "families": [
+        "bed_budget",
+        "bed_budget_one",
+        "bed_budgetb",
+        "bed_budgetb_one"
+      ],
+      "material": "metal",
+      "surface": "unknown",
+      "note": "The visible tubular bed frame and feet determine placement; the mattress remains soft."
+    },
+    {
+      "id": "image-review-c25-easter-plants",
+      "label": "Image review: c25_easter_plants",
+      "families": [
+        "c25_easter_plants"
+      ],
+      "material": "wood",
+      "surface": "unknown",
+      "note": "The potted plants sit in a freestanding wooden rack; the rack's feet contact the floor."
+    },
+    {
+      "id": "image-review-cine-star",
+      "label": "Image review: cine_star",
+      "families": [
+        "cine_star"
+      ],
+      "material": "stone",
+      "surface": "stone",
+      "note": "Native icon shows an inset star in a stone pavement slab, not a plastic toy."
+    },
+    {
+      "id": "image-review-cine-bench",
+      "label": "Image review: cine_bench, cine_bench_b, cine_bench_g",
+      "families": [
+        "cine_bench",
+        "cine_bench_b",
+        "cine_bench_g"
+      ],
+      "material": "wood",
+      "surface": "unknown",
+      "note": "The upholstered cinema bench has a rigid ornamental frame and exposed feet; use wooden-frame contact."
+    },
+    {
+      "id": "image-review-china-shelve",
+      "label": "Image review: china_shelve",
+      "families": [
+        "china_shelve"
+      ],
+      "material": "wood",
+      "surface": "wood",
+      "note": "The wooden shelving top is a supporting surface; the legacy class spelling omitted it from the earlier surface rule."
+    },
+    {
+      "id": "image-review-alhambra-shelf",
+      "label": "Image review: alhambra_shelf",
+      "families": [
+        "alhambra_shelf"
+      ],
+      "material": "wood",
+      "surface": "wood",
+      "note": "Native preview shows a wooden shelving unit, including its exposed shelf surfaces."
+    },
+    {
+      "id": "image-review-darkmode-bardesk",
+      "label": "Image review: darkmode_bardesk, darkmode_corner",
+      "families": [
+        "darkmode_bardesk",
+        "darkmode_corner"
+      ],
+      "material": "metal",
+      "surface": "metal",
+      "note": "The metal bar has a hard metal countertop; retain metal frame contact."
+    },
+    {
+      "id": "image-review-ff-tile-duck",
+      "label": "Image review: ff_tile_duck",
+      "families": [
+        "ff_tile_duck"
+      ],
+      "material": "ceramic",
+      "surface": "ceramic",
+      "note": "A floor tile with a duck motif is still a hard tile; it is not one of the plastic duck figures."
+    },
+    {
+      "id": "image-review-hc-djset",
+      "label": "Image review: hc_djset, hc_machine, hc_tv, hcamme",
+      "families": [
+        "hc_djset",
+        "hc_machine",
+        "hc_tv",
+        "hcamme"
+      ],
+      "material": "wood",
+      "surface": "unknown",
+      "note": "The native preview shows a wooden cabinet or tub surround with wooden feet; its mechanism does not determine placement."
+    },
+    {
+      "id": "image-review-habw-mirror",
+      "label": "Image review: habw_mirror",
+      "families": [
+        "habw_mirror"
+      ],
+      "material": "wood",
+      "surface": "unknown",
+      "note": "The freestanding mirror rests on its wooden frame and feet, not the glass pane."
+    },
+    {
+      "id": "image-review-exe-bath",
+      "label": "Image review: exe_bath, exe_toilet",
+      "families": [
+        "exe_bath",
+        "exe_toilet"
+      ],
+      "material": "wood",
+      "surface": "unknown",
+      "note": "The visible wooden surround/plinth contacts the floor; the sanitary bowl sits above it."
+    },
+    {
+      "id": "image-review-exe-sink",
+      "label": "Image review: exe_sink",
+      "families": [
+        "exe_sink"
+      ],
+      "material": "wood",
+      "surface": "ceramic",
+      "note": "The sink has a wooden pedestal and a ceramic basin/top."
+    },
+    {
+      "id": "image-review-exe-s-table",
+      "label": "Image review: exe_s_table",
+      "families": [
+        "exe_s_table"
+      ],
+      "material": "wood",
+      "surface": "glass",
+      "note": "The native preview shows a glass inset top in a wooden table frame."
+    },
+    {
+      "id": "image-review-fball-bench",
+      "label": "Image review: fball_bench",
+      "families": [
+        "fball_bench"
+      ],
+      "material": "plastic",
+      "surface": "unknown",
+      "note": "The stadium seats use a moulded plastic body rather than the generic football metal-fixture convention."
+    },
+    {
+      "id": "image-review-jp-katana1",
+      "label": "Image review: jp_katana1, jp_katana2, jp_katana3",
+      "families": [
+        "jp_katana1",
+        "jp_katana2",
+        "jp_katana3"
+      ],
+      "material": "wood",
+      "surface": "unknown",
+      "note": "The swords are mounted on wooden display stands; their feet, rather than the blades, contact the floor."
+    },
+    {
+      "id": "image-review-jp-ninjastars",
+      "label": "Image review: jp_ninjastars",
+      "families": [
+        "jp_ninjastars"
+      ],
+      "material": "wood",
+      "surface": "unknown",
+      "note": "The metal stars are fixed to a wooden wall plaque. Actual wall placement retains wall-mount."
+    },
+    {
+      "id": "image-review-jp-sheet1",
+      "label": "Image review: jp_sheet1, jp_sheet2, jp_sheet3",
+      "families": [
+        "jp_sheet1",
+        "jp_sheet2",
+        "jp_sheet3"
+      ],
+      "material": "paper",
+      "surface": "unknown",
+      "note": "Hanging paper scroll; actual wall placement retains wall-mount."
+    },
+    {
+      "id": "image-review-jp-table",
+      "label": "Image review: jp_table",
+      "families": [
+        "jp_table"
+      ],
+      "material": "wood",
+      "surface": "wood",
+      "note": "The Japanese round table has a wooden supporting top."
+    },
+    {
+      "id": "image-review-jp-drawer",
+      "label": "Image review: jp_drawer",
+      "families": [
+        "jp_drawer"
+      ],
+      "material": "wood",
+      "surface": "wood",
+      "note": "The wooden storage cube has a flat wooden top."
+    },
+    {
+      "id": "image-review-lc-glass-floor",
+      "label": "Image review: lc_glass_floor",
+      "families": [
+        "lc_glass_floor"
+      ],
+      "material": "wood",
+      "surface": "glass",
+      "note": "The glass floor panel sits in a timber frame; its top contact is glass."
+    },
+    {
+      "id": "image-review-pcnc-carp",
+      "label": "Image review: pcnc_carp",
+      "families": [
+        "pcnc_carp"
+      ],
+      "material": "wood",
+      "surface": "unknown",
+      "note": "Local catalogue calls this the Kultakala Shrine; the native image is a carved tree stump. 'carp' refers to the fish, not a carpet."
+    },
+    {
+      "id": "image-review-present-np-box",
+      "label": "Image review: present_np_box",
+      "families": [
+        "present_np_box"
+      ],
+      "material": "wood",
+      "surface": "wood",
+      "note": "The Neopets gift is a wooden shipping crate; other paper-wrapped presents retain paper contact."
+    },
+    {
+      "id": "image-review-rare-hammock",
+      "label": "Image review: rare_hammock",
+      "families": [
+        "rare_hammock"
+      ],
+      "material": "wood",
+      "surface": "unknown",
+      "note": "The hammock rests on freestanding wooden posts and feet; the suspended fabric does not touch the floor."
+    },
+    {
+      "id": "image-review-rare-parasol",
+      "label": "Image review: rare_parasol, rainbow_parasol",
+      "families": [
+        "rare_parasol",
+        "rainbow_parasol"
+      ],
+      "material": "metal",
+      "surface": "unknown",
+      "note": "The parasol's rigid pole and weighted base make contact, rather than its fabric canopy."
+    },
+    {
+      "id": "image-review-romantique-smalltabl",
+      "label": "Image review: romantique_smalltabl",
+      "families": [
+        "romantique_smalltabl"
+      ],
+      "material": "wood",
+      "surface": "glass",
+      "note": "The small table has a wooden frame around a glass inset top."
+    },
+    {
+      "id": "image-review-shelves-basic",
+      "label": "Image review: shelves_basic",
+      "families": [
+        "shelves_basic"
+      ],
+      "material": "mdf",
+      "surface": "mdf",
+      "note": "The Basic bookcase is built from painted board panels; use the same damped board contact as MDF furniture."
+    },
+    {
+      "id": "image-review-summer-icebox",
+      "label": "Image review: summer_icebox",
+      "families": [
+        "summer_icebox"
+      ],
+      "material": "ice",
+      "surface": "ice",
+      "note": "The native preview shows a translucent ice-block cooler, rather than a moulded plastic picnic cooler."
+    },
+    {
+      "id": "image-review-tearoom-bamboo",
+      "label": "Image review: tearoom_bamboo",
+      "families": [
+        "tearoom_bamboo"
+      ],
+      "material": "ceramic",
+      "surface": "unknown",
+      "note": "The bamboo is a potted plant in a visible ceramic bowl; its name must not send it to the timber-object rule."
+    },
+    {
+      "id": "image-review-teapot",
+      "label": "Image review: teapot",
+      "families": [
+        "teapot"
+      ],
+      "material": "wood",
+      "surface": "unknown",
+      "note": "The tea arrangement sits on a wooden tray with a wooden upright; the whole arrangement is placed together."
+    },
+    {
+      "id": "image-review-teadispenser",
+      "label": "Image review: teadispenser",
+      "families": [
+        "teadispenser"
+      ],
+      "material": "wood",
+      "surface": "unknown",
+      "note": "A wooden pedestal supports the metal tea vessel and contacts the floor."
+    },
+    {
+      "id": "image-review-tv-luxus",
+      "label": "Image review: tv_luxus",
+      "families": [
+        "tv_luxus"
+      ],
+      "material": "wood",
+      "surface": "unknown",
+      "note": "The flat-screen television stands on a wooden frame and feet."
+    },
+    {
+      "id": "image-review-urban-bsktbll",
+      "label": "Image review: urban_bsktbll",
+      "families": [
+        "urban_bsktbll"
+      ],
+      "material": "metal",
+      "surface": "unknown",
+      "note": "This class is a basketball hoop with a metal pole and base, not a loose plastic basketball."
+    },
+    {
+      "id": "image-review-tiki-parasol",
+      "label": "Image review: tiki_parasol",
+      "families": [
+        "tiki_parasol"
+      ],
+      "material": "wood",
+      "surface": "unknown",
+      "note": "The thatched canopy stands on a bamboo/wooden pole."
+    },
+    {
+      "id": "image-review-tile-marble",
+      "label": "Image review: tile_marble",
+      "families": [
+        "tile_marble"
+      ],
+      "material": "stone",
+      "surface": "stone",
+      "note": "Marble floor tile, including the surface objects land on."
+    },
+    {
+      "id": "image-review-xmas08-icetree",
+      "label": "Image review: xmas08_icetree",
+      "families": [
+        "xmas08_icetree"
+      ],
+      "material": "ice",
+      "surface": "unknown",
+      "note": "This is a carved ice tree sculpture, not a living potted plant."
+    },
+    {
+      "id": "image-review-deepgrove-bench",
+      "label": "Image review: deepgrove_bench, dark_deepgrove_bench, earthen_deepgrove_bench, obsidian_deepgrove_bench, verdigris_deepgrove_bench",
+      "families": [
+        "deepgrove_bench",
+        "dark_deepgrove_bench",
+        "earthen_deepgrove_bench",
+        "obsidian_deepgrove_bench",
+        "verdigris_deepgrove_bench"
+      ],
+      "material": "stone",
+      "surface": "wood",
+      "note": "The wooden bench plank rests on stone legs. Placement uses the stone feet; its supporting top is wood."
+    },
+    {
+      "id": "image-review-toby-lodge-boost-tile",
+      "label": "Image review: toby_lodge_boost_tile, toby_lodge_pressure_pad, toby_lodge_swap_tile",
+      "families": [
+        "toby_lodge_boost_tile",
+        "toby_lodge_pressure_pad",
+        "toby_lodge_swap_tile"
+      ],
+      "material": "wood",
+      "surface": "wood",
+      "note": "The puzzle platform has a solid supporting top matching its frame material."
+    },
+    {
+      "id": "image-review-toby-mode-boost-tile",
+      "label": "Image review: toby_mode_boost_tile, toby_mode_pressure_pad, toby_mode_swap_tile",
+      "families": [
+        "toby_mode_boost_tile",
+        "toby_mode_pressure_pad",
+        "toby_mode_swap_tile"
+      ],
+      "material": "metal",
+      "surface": "metal",
+      "note": "The puzzle platform has a solid supporting top matching its frame material."
+    },
+    {
+      "id": "plant-pots",
+      "label": "Plants, trees and bushes: ceramic pot contact",
+      "pattern": "(?:^|_)(?:[a-z0-9]*plants?[0-9]*|[a-z0-9]*tree[0-9]*|bush[a-z0-9]*|[a-z0-9]*cactus|bonsai|yukka|pineapple|palm|fern|hyacinth[0-9]*|joulutahti|blossom|flowerpot)(?:_|$)|^giftflowers$",
+      "fuseClass": "Furniture Plant Class",
+      "material": "ceramic",
+      "surface": "unknown"
+    },
+    {
+      "id": "ducks",
+      "label": "Ducks",
+      "pattern": "duck",
+      "material": "plastic"
+    },
+    {
+      "id": "plasty-plasto",
+      "label": "Plasty and Plasto",
+      "pattern": "(?:^|_)(?:plasty|plasto)(?:_|$)",
+      "material": "plastic"
+    },
+    {
+      "id": "gothic",
+      "label": "Gothic",
+      "pattern": "(?:^|_)goth",
+      "material": "stone"
+    },
+    {
+      "id": "armas",
+      "label": "Armas / Lodge",
+      "pattern": "(?:^|_)armas(?:_|$)|(?:^|_)divider_arm[0-9]+(?:_|$)|(?:^|_)lodge(?:_|$)",
+      "material": "wood"
+    },
+    {
+      "id": "cabin",
+      "label": "Cabin",
+      "pattern": "(?:^|_)cabin(?:_|$)",
+      "material": "wood"
+    },
+    {
+      "id": "amberwood",
+      "label": "Amberwood (legacy autumn classes)",
+      "pattern": "(?:^|_)(?:amber_?wood|autumn)(?:_|$)",
+      "material": "wood"
+    },
+    {
+      "id": "poly-polyfon",
+      "label": "Poly / Polyfon",
+      "pattern": "(?:^|_)(?:d?polyfon|poly[0-9]*)(?:_|$)",
+      "material": "metal"
+    },
+    {
+      "id": "arctic",
+      "label": "Arctic / Frostframe",
+      "pattern": "(?:^|_)(?:arctic|frostframe[0-9]*)(?:_|$)",
+      "material": "ice"
+    },
+    {
+      "id": "area",
+      "label": "Area (legacy silo classes)",
+      "pattern": "(?:^|_)(?:area|silo[0-9]*)(?:_|$)",
+      "material": "mdf"
+    },
+    {
+      "id": "arabian-tables",
+      "label": "Arabian wooden tables",
+      "families": [
+        "arabian_bigtb",
+        "arabian_tetbl",
+        "hc_arab_bigtb",
+        "hc_arab_bigtb2"
+      ],
+      "material": "wood",
+      "surface": "wood",
+      "note": "Wooden tables, including abbreviated legacy class names."
+    },
+    {
+      "id": "arabian-wood",
+      "label": "Arabian wooden frames and cabinets",
+      "families": [
+        "arabian_chair",
+        "arabian_divdr",
+        "arabian_teamk",
+        "arabian_wndw",
+        "hc_arab_chair",
+        "hc_arab_chair2",
+        "hc_arab_divdr",
+        "hc_arab_divdr2"
+      ],
+      "material": "wood",
+      "note": "Wooden frame or cabinet contact; cushions and tea service do not determine the placement sound.",
+      "surface": "unknown"
+    },
+    {
+      "id": "arabian-urns",
+      "label": "Arabian ceramic urns",
+      "families": [
+        "arabian_snake",
+        "hc_arab_snake"
+      ],
+      "material": "ceramic",
+      "surface": "unknown",
+      "note": "The snake basket is depicted as a solid decorated urn."
+    },
+    {
+      "id": "metal-serving-trays",
+      "label": "Metal serving trays",
+      "families": [
+        "arabian_tray1",
+        "arabian_tray2",
+        "arabian_tray3",
+        "arabian_tray4",
+        "exe_drinks"
+      ],
+      "material": "metal",
+      "surface": "metal",
+      "note": "The tray contacts the support; its food or drink contents do not change the impact."
+    },
+    {
+      "id": "japanese-tea-cabinet",
+      "label": "Japanese tea cabinet",
+      "families": [
+        "jp_teamaker"
+      ],
+      "material": "wood",
+      "surface": "wood"
+    },
+    {
+      "id": "wood-serving-boards",
+      "label": "Japanese and Tiki wooden serving boards",
+      "families": [
+        "jp_tray1",
+        "jp_tray2",
+        "jp_tray3",
+        "jp_tray4",
+        "jp_tray5",
+        "jp_tray6",
+        "tiki_tray0",
+        "tiki_tray1",
+        "tiki_tray2",
+        "tiki_tray3",
+        "tiki_tray4"
+      ],
+      "material": "wood",
+      "surface": "wood",
+      "note": "Use the wooden board or bowl contact, regardless of the food it holds."
+    },
+    {
+      "id": "lc-tables",
+      "label": "LC wooden desk and corner tops",
+      "families": [
+        "lc_corner",
+        "lc_desk"
+      ],
+      "material": "wood",
+      "surface": "wood"
+    },
+    {
+      "id": "lc-timber",
+      "label": "LC timber furniture",
+      "families": [
+        "lc_chair",
+        "lc_stool",
+        "lc_table"
+      ],
+      "material": "wood",
+      "note": "Catalogue names and timber construction identify wood; metal fasteners do not change placement."
+    },
+    {
+      "id": "lc-water-tubes",
+      "label": "LC water tubes on wooden supports",
+      "families": [
+        "lc_tubes_corners",
+        "lc_tubes_straight"
+      ],
+      "material": "wood",
+      "surface": "unknown",
+      "note": "Wooden feet contact the floor. These are not glass-topped tables."
+    },
+    {
+      "id": "grunge-timber",
+      "label": "Grunge reclaimed timber",
+      "families": [
+        "grunge_bench",
+        "grunge_candle",
+        "grunge_chair",
+        "grunge_shelf",
+        "grunge_table"
+      ],
+      "material": "wood",
+      "note": "Crates, boards and cable spools use wood contact."
+    },
+    {
+      "id": "party-glass-bars",
+      "label": "Party wooden bars with glass tops",
+      "families": [
+        "party_barcorn",
+        "party_bardesk"
+      ],
+      "material": "wood",
+      "surface": "glass",
+      "note": "The cabinet base is wood; objects placed on the bar meet its glass top."
+    },
+    {
+      "id": "party-glass-table",
+      "label": "Party metal table with glass top",
+      "families": [
+        "party_table"
+      ],
+      "material": "metal",
+      "surface": "glass",
+      "note": "Metal frame contact when moving the table; glass contact when stacking on its top."
+    },
+    {
+      "id": "party-stage-tops",
+      "label": "Party metal stage tops",
+      "families": [
+        "party_block",
+        "party_block2"
+      ],
+      "material": "metal",
+      "surface": "metal"
+    },
+    {
+      "id": "party-metal",
+      "label": "Party metal frames, staging and equipment",
+      "families": [
+        "party_beamer",
+        "party_chair",
+        "party_discol",
+        "party_djtable",
+        "party_led",
+        "party_mic",
+        "party_ravel",
+        "party_seat",
+        "party_shelf",
+        "party_tube_bubble",
+        "party_tube_lava"
+      ],
+      "material": "metal",
+      "note": "Use the frame, case or base contact. Glass lamp tubes remain mounted on metal bases."
+    },
+    {
+      "id": "party-glass",
+      "label": "Party glass lights and mirrored decorations",
+      "families": [
+        "party_ball",
+        "party_neon1",
+        "party_neon2",
+        "party_neon3",
+        "party_neon4",
+        "party_neon5",
+        "party_tray"
+      ],
+      "material": "glass",
+      "surface": "unknown"
+    },
+    {
+      "id": "party-plastic-panels",
+      "label": "Party illuminated panels and signs",
+      "families": [
+        "party_floor",
+        "party_wc_boy",
+        "party_wc_girl"
+      ],
+      "material": "plastic",
+      "surface": "plastic"
+    },
+    {
+      "id": "toy-figurines",
+      "label": "Penguins and bunnies: moulded collectible toys",
+      "pattern": "^(?:penguin_[a-z0-9_]+|bunny(?:_[a-z0-9_]+)?|streetbunny)$",
+      "material": "plastic",
+      "note": "Treat these small collectible figures as plastic toys, including costume variants."
+    },
+    {
+      "id": "neopets-boxed-toys",
+      "label": "Neopets boxed winter toys",
+      "pattern": "^np_[a-z]+xmas$",
+      "material": "plastic",
+      "note": "Same placement family as the other boxed Neopets figures; the costume does not change the toy material."
+    },
+    {
+      "id": "neopets-nests",
+      "label": "Neopets Neggs in straw nests",
+      "families": [
+        "np_candynegg",
+        "np_coolegg",
+        "np_furegg",
+        "np_grarrlegg",
+        "np_icenegg",
+        "np_rockegg",
+        "np_smilegg",
+        "np_snowegg"
+      ],
+      "material": "soft",
+      "surface": "unknown",
+      "note": "The straw nest contacts the floor, including the ice and rock Neggs."
+    },
+    {
+      "id": "neopets-displays",
+      "label": "Neopets wooden display bases with glass cases",
+      "families": [
+        "np_emptydisp",
+        "np_pinkdisp",
+        "np_piratedisp",
+        "np_rainbdisp",
+        "np_snowbdisp",
+        "np_ybdisp"
+      ],
+      "material": "wood",
+      "surface": "glass",
+      "note": "Wooden plinth placement; the enclosing glass determines the top contact."
+    },
+    {
+      "id": "extra-plant-pots",
+      "label": "Potted plants with abbreviated or themed class names",
+      "families": [
+        "np_aishapot",
+        "np_chiapot",
+        "c25_easter_platform",
+        "ff_c25_clover",
+        "rare_mnstr",
+        "tiki_wallplnt"
+      ],
+      "material": "ceramic",
+      "surface": "unknown",
+      "note": "Native images show plant containers. This extends the user plant-pot rule to names without plant/tree/bush."
+    },
+    {
+      "id": "winter-ice",
+      "label": "Winter ice furniture and castles",
+      "families": [
+        "xmas08_chair",
+        "xmas08_dvdr1",
+        "xmas08_dvdr2",
+        "xmas08_geysir",
+        "xmas08_hole",
+        "xmas08_lantern",
+        "xmas08_table",
+        "xmas08_telep",
+        "xmas_cstl_gate",
+        "xmas_cstl_twr",
+        "xmas_cstl_wall",
+        "xmas_icelamp",
+        "xmas_icewall",
+        "xmas_snow"
+      ],
+      "material": "ice",
+      "note": "Visible ice structures. Ice currently reuses the approved stone cue pending a dedicated recording."
+    },
+    {
+      "id": "snow-and-ground",
+      "label": "Snow, turf, earth and planted ground patches",
+      "families": [
+        "xmas08_snowpl",
+        "xmas_c18_snowfootball",
+        "country_corner",
+        "country_ditch",
+        "country_grass",
+        "country_soil",
+        "country_wheat",
+        "deepgrove_patch",
+        "habboween_grass",
+        "easter_r25_easterpatch",
+        "sakura_patch",
+        "wildflower_patch",
+        "fball_ptch0",
+        "fball_ptch1",
+        "fball_ptch2",
+        "fball_ptch3",
+        "fball_ptch4",
+        "fball_ptch5",
+        "fball_ptch6",
+        "fball_ptch7",
+        "fball_ptch8"
+      ],
+      "material": "soft",
+      "surface": "soft",
+      "note": "Soft contact for loose ground or snow. Planted ground patches are distinct from potted plants."
+    },
+    {
+      "id": "sand",
+      "label": "Sand patches and sand sculptures",
+      "families": [
+        "dark_sand",
+        "light_sand",
+        "tiki_sand",
+        "fishing_hole_sand",
+        "sandseat",
+        "sand_cstl_gate",
+        "sand_cstl_twr",
+        "sand_cstl_wall",
+        "qt_sum11_dragon"
+      ],
+      "material": "soft",
+      "surface": "soft",
+      "note": "Use the approved soft contact for loose or packed sand until a dedicated sand sound is reviewed."
+    },
+    {
+      "id": "floor-tiles",
+      "label": "Ceramic floor tiles",
+      "families": [
+        "tile",
+        "tile_black",
+        "tile_brown",
+        "tile_orange",
+        "tile_red",
+        "tile_stella",
+        "tile_yell",
+        "ff_tile_black",
+        "ff_tile_bobba",
+        "ff_tile_orange",
+        "forma_tile"
+      ],
+      "material": "ceramic",
+      "surface": "ceramic"
+    },
+    {
+      "id": "mechanical-tiles",
+      "label": "Mechanical plates and rollers",
+      "families": [
+        "toby_common_danger_tile",
+        "toby_common_danger_tile2x1",
+        "toby_common_danger_tile2x2",
+        "toby_spin_tile",
+        "wf_launch_pad",
+        "wf_pressureplate",
+        "light_roller",
+        "queue_tile1"
+      ],
+      "material": "metal",
+      "surface": "metal"
+    },
+    {
+      "id": "track-mats",
+      "label": "Sports track mats",
+      "families": [
+        "sporttrack1",
+        "sporttrack2",
+        "sporttrack3"
+      ],
+      "material": "soft",
+      "surface": "soft"
+    },
+    {
+      "id": "glass-floor-panel",
+      "label": "Cinema glass floor panel",
+      "families": [
+        "cine_tile"
+      ],
+      "material": "glass",
+      "surface": "glass"
+    },
+    {
+      "id": "arcade-cabinets",
+      "label": "MDF arcade cabinets",
+      "families": [
+        "falling_furni_arcade",
+        "np_kassarcd",
+        "np_meercarcd"
+      ],
+      "material": "mdf",
+      "surface": "unknown",
+      "note": "Cabinet contact, with the existing MDF wood cue; controls do not imply plastic placement."
+    },
+    {
+      "id": "metal-machines",
+      "label": "Metal vending machines, projection bases and fixtures",
+      "families": [
+        "ads_cl_jukeb",
+        "barrier",
+        "dmg_roomomatic",
+        "dmg_zshelf",
+        "door",
+        "doorb",
+        "doorc",
+        "doore",
+        "dooro",
+        "dyeable_door",
+        "env_telep",
+        "edice",
+        "fesh",
+        "mtd",
+        "np_gacha",
+        "np_neocola",
+        "rare_clawgame_pink",
+        "rare_vendro_heritage",
+        "davehologram",
+        "hologram",
+        "redhologram",
+        "xhologram",
+        "xredhologram",
+        "one_way_door",
+        "scifidoor",
+        "scifiport",
+        "scifirocket",
+        "scifirocket_sm",
+        "urban_carsofa",
+        "fball_counter",
+        "hockey_score"
+      ],
+      "material": "metal",
+      "note": "Placement uses the rigid machine casing or physical projection base. No new activation effects are inferred."
+    },
+    {
+      "id": "metal-lamps",
+      "label": "Metal lamps and lamp bases",
+      "families": [
+        "country_lantern",
+        "exe_light",
+        "hc_frplc",
+        "hc_lmp",
+        "hc_lmpst",
+        "hc_wall_lamp",
+        "lamp_basic",
+        "pub_lamp",
+        "spotlight",
+        "rare_beehive_bulb"
+      ],
+      "material": "metal",
+      "surface": "unknown",
+      "note": "Use the frame or base contacting the room; lamp activation retains the verified behavior mapping."
+    },
+    {
+      "id": "cans-and-cauldrons",
+      "label": "Metal cans, cauldrons and tables",
+      "families": [
+        "ads_goldtabl",
+        "drinks",
+        "dye_jar",
+        "np_achyfi",
+        "pot_of_gold",
+        "xmas_drinks"
+      ],
+      "material": "metal",
+      "note": "Visible metal containers or structural metal."
+    },
+    {
+      "id": "wood-glass-tops",
+      "label": "Wooden bases with glass tops",
+      "families": [
+        "c25_easter_table",
+        "exe_cubelight",
+        "whackomatic_memorial"
+      ],
+      "material": "wood",
+      "surface": "glass",
+      "note": "Use wooden base contact for placement and glass for objects stacked above."
+    },
+    {
+      "id": "wood-decking",
+      "label": "Wooden decking",
+      "families": [
+        "country_patio"
+      ],
+      "material": "wood",
+      "surface": "wood"
+    },
+    {
+      "id": "wooden-objects",
+      "label": "Wooden frames, stands, barrels and cabinets",
+      "families": [
+        "birdie",
+        "build_prize1",
+        "build_prize2",
+        "build_prize3",
+        "c25_easter_chair",
+        "c25_rare_easterscreen",
+        "corner_screen",
+        "doord",
+        "door_alhambra",
+        "easter_c20_fishingpole",
+        "easter_r17_farmcutout",
+        "easter14_screen",
+        "edicehc",
+        "exe_artlamp",
+        "exe_elevator",
+        "exe_globe",
+        "exe_wfall",
+        "fall_ppkjuice",
+        "ff_c25_bubblejuice",
+        "ff_scarecrow1",
+        "ff_scarecrow2",
+        "ff_scarecrow3",
+        "foosball",
+        "goldfish",
+        "goldfish_b",
+        "goldfish_s",
+        "guitar_skull",
+        "guitar_v",
+        "habbocake",
+        "habbowheel",
+        "hc_rllr",
+        "hc_rntgn",
+        "hween_trophy",
+        "legotrophy",
+        "marquee",
+        "minilido",
+        "rare_stand",
+        "rclr_chair",
+        "summer_chair",
+        "sverdict",
+        "tiki_torch",
+        "tiki_toucan",
+        "toby_eye_on_wall",
+        "torch",
+        "triplecandle",
+        "valentinescreen",
+        "wf_box",
+        "xmas08_hottub",
+        "funtastic_four_poster"
+      ],
+      "material": "wood",
+      "note": "Placement follows the visible wooden frame or base. Metal trophies and ornaments on timber plinths use the plinth contact."
+    },
+    {
+      "id": "stone-structures",
+      "label": "Stone garden structures and monuments",
+      "families": [
+        "anniv_atlas",
+        "jp_lantern",
+        "rare_fountain",
+        "rclr_garden",
+        "tiki_waterfall",
+        "toby_key_pedestal"
+      ],
+      "material": "stone",
+      "note": "Stone architecture and stone bases, including the Japanese garden lantern."
+    },
+    {
+      "id": "plastic-objects",
+      "label": "Plastic housings, toys and inflatables",
+      "families": [
+        "ads_calip_cola",
+        "bblamp_b",
+        "bblamp_g",
+        "bblamp_r",
+        "bblamp_y",
+        "bw_croc",
+        "dark_floordimmer",
+        "darkdimmer",
+        "floordimmer",
+        "roomdimmer",
+        "fball_cote",
+        "fball_crnr",
+        "fball_score_b",
+        "fball_score_g",
+        "fball_score_r",
+        "fball_score_y",
+        "ff_c25_durector",
+        "film",
+        "footylamp",
+        "footylamp_g",
+        "rare_toy_piano_red",
+        "rasta_pool",
+        "summer_blaster",
+        "xmas_light"
+      ],
+      "material": "plastic",
+      "note": "Light moulded housings, toy bodies or inflatables. The Durector follows the user rule that ducks are plastic."
+    },
+    {
+      "id": "glass-domes",
+      "label": "Glass globes and domes",
+      "families": [
+        "easter_r25_globe",
+        "rare_globe"
+      ],
+      "material": "glass",
+      "surface": "unknown"
+    },
+    {
+      "id": "ceramic-holders",
+      "label": "Ceramic plates, bowls and candle holders",
+      "families": [
+        "fall_pie",
+        "ham",
+        "ham2",
+        "pudding",
+        "turkey",
+        "waterbowl",
+        "rcandle",
+        "rcandle2",
+        "rcandleset",
+        "rcandleset2",
+        "wcandle",
+        "wcandle2",
+        "wcandleset",
+        "wcandleset2",
+        "skullcandle"
+      ],
+      "material": "ceramic",
+      "surface": "unknown",
+      "note": "Use the holder or plate contact, not the food or flame above it."
+    },
+    {
+      "id": "paper-lanterns",
+      "label": "Paper lanterns",
+      "families": [
+        "china_light",
+        "cn_lamp",
+        "sheji_cnlamp",
+        "sheji_walllamp"
+      ],
+      "material": "paper",
+      "surface": "unknown"
+    },
+    {
+      "id": "paper-packaging",
+      "label": "Paper packaging and maps",
+      "families": [
+        "pizza",
+        "exe_map"
+      ],
+      "material": "paper",
+      "surface": "unknown"
+    },
+    {
+      "id": "wall-prints",
+      "label": "Posters and wall prints",
+      "pattern": "^poster_",
+      "material": "paper",
+      "surface": "unknown",
+      "note": "Paper is the print classification. Real wall placement still uses wall-mount, irrespective of frame material."
+    },
+    {
+      "id": "windows",
+      "label": "Glass windows",
+      "pattern": "^window_",
+      "material": "glass",
+      "surface": "unknown",
+      "note": "Pane classification; real wall placement continues to use wall-mount."
+    },
+    {
+      "id": "soft-contents",
+      "label": "Soft furnishings, nests, straw and loose food",
+      "families": [
+        "cf_20_moneybag",
+        "choc_birdie",
+        "fall_hay",
+        "goodie1",
+        "goodie2",
+        "nest",
+        "petfood1",
+        "petfood2",
+        "petfood3",
+        "petfood4",
+        "picnic_food1",
+        "picnic_food2",
+        "picnic_food3",
+        "qt_sum11_petfood",
+        "rclr_sofa",
+        "spyro"
+      ],
+      "material": "soft",
+      "surface": "unknown",
+      "note": "Use a soft landing for the fabric, straw, nest or loose contents. No serving or activation behavior is added."
+    },
+    {
+      "id": "small-metal-fixtures",
+      "label": "Popcorn cart, queue barriers and rental signs",
+      "families": [
+        "cine_popcorn",
+        "det_divider",
+        "spacerent3x4",
+        "stallspace"
+      ],
+      "material": "metal",
+      "surface": "unknown",
+      "note": "Visible metal chassis or posts. The popcorn cart retains its existing silent serving behavior."
+    },
+    {
+      "id": "dragon-wooden-plinths",
+      "label": "Dragon lamps on wooden plinths",
+      "families": [
+        "rare_dragonlamp",
+        "rare_dragonlamp_pink"
+      ],
+      "material": "wood",
+      "surface": "unknown",
+      "note": "Use the visible wooden plinth contact instead of the ornamental dragon body."
+    }
+  ]
+}

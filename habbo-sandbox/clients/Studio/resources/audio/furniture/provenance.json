@@ -1,0 +1,3438 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "file": "sounds/candle-off-01.wav",
+      "source": "v5-materials/masters/candle-off-01.wav",
+      "sha256": "44f2b609a194162bae9c8f457b572766cbd654eec3bb147cf84c68f8d270ce3e"
+    },
+    {
+      "file": "sounds/candle-on-01.wav",
+      "source": "v5-materials/masters/candle-on-01.wav",
+      "sha256": "c5b398b4141e1b52703beae7683c11082354d90089cde0b40fcea7bcc38281da"
+    },
+    {
+      "file": "sounds/ceramic-on-wood-01.wav",
+      "source": "v5-materials/masters/ceramic-on-wood-01.wav",
+      "sha256": "96d756e8751e7221feb05d32312d847d56bcb0e57b816a75b7e6933277540f2c"
+    },
+    {
+      "file": "sounds/glass-on-wood-01.wav",
+      "source": "v5-materials/masters/glass-on-wood-01.wav",
+      "sha256": "48b5f2949e07a4b2b51364c7cd8680dbb414635189072a8a8bd112ace5ee2df2"
+    },
+    {
+      "file": "sounds/light-off-01.wav",
+      "source": "v5-materials/masters/light-off-01.wav",
+      "sha256": "abb2b4d7a2216d1bd596b7fc7515cdb4c669587999f93e71cfaa31a4ea3da4b1"
+    },
+    {
+      "file": "sounds/light-on-01.wav",
+      "source": "v5-materials/masters/light-on-01.wav",
+      "sha256": "6be85196864f10637160cc19f4d93b28367f516682e45c8c358e9857b981a631"
+    },
+    {
+      "file": "sounds/metal-on-wood-01.wav",
+      "source": "v5-materials/masters/metal-on-wood-01.wav",
+      "sha256": "b47bedb08a2dd9ce84932171b30da5918000ba783050874455cdfbc999f8c8b7"
+    },
+    {
+      "file": "sounds/metal-on-wood-02.wav",
+      "source": "v5-materials/masters/metal-on-wood-02.wav",
+      "sha256": "626af51d8753b3746bad3c09501a85441fb910dc69e531e8c35c7d21eeb49a1d"
+    },
+    {
+      "file": "sounds/paper-on-wood-01.wav",
+      "source": "v5-materials/masters/paper-on-wood-01.wav",
+      "sha256": "6ff553f9bafe5faa20018344dd80ba31173b41c5816db92d6cd71e87eb713c06"
+    },
+    {
+      "file": "sounds/plastic-on-wood-01.wav",
+      "source": "v5-materials/masters/plastic-on-wood-01.wav",
+      "sha256": "79c27954a4869223762d250473a6e3bbb544fd22edd49deb1f9b01b31c06b936"
+    },
+    {
+      "file": "sounds/plastic-on-wood-02.wav",
+      "source": "v5-materials/masters/plastic-on-wood-02.wav",
+      "sha256": "c2e8f097080e9b0353ef94a7bf9f225af2c972e54ec8bfc4a4d674baf2c5a28c"
+    },
+    {
+      "file": "sounds/soft-on-wood-01.wav",
+      "source": "v5-materials/masters/soft-on-wood-01.wav",
+      "sha256": "c96b2b9f7d96d980824f2dab6793035391fe561b24873285af3fcfebaeba6446"
+    },
+    {
+      "file": "sounds/stone-on-stone-01.wav",
+      "source": "v5-materials/masters/stone-on-stone-01.wav",
+      "sha256": "3106fd5ab4caaca8649927105243120b02d6a67988f3b699db540e3aa1d642b7"
+    },
+    {
+      "file": "sounds/stone-on-stone-02.wav",
+      "source": "v5-materials/masters/stone-on-stone-02.wav",
+      "sha256": "f4a3995e028bcd0b89a885d8cff983f07abdea244613bafc0921b23017efd990"
+    },
+    {
+      "file": "sounds/wall-mount-01.wav",
+      "source": "v5-materials/masters/wall-mount-01.wav",
+      "sha256": "de4df34afe8a38bb037fd2e91e38cf7627499a9a01ac335aa0377f9454fd01f4"
+    },
+    {
+      "file": "sounds/wood-on-stone-01.wav",
+      "source": "v5-materials/masters/wood-on-stone-01.wav",
+      "sha256": "bc9922c74fa899ad275e65d13e8338e00d60e92a38a731023a72bd4e21983434"
+    },
+    {
+      "file": "sounds/wood-on-wood-01.wav",
+      "source": "v5-materials/masters/wood-on-wood-01.wav",
+      "sha256": "c6ef1a040d8fbaebcbb8def1bace6ed661756fd68e5431a7b12af15a86dcb95e"
+    },
+    {
+      "file": "sounds/wood-on-wood-02.wav",
+      "source": "v5-materials/masters/wood-on-wood-02.wav",
+      "sha256": "a25a0232845a6057c52719f1c8221150886a56abc6537dd0133d9198b5fb5511"
+    },
+    {
+      "file": "sounds/wood-on-wood-03.wav",
+      "source": "v5-materials/masters/wood-on-wood-03.wav",
+      "sha256": "644a61711e20e4528856e58ff025ccae94b01c69bd431625da1b808b557bd199"
+    },
+    {
+      "file": "sounds/pickup-a-01.wav",
+      "source": "v6-actions/masters/pickup-a-01.wav",
+      "sha256": "fdc467f79f31ecd776f98837b3d6c3c25a4e8bda163965ae76c2bd137bee51bd"
+    },
+    {
+      "file": "sounds/pickup-b-01.wav",
+      "source": "v6-actions/masters/pickup-b-01.wav",
+      "sha256": "5d69eb66ebed30456abe899ccab42c3457407ae86927709fc18b2f1f30ef34c7"
+    },
+    {
+      "file": "sounds/gate-wood-open-01.wav",
+      "source": "v6-actions/masters/gate-wood-open-01.wav",
+      "sha256": "c5d8059ea9119bdf03d73d113048e4543a84f14a22549a3e4e1ccf0ac7d7713e"
+    },
+    {
+      "file": "sounds/gate-wood-close-01.wav",
+      "source": "v6-actions/masters/gate-wood-close-01.wav",
+      "sha256": "007c1e6f890770314be9a5a090eb62b52f209e12a6d23deab38277b913d7d109"
+    },
+    {
+      "file": "sounds/gate-metal-open-01.wav",
+      "source": "v6-actions/masters/gate-metal-open-01.wav",
+      "sha256": "642642195c0f1caaa0218056485e660a4f7a5c4794655c2fda2a6242e4462b06"
+    },
+    {
+      "file": "sounds/gate-metal-close-01.wav",
+      "source": "v6-actions/masters/gate-metal-close-01.wav",
+      "sha256": "81ca0b0b744db2d798684a86298ad5e253f6ed3e45e801d635fcde27d59a069a"
+    },
+    {
+      "file": "sounds/drink-serve-01.wav",
+      "source": "v6-actions/masters/drink-serve-01.wav",
+      "sha256": "6babfa75c846f503910ee8f9bb4260519dfb2d5fbb13c8d44bffb76c97eb317b"
+    },
+    {
+      "file": "sounds/dice-roll-01.wav",
+      "source": "v6-actions/masters/dice-roll-01.wav",
+      "sha256": "17b51e376938ec343cb827ad8a94f8d887506315bec7ec1cc1945cd2382413ec"
+    },
+    {
+      "file": "sounds/gift-open-01.wav",
+      "source": "v6-actions/masters/gift-open-01.wav",
+      "sha256": "de452b0dd3b60451f25f29b3633b706d8c702ec0543de9a9c11a318eb1dd2ec4"
+    },
+    {
+      "file": "sounds/rotate-cloth-01.wav",
+      "source": "v8-natural-foley/masters/rotate-cloth-01.wav",
+      "sha256": "58e58c84a29a2c8fb80d1126f72e053c4cdf1c6a91ee4781de83daae1ab92e8b"
+    },
+    {
+      "file": "sounds/v14-pickup-a-05.wav",
+      "source": "v14-feedback-refinements/masters/pickup-a-05.wav",
+      "sha256": "184b7d661808d110bf4a96f09a772cf0bc5fdea38c2c58a9beb2090c5585a440",
+      "cue": "pickup-a"
+    },
+    {
+      "file": "sounds/v14-rotate-cloth-01.wav",
+      "source": "v14-feedback-refinements/masters/rotate-cloth-01.wav",
+      "sha256": "7dc6fe03eb9cb7c64120372b049b7ca3917b1688b276a5e3bc0c840a12a5e2d9",
+      "cue": "rotate-cloth"
+    },
+    {
+      "file": "sounds/v14-rotate-cloth-07.wav",
+      "source": "v14-feedback-refinements/masters/rotate-cloth-07.wav",
+      "sha256": "cef6fbf12270c9321fa45fb74ed1e819713833536c3c023bde51e48ff874ed80",
+      "cue": "rotate-cloth"
+    },
+    {
+      "file": "sounds/v14-wall-mount-02.wav",
+      "source": "v14-feedback-refinements/masters/wall-mount-02.wav",
+      "sha256": "865f3f6e2705ba158f35bac565e5629bfdf2f31c28c20c396b32749fef3b747c",
+      "cue": "wall-mount"
+    },
+    {
+      "file": "sounds/v14-wall-mount-05.wav",
+      "source": "v14-feedback-refinements/masters/wall-mount-05.wav",
+      "sha256": "d9f77ae42c673d9a7e71028d4ea06f9557913ad5d830e18844d01bf9e6c59d48",
+      "cue": "wall-mount"
+    },
+    {
+      "file": "sounds/v14-curtain-open-01.wav",
+      "source": "v14-feedback-refinements/masters/curtain-open-01.wav",
+      "sha256": "8b7adc145fce22180bc46670a45c70c919373b9cb328cfa6e926d84ac4615f53",
+      "cue": "curtain-open"
+    },
+    {
+      "file": "sounds/v14-curtain-close-01.wav",
+      "source": "v14-feedback-refinements/masters/curtain-close-01.wav",
+      "sha256": "83ba13803a9f704690f9a4cb3888547f44210926cadf70dca796d6a83cc636ce",
+      "cue": "curtain-close"
+    },
+    {
+      "file": "sounds/v12-drawer-open-01.wav",
+      "source": "v12-feedback-replacements/masters/drawer-open-01.wav",
+      "sha256": "d0be84911e56f22c35f14313d128f020a1c214c3c76e0224d6329791e178252b",
+      "cue": "drawer-open"
+    },
+    {
+      "file": "sounds/v12-drawer-close-01.wav",
+      "source": "v12-feedback-replacements/masters/drawer-close-01.wav",
+      "sha256": "807054756934157cffc552cb9cb1d7fe3fde732f4feb8b007da7ca807055ce3b",
+      "cue": "drawer-close"
+    },
+    {
+      "file": "sounds/v11-parasol-open-01.wav",
+      "source": "v11-furniture-actions/masters/parasol-open-01.wav",
+      "sha256": "3214e79ed687085386429c386d2860139f087d0677f0004c41c0870ac39a3ab3",
+      "cue": "parasol-open"
+    },
+    {
+      "file": "sounds/v11-parasol-close-01.wav",
+      "source": "v11-furniture-actions/masters/parasol-close-01.wav",
+      "sha256": "19bad1621013ec1727ff3560126f7b59ab8894c1c6b99fb238e7c9cb27de9676",
+      "cue": "parasol-close"
+    },
+    {
+      "file": "sounds/v13-paper-on-wood-01.wav",
+      "source": "v13-early-sounds-review/masters/paper-on-wood-01.wav",
+      "sha256": "cf65320047b786d5d1d9212277b6c913c5cdaeec2a3e3e3bf6ccf792e8d38562",
+      "cue": "paper-on-wood"
+    },
+    {
+      "file": "sounds/v15-coffee-serve-a.wav",
+      "source": "fishing-drinks-v1/review/drinks/coffee-serve-a.wav (ElevenLabs sound generation, resampled 22.05 kHz)",
+      "sha256": "5c526d30a86932fde9197237e815ebed4ec134c0cc2b1d1070e87238ae9a9ed3",
+      "cue": "coffee-serve"
+    },
+    {
+      "file": "sounds/v15-coffee-serve-b.wav",
+      "source": "fishing-drinks-v1/review/drinks/coffee-serve-b.wav (ElevenLabs sound generation, resampled 22.05 kHz)",
+      "sha256": "4ac1638649e3ad10f4b9102c91b8ee828f53717ac79701b1928424fc1a807045",
+      "cue": "coffee-serve"
+    },
+    {
+      "file": "sounds/v15-tea-serve-a.wav",
+      "source": "fishing-drinks-v1/review/drinks/tea-serve-a.wav (ElevenLabs sound generation, resampled 22.05 kHz)",
+      "sha256": "4c8f47edeed209e4318298544d4dc9ca52210d40ab5d19f6ead58052cb6ab7f8",
+      "cue": "tea-serve"
+    },
+    {
+      "file": "sounds/v15-tea-serve-b.wav",
+      "source": "fishing-drinks-v1/review/drinks/tea-serve-b.wav (ElevenLabs sound generation, resampled 22.05 kHz)",
+      "sha256": "533bf3ef5698c3ee1f0f99ce29ebe8a94fac31f2a277bbac440f75640040a0d9",
+      "cue": "tea-serve"
+    },
+    {
+      "file": "sounds/v15-soda-serve-a.wav",
+      "source": "fishing-drinks-v1/review/drinks/soda-serve-a.wav (ElevenLabs sound generation, resampled 22.05 kHz)",
+      "sha256": "7311586a1e9ca800587db10827531fc99c8aad0d4fb1babe631bec5bfaa7822e",
+      "cue": "soda-serve"
+    },
+    {
+      "file": "sounds/v15-soda-serve-b.wav",
+      "source": "fishing-drinks-v1/review/drinks/soda-serve-b.wav (ElevenLabs sound generation, resampled 22.05 kHz)",
+      "sha256": "e42979bd2ccf89e6cb6e284b9b39a6015ed15e2f074daf666e7adbbfed1d6701",
+      "cue": "soda-serve"
+    },
+    {
+      "file": "sounds/v15-bar-serve-a.wav",
+      "source": "fishing-drinks-v1/review/drinks/bar-serve-a.wav (ElevenLabs sound generation, resampled 22.05 kHz)",
+      "sha256": "a85859cb9637a8cf7582d92aeefbaac9748889035ed52cb1735b3f90d248d655",
+      "cue": "bar-serve"
+    },
+    {
+      "file": "sounds/v15-bar-serve-b.wav",
+      "source": "fishing-drinks-v1/review/drinks/bar-serve-b.wav (ElevenLabs sound generation, resampled 22.05 kHz)",
+      "sha256": "b412f9e8a8d6952ed83c24d9f2cd876e8e4ccda8e2a520aa690b85ee17ebe3b8",
+      "cue": "bar-serve"
+    },
+    {
+      "file": "sounds/v15-keg-serve-a.wav",
+      "source": "fishing-drinks-v1/review/drinks/keg-serve-a.wav (ElevenLabs sound generation, resampled 22.05 kHz)",
+      "sha256": "9a53cabc8274042e6c36891f64398779115068c3266c00ba66993468937a4e2a",
+      "cue": "keg-serve"
+    },
+    {
+      "file": "sounds/v15-keg-serve-b.wav",
+      "source": "fishing-drinks-v1/review/drinks/keg-serve-b.wav (ElevenLabs sound generation, resampled 22.05 kHz)",
+      "sha256": "4392cc3539e8cfa90b21b5dfd5903d6e2465b1f28e6b5a63244b430b1ce2a876",
+      "cue": "keg-serve"
+    },
+    {
+      "file": "sounds/v15-juice-serve-a.wav",
+      "source": "fishing-drinks-v1/review/drinks/juice-serve-a.wav (ElevenLabs sound generation, resampled 22.05 kHz)",
+      "sha256": "4a0e711ba76789c8a5e482dad9833d0712d83221c3600c64376c70b95791853e",
+      "cue": "juice-serve"
+    },
+    {
+      "file": "sounds/v15-juice-serve-b.wav",
+      "source": "fishing-drinks-v1/review/drinks/juice-serve-b.wav (ElevenLabs sound generation, resampled 22.05 kHz)",
+      "sha256": "b61397977b3897326880bedd695c9704e30dd69376f6c3b1cdbe1ffd81fc1343",
+      "cue": "juice-serve"
+    },
+    {
+      "file": "sounds/v15-well-serve-a.wav",
+      "source": "fishing-drinks-v1/review/drinks/well-serve-a.wav (ElevenLabs sound generation, resampled 22.05 kHz)",
+      "sha256": "e0ec0ba90300c6c4886e2a1f83dae40e0e807a03b1371147f72bff0a1a911849",
+      "cue": "well-serve"
+    },
+    {
+      "file": "sounds/v15-well-serve-b.wav",
+      "source": "fishing-drinks-v1/review/drinks/well-serve-b.wav (ElevenLabs sound generation, resampled 22.05 kHz)",
+      "sha256": "d24975d319e6ed4e6bc59d68d286c05e838824308bedc7b17499a1feb988be57",
+      "cue": "well-serve"
+    },
+    {
+      "file": "sounds/v16-lamp-bouncer-light-on.wav",
+      "cue": "lamp-bouncer-light-on",
+      "sha256": "9f8eb476c98f0145668f0085ca85521ffe6690a751fe089eabebe11c9ee6d693",
+      "source": "lights-v1/review/lights/bouncer-light-on.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-bouncer-light-off.wav",
+      "cue": "lamp-bouncer-light-off",
+      "sha256": "ef26a4d5f0bb92d073e0ef15b26f555ef59e1af93aa173096ae73001dedfc8ab",
+      "source": "lights-v1/review/lights/bouncer-light-off.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-pirates-candle-on.wav",
+      "cue": "lamp-pirates-candle-on",
+      "sha256": "6052c5b20e278ae7c82c6010983875295d6671655d1f4522d81813e7c7898bf2",
+      "source": "lights-v1/review/lights/pirates-candle-on.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-pirates-candle-off.wav",
+      "cue": "lamp-pirates-candle-off",
+      "sha256": "61aa06fa190969e3b2cfd6282840eb09d62a84970be7897432c064f438049f94",
+      "source": "lights-v1/review/lights/pirates-candle-off-v2.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-pirates-lamp-on.wav",
+      "cue": "lamp-pirates-lamp-on",
+      "sha256": "0ecbea1e0fe818f62c99704c81f451c780ce0c8b86ab317372fb9186981c09a4",
+      "source": "lights-v1/review/lights/pirates-lamp-on.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-pirates-lamp-off.wav",
+      "cue": "lamp-pirates-lamp-off",
+      "sha256": "385c334a417b00aa3befd71334f55d93eb6e6e30d2f3c04b1a555ed60cf6d048",
+      "source": "lights-v1/review/lights/pirates-lamp-off.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-amberwood-candle-on.wav",
+      "cue": "lamp-amberwood-candle-on",
+      "sha256": "f1388dad67108c1c89baa8e8edb7a9559115cbadca3eb60841a7fdc87343b6b9",
+      "source": "lights-v1/review/lights/amberwood-candle-on-v2.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-amberwood-candle-off.wav",
+      "cue": "lamp-amberwood-candle-off",
+      "sha256": "3d0969fe53271b306bcec423549ac216e686235363f59d95131201891400b454",
+      "source": "lights-v1/review/lights/amberwood-candle-off-v2.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-hanging-lantern-on.wav",
+      "cue": "lamp-hanging-lantern-on",
+      "sha256": "0a968111b8d14bfeb7e7c107ca82abe14e4bc626802a8f1c293ef3810023c05e",
+      "source": "lights-v1/review/lights/hanging-lantern-on.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-hanging-lantern-off.wav",
+      "cue": "lamp-hanging-lantern-off",
+      "sha256": "8a483ee7700d31d9c0ad036703688772e7608909c8cce3a40f3c27e3797757f4",
+      "source": "lights-v1/review/lights/hanging-lantern-off.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-lantern-on.wav",
+      "cue": "lamp-lantern-on",
+      "sha256": "da49ac1c9b08868ae561679f337c70c72f4794ffca75f6fe02b73288e4590f3c",
+      "source": "lights-v1/review/lights/lantern-on.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-lantern-off.wav",
+      "cue": "lamp-lantern-off",
+      "sha256": "0c0984a480efa479e5bdabe233939a7e78ea304ad6f3f0e009d5088cfb6693de",
+      "source": "lights-v1/review/lights/lantern-off.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-country-lantern-on.wav",
+      "cue": "lamp-country-lantern-on",
+      "sha256": "882fc757e66738b9963b79e08a00dbcd8340b95f29a1b55a9137265dec2a5187",
+      "source": "lights-v1/review/lights/country-lantern-on.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-country-lantern-off.wav",
+      "cue": "lamp-country-lantern-off",
+      "sha256": "3ffd9fb3b7dc9c846882cdd52bf34ada3bd86745de74c8eabbdc99e885e551b3",
+      "source": "lights-v1/review/lights/country-lantern-off.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-art-lamp-on.wav",
+      "cue": "lamp-art-lamp-on",
+      "sha256": "0efc1401e7e46113eb1b2ec5b626774dda0d85938e83c4a1cbda54c50379e871",
+      "source": "lights-v1/review/lights/art-lamp-on.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-art-lamp-off.wav",
+      "cue": "lamp-art-lamp-off",
+      "sha256": "f35c218d8b2a06527a23c32ac32ddd11105f189312f8e3ed2ae1666a3ca85a5e",
+      "source": "lights-v1/review/lights/art-lamp-off.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-cubelight-on.wav",
+      "cue": "lamp-cubelight-on",
+      "sha256": "c843397035c19cf97513015e64a4b4a74ac7ccb920a5e405663f404a81d70692",
+      "source": "lights-v1/review/lights/cubelight-on.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-cubelight-off.wav",
+      "cue": "lamp-cubelight-off",
+      "sha256": "29489a3159a9415ec04c7f3ad0f703b06de33aae3de82546177b2901d8fca464",
+      "source": "lights-v1/review/lights/cubelight-off.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-exe-light-on.wav",
+      "cue": "lamp-exe-light-on",
+      "sha256": "c11d83abb27ce11f862f1bac8ed13e976d5000c789d9268b45e9d3b83b20d014",
+      "source": "lights-v1/review/lights/exe-light-on.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-exe-light-off.wav",
+      "cue": "lamp-exe-light-off",
+      "sha256": "d133e115b4e1651af346d9b33c85b85acec0ad0d78e2e6bccdba3618b87aaeeb",
+      "source": "lights-v1/review/lights/exe-light-off.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-stadium-lights-on.wav",
+      "cue": "lamp-stadium-lights-on",
+      "sha256": "825cc3ed623f5c265da2b2657880620f456cb0805db2063e6d0214b04e7d1d10",
+      "source": "lights-v1/review/lights/stadium-lights-on.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-stadium-lights-off.wav",
+      "cue": "lamp-stadium-lights-off",
+      "sha256": "ed1790f9915ba858982347e5e826e898cb8bd6c558f335fc4bd091310639737e",
+      "source": "lights-v1/review/lights/stadium-lights-off.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-football-lamp-on.wav",
+      "cue": "lamp-football-lamp-on",
+      "sha256": "e665bca8cc55e461b0c5141c7fc2a996229268eb12cd57045334d70bc2c00bf9",
+      "source": "lights-v1/review/lights/football-lamp-on-v2.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-football-lamp-off.wav",
+      "cue": "lamp-football-lamp-off",
+      "sha256": "de1fb8cc240ee9c62485f205849bf6038c65baf28de3eca2f442e25b9cbff868",
+      "source": "lights-v1/review/lights/football-lamp-off-v2.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-gothic-candelabra-on.wav",
+      "cue": "lamp-gothic-candelabra-on",
+      "sha256": "65f36859a015a70680bf1aaf30b7b9e0c5f2155df14ccfa4572be50880d2730b",
+      "source": "lights-v1/review/lights/gothic-candelabra-on-v2.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-gothic-candelabra-off.wav",
+      "cue": "lamp-gothic-candelabra-off",
+      "sha256": "626872f777b5955d3268370e99b9146a685d3743a3157f2b66744ca5e0d16b7c",
+      "source": "lights-v1/review/lights/gothic-candelabra-off-v3.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-candle-box-on.wav",
+      "cue": "lamp-candle-box-on",
+      "sha256": "6307e1fd6e2a8cce20332e91321ea30faca701aaa12f79675701d3a0df8c17b9",
+      "source": "lights-v1/review/lights/candle-box-on-v2.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-candle-box-off.wav",
+      "cue": "lamp-candle-box-off",
+      "sha256": "cd71046cef40e050e11fad6301167c610bf9ec8dd51e0162b272901f618482f2",
+      "source": "lights-v1/review/lights/candle-box-off-v3.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-cake-on.wav",
+      "cue": "lamp-cake-on",
+      "sha256": "eedca9d4ac9e8ee1fdc9fd340fa7fae9b2a4d78bc63cd8aef8892d597f3028c4",
+      "source": "lights-v1/review/lights/cake-on-v2.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-cake-off.wav",
+      "cue": "lamp-cake-off",
+      "sha256": "4c5cce1e5d9a326f96d9d859cdb158560f7d753f57ef6dcac146fa791453c703",
+      "source": "lights-v1/review/lights/cake-off-v3.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-oil-lamp-on.wav",
+      "cue": "lamp-oil-lamp-on",
+      "sha256": "da454205302790df393c14c594ef81d585fc4f365902ff89d4deba1df31fb526",
+      "source": "lights-v1/review/lights/oil-lamp-on.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-oil-lamp-off.wav",
+      "cue": "lamp-oil-lamp-off",
+      "sha256": "d0bbd3a7a393f263624b607b575b4325927ce6bc82e228de9275d1d30db311e1",
+      "source": "lights-v1/review/lights/oil-lamp-off.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-retro-wall-lamp-on.wav",
+      "cue": "lamp-retro-wall-lamp-on",
+      "sha256": "6d29d9bcb3041107fcb4eea6788508eaf1eaa6bdd6cdf1a3c43d19462fa193fc",
+      "source": "lights-v1/review/lights/retro-wall-lamp-on.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-retro-wall-lamp-off.wav",
+      "cue": "lamp-retro-wall-lamp-off",
+      "sha256": "f96b6d4314783dc4d87d13ee3f469196835888df19372ed9da20a2e17be441c9",
+      "source": "lights-v1/review/lights/retro-wall-lamp-off.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-lert-on.wav",
+      "cue": "lamp-lert-on",
+      "sha256": "36432bdb30dade9e85ef060336fd871028257f801eec5ee6fd1084def1606740",
+      "source": "lights-v1/review/lights/lert-on.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-lert-off.wav",
+      "cue": "lamp-lert-off",
+      "sha256": "bab0dfd9a0c62531cf5c66938312482369ab606ec9b6793a31ecb4e3f2856267",
+      "source": "lights-v1/review/lights/lert-off.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-japanese-lantern-on.wav",
+      "cue": "lamp-japanese-lantern-on",
+      "sha256": "b575d93aed0a40988e5a168576de3c8784f7e6f45320dc7329051657a9fc0d6d",
+      "source": "lights-v1/review/lights/japanese-lantern-on-v2.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-japanese-lantern-off.wav",
+      "cue": "lamp-japanese-lantern-off",
+      "sha256": "53cb9582faadf44eb591bb2b7d9d79d766914e6d2cafd1f53690971ee84910e9",
+      "source": "lights-v1/review/lights/japanese-lantern-off.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-lodge-candle-on.wav",
+      "cue": "lamp-lodge-candle-on",
+      "sha256": "619ba6755d8967ae5dc152b2069343f31c33451518e77d9bb3b68a027d26dc74",
+      "source": "lights-v1/review/lights/lodge-candle-on.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-lodge-candle-off.wav",
+      "cue": "lamp-lodge-candle-off",
+      "sha256": "27e4d6d6c03c9eee1ad5caf7e3192cf72c4ca286ff85e3795e2785e117a4bff3",
+      "source": "lights-v1/review/lights/lodge-candle-off-v3.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-table-lamp-on.wav",
+      "cue": "lamp-table-lamp-on",
+      "sha256": "2ccf80bd96927eb0afd8cbcdae63df0fe8851d35b7f15c77d37c30c40fabcd47",
+      "source": "lights-v1/review/lights/table-lamp-on.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-table-lamp-off.wav",
+      "cue": "lamp-table-lamp-off",
+      "sha256": "afba24b1cf2fca2c26f0dae390ac02d17425cc08d57d99faeceebfc38ff1bc86",
+      "source": "lights-v1/review/lights/table-lamp-off.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-amberwood-lantern-on.wav",
+      "cue": "lamp-amberwood-lantern-on",
+      "sha256": "a31b1570ac3c618499cee86a284acd09577dfec167c2af93351961e7e5f8353a",
+      "source": "lights-v1/review/lights/amberwood-lantern-on.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-amberwood-lantern-off.wav",
+      "cue": "lamp-amberwood-lantern-off",
+      "sha256": "62b60893f69f75f4df5792aec2c4c7c0bbfa759628ea8cac7f4c536983c91f00",
+      "source": "lights-v1/review/lights/amberwood-lantern-off-v2.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-pura-lamp-on.wav",
+      "cue": "lamp-pura-lamp-on",
+      "sha256": "9cfeafb5953a8959021baabfe27dc6792607f911dfe6b4d693f01e749bd60711",
+      "source": "lights-v1/review/lights/pura-lamp-on-v2.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-pura-lamp-off.wav",
+      "cue": "lamp-pura-lamp-off",
+      "sha256": "582babfb155b712c33e8f6afa54690c01233c10f4e4d640f1f7b23f69715c4ab",
+      "source": "lights-v1/review/lights/pura-lamp-off.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-basketball-trophy-on.wav",
+      "cue": "lamp-basketball-trophy-on",
+      "sha256": "8b2d100920baf2681dcf0a1d99c5b801dc018e8369b2d114bf664cced27746ab",
+      "source": "lights-v1/review/lights/basketball-trophy-on-v2.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-basketball-trophy-off.wav",
+      "cue": "lamp-basketball-trophy-off",
+      "sha256": "c52c08d2f7246727bb6b2316d4218c9032f65d04d62e948397babc85a0362029",
+      "source": "lights-v1/review/lights/basketball-trophy-off.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-menorah-on.wav",
+      "cue": "lamp-menorah-on",
+      "sha256": "16f383448b8c62dd970195117198869ec5899e43d9463b1291d3f2aab0bb2432",
+      "source": "lights-v1/review/lights/menorah-on.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-menorah-off.wav",
+      "cue": "lamp-menorah-off",
+      "sha256": "c3600976b42b698393448f414eab0eaa6be4478aded80beab94982af9528f416",
+      "source": "lights-v1/review/lights/menorah-off.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-fluorescent-penguin-on.wav",
+      "cue": "lamp-fluorescent-penguin-on",
+      "sha256": "6565457c466845f696ff31222d67efe1c063d7963d0bc9fa65e981d45e952236",
+      "source": "lights-v1/review/lights/fluorescent-penguin-on.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-fluorescent-penguin-off.wav",
+      "cue": "lamp-fluorescent-penguin-off",
+      "sha256": "45b94483af83e2a4b19d792287a24654a3b3c4046a9bfc8fe6acf723d2985201",
+      "source": "lights-v1/review/lights/fluorescent-penguin-off-v2.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-dirty-duck-lamp-on.wav",
+      "cue": "lamp-dirty-duck-lamp-on",
+      "sha256": "eacb89ccccf8fcaa5eaa872e8cc0ca3d1d1d94cbb0009d62b5f5cc72836a1ec9",
+      "source": "lights-v1/review/lights/dirty-duck-lamp-on.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-dirty-duck-lamp-off.wav",
+      "cue": "lamp-dirty-duck-lamp-off",
+      "sha256": "1e2f5c0af23eb6e23ec0083749bf65ae555381c1e8544eb4225adeebfdb87e1e",
+      "source": "lights-v1/review/lights/dirty-duck-lamp-off.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-pumpkin-candle-holder-on.wav",
+      "cue": "lamp-pumpkin-candle-holder-on",
+      "sha256": "ea15a810fcbbaba986b855e29acbe695ebdff02f1a9e7119e0b29e5d22c497de",
+      "source": "lights-v1/review/lights/pumpkin-candle-holder-on-v2.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-pumpkin-candle-holder-off.wav",
+      "cue": "lamp-pumpkin-candle-holder-off",
+      "sha256": "7025e9f7179ce18a32956d06356ca018500a192d2162737de693cfe5c468eef5",
+      "source": "lights-v1/review/lights/pumpkin-candle-holder-off.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-hellish-pumpkin-on.wav",
+      "cue": "lamp-hellish-pumpkin-on",
+      "sha256": "7daeadade7b47f8f61651fe386196dcbeeea7d022eb888d218f84eca1ef927d6",
+      "source": "lights-v1/review/lights/hellish-pumpkin-on.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-hellish-pumpkin-off.wav",
+      "cue": "lamp-hellish-pumpkin-off",
+      "sha256": "edd2c9612e0a045cb2dd72ee026a1b032393cf931949f329c92337470f3834e8",
+      "source": "lights-v1/review/lights/hellish-pumpkin-off.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-blue-amber-lamp-on.wav",
+      "cue": "lamp-blue-amber-lamp-on",
+      "sha256": "c92115152af6ba45cb29b6c3f69c4571da06053d8a7fee85ebf4d7237adedaaf",
+      "source": "lights-v1/review/lights/blue-amber-lamp-on-v2.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-blue-amber-lamp-off.wav",
+      "cue": "lamp-blue-amber-lamp-off",
+      "sha256": "124a0d96d227633b6dd1be27c57b07a8e3be30a5e438be0803a6ce3ea1188b35",
+      "source": "lights-v1/review/lights/blue-amber-lamp-off.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-tea-light-on.wav",
+      "cue": "lamp-tea-light-on",
+      "sha256": "94b3369360a4f1334d6410807ad418f96f72e0a3f08d33af91aa0fb78905f2be",
+      "source": "lights-v1/review/lights/tea-light-on.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-tea-light-off.wav",
+      "cue": "lamp-tea-light-off",
+      "sha256": "b30c6a78ebaaa25c1b0c5af74f482923626858c06d7796805b25279d2d6223d6",
+      "source": "lights-v1/review/lights/tea-light-off.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-melted-tea-light-on.wav",
+      "cue": "lamp-melted-tea-light-on",
+      "sha256": "3ac75ed42c620353d05241681a3dcdc1b5b6c75777c66a68d47fa3879faeecb1",
+      "source": "lights-v1/review/lights/melted-tea-light-on-v2.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-melted-tea-light-off.wav",
+      "cue": "lamp-melted-tea-light-off",
+      "sha256": "13108e13e2a8851911e6813ac0c6b45090be2ac9a4545047819df4922c04a4e1",
+      "source": "lights-v1/review/lights/melted-tea-light-off-v3.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-candle-plate-on.wav",
+      "cue": "lamp-candle-plate-on",
+      "sha256": "9b5514d0faa72a22288be0f470d82164302f6e8f8dfada09246a947a19090480",
+      "source": "lights-v1/review/lights/candle-plate-on.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-candle-plate-off.wav",
+      "cue": "lamp-candle-plate-off",
+      "sha256": "74c78ffcfb918dd0609aa044a528656cecfd8ebc4360b6d15d9b9caf1d0214e7",
+      "source": "lights-v1/review/lights/candle-plate-off-v3.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-burnt-candle-plate-on.wav",
+      "cue": "lamp-burnt-candle-plate-on",
+      "sha256": "e3f172c6d15d7fe7d828521420575923f9303f165f3ea2e6dec642b4576e5026",
+      "source": "lights-v1/review/lights/burnt-candle-plate-on-v2.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-burnt-candle-plate-off.wav",
+      "cue": "lamp-burnt-candle-plate-off",
+      "sha256": "101c833cbde9cfa69abdf926ce8c05dbdda694d5a696700c471cb4978966aff5",
+      "source": "lights-v1/review/lights/burnt-candle-plate-off-v3.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-quacktern-on.wav",
+      "cue": "lamp-quacktern-on",
+      "sha256": "b14a29f7e0ff935a056eadc6f1a14dd4510374487a59b91d68f702b9e9ddcd7b",
+      "source": "lights-v1/review/lights/quacktern-on.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-quacktern-off.wav",
+      "cue": "lamp-quacktern-off",
+      "sha256": "7e771f8a56a8cf0ae7f5a431de1ca62ab607cb2655aeaabf711b73ac81878285",
+      "source": "lights-v1/review/lights/quacktern-off.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-sheji-wall-lamp-on.wav",
+      "cue": "lamp-sheji-wall-lamp-on",
+      "sha256": "9926a7f2b7a9652d02cdf2b35780811634ad47b2abbebf51c298fb3ec842c075",
+      "source": "lights-v1/review/lights/sheji-wall-lamp-on.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-sheji-wall-lamp-off.wav",
+      "cue": "lamp-sheji-wall-lamp-off",
+      "sha256": "ac2c88950b8a2e845c8d2c9c5fb12fee7816ba1ee32898d7a261cea5772b544d",
+      "source": "lights-v1/review/lights/sheji-wall-lamp-off.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-skull-candle-on.wav",
+      "cue": "lamp-skull-candle-on",
+      "sha256": "b1ce4cd1aed6cfd10d24fef1d081ee0666f14c90c6d60f0d66b9be12505f2fb0",
+      "source": "lights-v1/review/lights/skull-candle-on-v2.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-skull-candle-off.wav",
+      "cue": "lamp-skull-candle-off",
+      "sha256": "2a2fe5b648428b06af8bd70b63ada532cc625fe2a8c377be44dcaf3ef8f9cc7c",
+      "source": "lights-v1/review/lights/skull-candle-off-v3.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-traffic-light-on.wav",
+      "cue": "lamp-traffic-light-on",
+      "sha256": "d5367229a59e9383aad76ebf92662a1ee2cc3b68e82a11d15ad095802c0e36e7",
+      "source": "lights-v1/review/lights/traffic-light-on-v2.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-traffic-light-off.wav",
+      "cue": "lamp-traffic-light-off",
+      "sha256": "5c3b8b6d5194be4d560494a93239a11fad03cba976ca8babb889824c196a7090",
+      "source": "lights-v1/review/lights/traffic-light-off-v2.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-christmas-tree-on.wav",
+      "cue": "lamp-christmas-tree-on",
+      "sha256": "c736cb1b42bd02aa079c6e1dd3101cfe4e71139c54ac9ccd38c19c57159bc285",
+      "source": "lights-v1/review/lights/christmas-tree-on.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-christmas-tree-off.wav",
+      "cue": "lamp-christmas-tree-off",
+      "sha256": "91e709badd4520af19c3ffda258d3d62381bb38e8642c7cb370345ca6480c79f",
+      "source": "lights-v1/review/lights/christmas-tree-off.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-electric-candles-on.wav",
+      "cue": "lamp-electric-candles-on",
+      "sha256": "5c65a494f7282d593bdd4f268510d9837b00ee95e844b4d4b053cfc94895678c",
+      "source": "lights-v1/review/lights/electric-candles-on-v2.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-electric-candles-off.wav",
+      "cue": "lamp-electric-candles-off",
+      "sha256": "9bee231beaad7c330a60adbc2d97e82ae7b6877d0e36aba41df970bfd1eb5f30",
+      "source": "lights-v1/review/lights/electric-candles-off-v2.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-street-lamp-on.wav",
+      "cue": "lamp-street-lamp-on",
+      "sha256": "1af2d9bac7b1cea51e24e00c8644d3cd287ee781f0ed5c5c6cb76501a8b4d76f",
+      "source": "lights-v1/review/lights/street-lamp-on.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-street-lamp-off.wav",
+      "cue": "lamp-street-lamp-off",
+      "sha256": "304da6d4aa490a6d40c5e1dac0c1103bd35bed7de70a2d46fe3381640a385de8",
+      "source": "lights-v1/review/lights/street-lamp-off.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-icy-lantern-on.wav",
+      "cue": "lamp-icy-lantern-on",
+      "sha256": "8d7dccfba77cbc1e3ddeb77757696dd945266577d186f25dd26b9e459a2c225b",
+      "source": "lights-v1/review/lights/icy-lantern-on.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-icy-lantern-off.wav",
+      "cue": "lamp-icy-lantern-off",
+      "sha256": "895f8beed6104513a763f23696303dd57bfcff2cb109a129b447cec002802d69",
+      "source": "lights-v1/review/lights/icy-lantern-off.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-ice-block-lantern-on.wav",
+      "cue": "lamp-ice-block-lantern-on",
+      "sha256": "e6ef417776fd905fcf3f416278a56b80222bae3fc805c5145faea623ea9fb783",
+      "source": "lights-v1/review/lights/ice-block-lantern-on.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-ice-block-lantern-off.wav",
+      "cue": "lamp-ice-block-lantern-off",
+      "sha256": "58d061362521d102a9b3292000ec71f14d7ef8ea6f8a0b85bc6f3091207be576",
+      "source": "lights-v1/review/lights/ice-block-lantern-off.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-xmas-light-on.wav",
+      "cue": "lamp-xmas-light-on",
+      "sha256": "8b0f931277a3db7ec3d15eaf97d090dd92aaefffd978b6ed4c83921929c7d655",
+      "source": "lights-v1/review/lights/xmas-light-on.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v16-lamp-xmas-light-off.wav",
+      "cue": "lamp-xmas-light-off",
+      "sha256": "4504b5e4b81482c71bfbf2e05747011154a11a4be94611cc9e86452c22826de0",
+      "source": "lights-v1/review/lights/xmas-light-off.wav (ElevenLabs sound generation, levelled to the drinks cues, -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-barrier-open.wav",
+      "cue": "v17-barrier-open",
+      "sha256": "19d953bbecaddeb6d4f26cbab1f81f23505819f5bb811baf7bf31ecf56880c28",
+      "source": "furniture-v1/review/gates/barrier-open-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-barrier-close.wav",
+      "cue": "v17-barrier-close",
+      "sha256": "53bc927ab6a97f2f91d0e806fe2ee0e246f8d497e0cf6edadd8aa092a269dbbf",
+      "source": "furniture-v1/review/gates/barrier-close-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-cabin_divider_arm3-open.wav",
+      "cue": "v17-cabin_divider_arm3-open",
+      "sha256": "9c1ad2ecb865288bb4e1fc5aa955fe4859fba20bb4a3d1508c68e4b834df4717",
+      "source": "furniture-v1/review/gates/cabin_divider_arm3-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-cabin_divider_arm3-close.wav",
+      "cue": "v17-cabin_divider_arm3-close",
+      "sha256": "1d34821e5dd35b0642f1f23a09bf7da305985ec75fd21ce560630138a70ed24f",
+      "source": "furniture-v1/review/gates/cabin_divider_arm3-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-country_ditch-open.wav",
+      "cue": "v17-country_ditch-open",
+      "sha256": "193d3725d8003396bf6992f1ed562322beb38b22abed698c49d781fecf761391",
+      "source": "furniture-v1/review/gates/country_ditch-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-country_ditch-close.wav",
+      "cue": "v17-country_ditch-close",
+      "sha256": "616be6df9853826d4e692047dfa907fccb90341d3b6bd97676bb06b64418385a",
+      "source": "furniture-v1/review/gates/country_ditch-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-dark_deepgrove_gate-open.wav",
+      "cue": "v17-dark_deepgrove_gate-open",
+      "sha256": "e1b4099d38ae7d364fed43de53e24defd8f933013b1bbdf94387853eefb68e40",
+      "source": "furniture-v1/review/gates/dark_deepgrove_gate-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-dark_deepgrove_gate-close.wav",
+      "cue": "v17-dark_deepgrove_gate-close",
+      "sha256": "8731bc24146bd6c0440f5e23492037f0c930a1417d96dcd6230dc62c32155a80",
+      "source": "furniture-v1/review/gates/dark_deepgrove_gate-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-darkmode_gate-open.wav",
+      "cue": "v17-darkmode_gate-open",
+      "sha256": "502304480970832287090af7c2c05e9f3065bacef9bf9c30e8aedcc902d784d8",
+      "source": "furniture-v1/review/gates/darkmode_gate-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-darkmode_gate-close.wav",
+      "cue": "v17-darkmode_gate-close",
+      "sha256": "00e761b2a2dee576357e6b7fdad8b6aa8a7c59aa80ede800e289eea601a2a580",
+      "source": "furniture-v1/review/gates/darkmode_gate-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-deepgrove_croc-open.wav",
+      "cue": "v17-deepgrove_croc-open",
+      "sha256": "b164434477a5156f3575a2628959b5d2823bd26e8bf2a24c560646c0e98e2053",
+      "source": "furniture-v1/review/gates/deepgrove_croc-open-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-deepgrove_croc-close.wav",
+      "cue": "v17-deepgrove_croc-close",
+      "sha256": "857f76be94161cd54c63533fef1e683c12dc67142465072f282f6d5ff4f88ad3",
+      "source": "furniture-v1/review/gates/deepgrove_croc-close-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-deepgrove_gate-open.wav",
+      "cue": "v17-deepgrove_gate-open",
+      "sha256": "039b9bd57f8e6779063765f21c271db214ea43f929411b2d4c767b1275838480",
+      "source": "furniture-v1/review/gates/deepgrove_gate-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-deepgrove_gate-close.wav",
+      "cue": "v17-deepgrove_gate-close",
+      "sha256": "8bcbb636e8e961ef00dcbb6c371256d2df73adb54d5cde29cbeef7906c96f674",
+      "source": "furniture-v1/review/gates/deepgrove_gate-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-det_divider-open.wav",
+      "cue": "v17-det_divider-open",
+      "sha256": "cb8e868eb03fd30c4725cde273debb1f0e27ac370808cc4c6a52d99847861326",
+      "source": "furniture-v1/review/gates/det_divider-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-det_divider-close.wav",
+      "cue": "v17-det_divider-close",
+      "sha256": "f39ab33b9cb5cb37dbc79378bba151d335ef4ba4c2fcb0e889ebadf6d4a83430",
+      "source": "furniture-v1/review/gates/det_divider-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-divider_arm3-open.wav",
+      "cue": "v17-divider_arm3-open",
+      "sha256": "bb02e7aba0011d60cd3a5e0c0bc42121d62e0548812480ba7a665bdc8701e926",
+      "source": "furniture-v1/review/gates/divider_arm3-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-divider_arm3-close.wav",
+      "cue": "v17-divider_arm3-close",
+      "sha256": "2c9cefa4a68abdcda95f2ea0efc2d30d6b02481bf23877907557bbae841d3769",
+      "source": "furniture-v1/review/gates/divider_arm3-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-divider_frostframe3-open.wav",
+      "cue": "v17-divider_frostframe3-open",
+      "sha256": "390ee4dacba51888c3efbff4e4fc9f17c6a87e9d8b2d901a8901110704b4e80b",
+      "source": "furniture-v1/review/gates/divider_frostframe3-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-divider_frostframe3-close.wav",
+      "cue": "v17-divider_frostframe3-close",
+      "sha256": "1719d995ba360d3b884c01763a7d1aad6f2cab73b636f5f605b46a5fc75e2415",
+      "source": "furniture-v1/review/gates/divider_frostframe3-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-divider_nor3-open.wav",
+      "cue": "v17-divider_nor3-open",
+      "sha256": "6e830541f3fa7649f4ad0b5e8eaa8603f780f12ffca165fb68787a8954f0a48d",
+      "source": "furniture-v1/review/gates/divider_nor3-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-divider_nor3-close.wav",
+      "cue": "v17-divider_nor3-close",
+      "sha256": "602186c13a2949b045f15cb83ccd5549a8576e70b97a98d67a666cf45f4fa33c",
+      "source": "furniture-v1/review/gates/divider_nor3-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-divider_nor32-open.wav",
+      "cue": "v17-divider_nor32-open",
+      "sha256": "a9c6a500962b541b9c31d5434d24f7ef2f63fff7ac62a9fb9e9cc98a7809fe25",
+      "source": "furniture-v1/review/gates/divider_nor32-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-divider_nor32-close.wav",
+      "cue": "v17-divider_nor32-close",
+      "sha256": "df9f744d748799f54c6f2d1d853a3e403105732952904e58ccb133790a93678d",
+      "source": "furniture-v1/review/gates/divider_nor32-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-divider_nor4-open.wav",
+      "cue": "v17-divider_nor4-open",
+      "sha256": "1af32b8214f06f9fab45c3b466fbf3f3db467103b2b93003fa30a91864f04e03",
+      "source": "furniture-v1/review/gates/divider_nor4-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-divider_nor4-close.wav",
+      "cue": "v17-divider_nor4-close",
+      "sha256": "6cd526ccbe8ed1828c0e923a6ac3725ca06347d318f175dd491f37286d98c390",
+      "source": "furniture-v1/review/gates/divider_nor4-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-divider_nor5-open.wav",
+      "cue": "v17-divider_nor5-open",
+      "sha256": "efd7e0ffcea6e78eb4390532ca60e453492fd2f1188f4c5518c3164a5e155203",
+      "source": "furniture-v1/review/gates/divider_nor5-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-divider_nor5-close.wav",
+      "cue": "v17-divider_nor5-close",
+      "sha256": "920d856e824f1ae71d9f5fc077299b1a1271f261a774ee126bbccf893f58e5b9",
+      "source": "furniture-v1/review/gates/divider_nor5-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-divider_poly3-open.wav",
+      "cue": "v17-divider_poly3-open",
+      "sha256": "6ea8c153437ef5ed556d1fcddf26cf0112bc6cc96c61c39ecb429a1eb1780b02",
+      "source": "furniture-v1/review/gates/divider_poly3-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-divider_poly3-close.wav",
+      "cue": "v17-divider_poly3-close",
+      "sha256": "2244be7776b415b3a159c93388ceef29a86cea930870285f84fc3f6e5bff51cd",
+      "source": "furniture-v1/review/gates/divider_poly3-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-divider_silo3-open.wav",
+      "cue": "v17-divider_silo3-open",
+      "sha256": "567c45e2df0d3616cd03b2e3b159268d72f1f88a85f9508b9d29e2e73f18258c",
+      "source": "furniture-v1/review/gates/divider_silo3-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-divider_silo3-close.wav",
+      "cue": "v17-divider_silo3-close",
+      "sha256": "ac9d39d1830e358e0dd638a2d946683ed2ec93a58934ea457fd7e3101c6ab35c",
+      "source": "furniture-v1/review/gates/divider_silo3-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-divider_silo32-open.wav",
+      "cue": "v17-divider_silo32-open",
+      "sha256": "2e910dc611da5d2eb6eada2ba462964902abf3afbe739822c337c631de75dcb1",
+      "source": "furniture-v1/review/gates/divider_silo32-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-divider_silo32-close.wav",
+      "cue": "v17-divider_silo32-close",
+      "sha256": "c1b7c3bbc72bc4e75cba1ea094289a0125894a101c94252dbff10e64847fa4d0",
+      "source": "furniture-v1/review/gates/divider_silo32-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-earthen_deepgrove_gate-open.wav",
+      "cue": "v17-earthen_deepgrove_gate-open",
+      "sha256": "5d2d47a90df42a657207030ccb0e61d103d901fee59edd9b6c76b0bda934984e",
+      "source": "furniture-v1/review/gates/earthen_deepgrove_gate-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-earthen_deepgrove_gate-close.wav",
+      "cue": "v17-earthen_deepgrove_gate-close",
+      "sha256": "bbad4de707a6031f5fb0e190445e5e272f7c0b183dabe4777950cdba8be5c926",
+      "source": "furniture-v1/review/gates/earthen_deepgrove_gate-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-exe_gate-open.wav",
+      "cue": "v17-exe_gate-open",
+      "sha256": "6296aee36a659f241d51d9c29b2b69d90a1302a2688070f29da5cec608527931",
+      "source": "furniture-v1/review/gates/exe_gate-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-exe_gate-close.wav",
+      "cue": "v17-exe_gate-close",
+      "sha256": "7585aac3202ba8138c8da74fa470dd1b595990218dbc6d2572a8970053e4a128",
+      "source": "furniture-v1/review/gates/exe_gate-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-gate_autumn-open.wav",
+      "cue": "v17-gate_autumn-open",
+      "sha256": "558c22ba3394efb61a77a321b58e6368e3fb38d82258b06b68c352f197f27e01",
+      "source": "furniture-v1/review/gates/gate_autumn-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-gate_autumn-close.wav",
+      "cue": "v17-gate_autumn-close",
+      "sha256": "9fe100b6af5986efe2075c935c47f410c2beb3e70b847a80712e194ccd9dac89",
+      "source": "furniture-v1/review/gates/gate_autumn-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-gothgate-open.wav",
+      "cue": "v17-gothgate-open",
+      "sha256": "af538a2dd972f5c6a289cded3929843695ea94521020b2afea7d31230a1e8034",
+      "source": "furniture-v1/review/gates/gothgate-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-gothgate-close.wav",
+      "cue": "v17-gothgate-close",
+      "sha256": "3a10f8ed843dd7e2322ca19797ccf24a4ecb3c7d651548d4dcabbb0581b7ea63",
+      "source": "furniture-v1/review/gates/gothgate-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-hc_crtn-open.wav",
+      "cue": "v17-hc_crtn-open",
+      "sha256": "8f9627280db8c7c3eed065d5ef4728d9079b4c11a21af7ef68872808c65db104",
+      "source": "furniture-v1/review/gates/hc_crtn-open-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-hc_crtn-close.wav",
+      "cue": "v17-hc_crtn-close",
+      "sha256": "c2e5b911f74e958907992cb5437be6c37a0e81e0cab457b86b6b6ed411dff9eb",
+      "source": "furniture-v1/review/gates/hc_crtn-close-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-obsidian_deepgrove_gate-open.wav",
+      "cue": "v17-obsidian_deepgrove_gate-open",
+      "sha256": "7da7ef1a66d0f99df005d5f040a479d9e27bb4d255bf6b961bd74958f60dc4f5",
+      "source": "furniture-v1/review/gates/obsidian_deepgrove_gate-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-obsidian_deepgrove_gate-close.wav",
+      "cue": "v17-obsidian_deepgrove_gate-close",
+      "sha256": "103824cc9c1803ec5c9368d02e1474a94c13e95c99d61cba2b5cd631691ca781",
+      "source": "furniture-v1/review/gates/obsidian_deepgrove_gate-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-one_way_door-open.wav",
+      "cue": "v17-one_way_door-open",
+      "sha256": "2dfdf2a93a7276e24a5e2890cd3199309abca75349fc54bad14aa09d8de67c6d",
+      "source": "furniture-v1/review/gates/one_way_door-open-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-one_way_door-close.wav",
+      "cue": "v17-one_way_door-close",
+      "sha256": "a8867b9ef54c0a3dfe86ffedfcbad8692307a8232a4251696932bb91fc8aeefa",
+      "source": "furniture-v1/review/gates/one_way_door-close-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-rope_divider-open.wav",
+      "cue": "v17-rope_divider-open",
+      "sha256": "ebc9c12aba9203f72d7b3408db1f30cc3342c69ac13f5c3f998733328223306f",
+      "source": "furniture-v1/review/gates/rope_divider-open-v3.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-rope_divider-close.wav",
+      "cue": "v17-rope_divider-close",
+      "sha256": "35fd6f3ac7c97115778ec46a93cf906919f425ae53425518e698843ac25b7e93",
+      "source": "furniture-v1/review/gates/rope_divider-close-v3.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-sand_cstl_gate-open.wav",
+      "cue": "v17-sand_cstl_gate-open",
+      "sha256": "a749287d01ef31fdaad0cf51974ce76b1dabf7a497dc2480ebcee7a155db12aa",
+      "source": "furniture-v1/review/gates/sand_cstl_gate-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-sand_cstl_gate-close.wav",
+      "cue": "v17-sand_cstl_gate-close",
+      "sha256": "c49daa62938a2f4b84ba64c53e62ac807fcb05c4d74bec8cf9050cb333bc5f6a",
+      "source": "furniture-v1/review/gates/sand_cstl_gate-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-scifidoor-open.wav",
+      "cue": "v17-scifidoor-open",
+      "sha256": "59eb6c20ad616615b15d62247dd7e359392cc8b5b4994d8587f2a069b9a550b6",
+      "source": "furniture-v1/review/gates/scifidoor-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-scifidoor-close.wav",
+      "cue": "v17-scifidoor-close",
+      "sha256": "3113c7bfb2310362349bc73770e58519623746f9982f9d13d30723de8869a87e",
+      "source": "furniture-v1/review/gates/scifidoor-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-sheji_divider3-open.wav",
+      "cue": "v17-sheji_divider3-open",
+      "sha256": "096f3bcad2aeb705b459e0f7c65d1e40a13d41521adc1bdd23779adbd46079ac",
+      "source": "furniture-v1/review/gates/sheji_divider3-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-sheji_divider3-close.wav",
+      "cue": "v17-sheji_divider3-close",
+      "sha256": "357c73092f59db7ecdd5f7b80e89db46bb221b056140f7cd9a6a9ae260bc80a7",
+      "source": "furniture-v1/review/gates/sheji_divider3-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-tiki_gate-open.wav",
+      "cue": "v17-tiki_gate-open",
+      "sha256": "0b7216b8f599f79445ece02dfa573b3cce1f5f4226773f6c3cfc4625fb5c1c47",
+      "source": "furniture-v1/review/gates/tiki_gate-open-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-tiki_gate-close.wav",
+      "cue": "v17-tiki_gate-close",
+      "sha256": "5e1e057ad3b6b5b34c9ba269400cd81f86cd3e80a93bc3eb5acaf2127fa26d4a",
+      "source": "furniture-v1/review/gates/tiki_gate-close-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-toby_lodge_gate_key-open.wav",
+      "cue": "v17-toby_lodge_gate_key-open",
+      "sha256": "52e647dcc57925e28947c3fff11720918be9348ee21958d432ebd9ecdf291d97",
+      "source": "furniture-v1/review/gates/toby_lodge_gate_key-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-toby_lodge_gate_key-close.wav",
+      "cue": "v17-toby_lodge_gate_key-close",
+      "sha256": "65abb188612dbbfd8b85fa748cfbf4700f4af6b337ac777f7fa8b3f8eddbb631",
+      "source": "furniture-v1/review/gates/toby_lodge_gate_key-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-toby_lodge_gate_lever-open.wav",
+      "cue": "v17-toby_lodge_gate_lever-open",
+      "sha256": "74bd3596fdb0376a9861127c84b5a0b025ea071685716fff0392fb3eec7701b0",
+      "source": "furniture-v1/review/gates/toby_lodge_gate_lever-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-toby_lodge_gate_lever-close.wav",
+      "cue": "v17-toby_lodge_gate_lever-close",
+      "sha256": "cee0471172fb720aaf3c305b528c03d7ab6e0cc5056618c48d96a65c64aa2216",
+      "source": "furniture-v1/review/gates/toby_lodge_gate_lever-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-toby_lodge_gate_pressure-open.wav",
+      "cue": "v17-toby_lodge_gate_pressure-open",
+      "sha256": "c77ddd8f7cc30a6ca69c3f748e4c467aa0487fa735c9aa1ce73f373b22cde862",
+      "source": "furniture-v1/review/gates/toby_lodge_gate_pressure-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-toby_lodge_gate_pressure-close.wav",
+      "cue": "v17-toby_lodge_gate_pressure-close",
+      "sha256": "78ef9a03d01ecd63b3d4cc8c3179e1a7013ab50cb2a769875f26a2e3a8266c11",
+      "source": "furniture-v1/review/gates/toby_lodge_gate_pressure-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-toby_mode_gate_key-open.wav",
+      "cue": "v17-toby_mode_gate_key-open",
+      "sha256": "95ffab543260167fe790f98711280cf3d45de58cc2424fd8f07ad42d3aa705f0",
+      "source": "furniture-v1/review/gates/toby_mode_gate_key-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-toby_mode_gate_key-close.wav",
+      "cue": "v17-toby_mode_gate_key-close",
+      "sha256": "6a83617296c241f88c927865f079644ba1972259a6639fc8c7638100eeb4285a",
+      "source": "furniture-v1/review/gates/toby_mode_gate_key-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-toby_mode_gate_lever-open.wav",
+      "cue": "v17-toby_mode_gate_lever-open",
+      "sha256": "5cf95927b1cb6e47a131ae9cc4014384f86461c51bb8248aa8ebd8f06676713e",
+      "source": "furniture-v1/review/gates/toby_mode_gate_lever-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-toby_mode_gate_lever-close.wav",
+      "cue": "v17-toby_mode_gate_lever-close",
+      "sha256": "4883d1e2e9f2c6ee12c8468df40ec498a311ab34f740e9c8cf7ab297f989630a",
+      "source": "furniture-v1/review/gates/toby_mode_gate_lever-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-toby_mode_gate_pressure-open.wav",
+      "cue": "v17-toby_mode_gate_pressure-open",
+      "sha256": "fb606df5223896ecb401e39b3ae040ceadade647ba46e9137310a51ed032f842",
+      "source": "furniture-v1/review/gates/toby_mode_gate_pressure-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-toby_mode_gate_pressure-close.wav",
+      "cue": "v17-toby_mode_gate_pressure-close",
+      "sha256": "92cdcc2e3009f56e534eb53703d11b58eaa40cf0a705cb9fdb682d972a405891",
+      "source": "furniture-v1/review/gates/toby_mode_gate_pressure-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-verdigris_deepgrove_gate-open.wav",
+      "cue": "v17-verdigris_deepgrove_gate-open",
+      "sha256": "264fe3f33ae4556c981fbdfa0001274841fed51edd575159fb6d0902c6d3239b",
+      "source": "furniture-v1/review/gates/verdigris_deepgrove_gate-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-verdigris_deepgrove_gate-close.wav",
+      "cue": "v17-verdigris_deepgrove_gate-close",
+      "sha256": "ea7bd8dd17ef3fff119f67cf73cfae76fed5321b2e34b8e47148c15b4963108b",
+      "source": "furniture-v1/review/gates/verdigris_deepgrove_gate-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-xmas_cstl_gate-open.wav",
+      "cue": "v17-xmas_cstl_gate-open",
+      "sha256": "ee7fce5aedd43dfd9d6f34663c7d169b8ba4c696689aa3e5de13388615d04824",
+      "source": "furniture-v1/review/gates/xmas_cstl_gate-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-xmas_cstl_gate-close.wav",
+      "cue": "v17-xmas_cstl_gate-close",
+      "sha256": "d40a6e2f8719bf79c99520e9ee69693ab29cf4134a4588faf2515bd5dc2fa76d",
+      "source": "furniture-v1/review/gates/xmas_cstl_gate-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-door-open.wav",
+      "cue": "v17-door-open",
+      "sha256": "501502a70a30ce017a86acb0c4b9e9afab68fbb61716f1ea81f2f9591305a96e",
+      "source": "furniture-v1/review/teleports/door-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-door-close.wav",
+      "cue": "v17-door-close",
+      "sha256": "54bf989ad3b61d68fa1ec96e91fe6fa4e0fdd5bc36819473590ebcd6334f0d8e",
+      "source": "furniture-v1/review/teleports/door-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-door-flash-a.wav",
+      "cue": "v17-door-flash",
+      "sha256": "478091395354692dbdf2cd86936b2e75c2711243476bd5bccc0e5ab7e364c009",
+      "source": "furniture-v1/review/teleports/door-flash-a.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-door-flash-b.wav",
+      "cue": "v17-door-flash",
+      "sha256": "ce1d482e1edb5d0ba57f312506734741bb874d0715fa2a152e7d0c78a2f32087",
+      "source": "furniture-v1/review/teleports/door-flash-b.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-door_alhambra-open.wav",
+      "cue": "v17-door_alhambra-open",
+      "sha256": "719c00fccb3efff7ddc79af0fde7b28345dd51a86537baff23414e2d5f74e078",
+      "source": "furniture-v1/review/teleports/door_alhambra-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-door_alhambra-close.wav",
+      "cue": "v17-door_alhambra-close",
+      "sha256": "3de38544c067ed57e8989a5b73895bffad2b659a407dde9529a15ef6584af6c1",
+      "source": "furniture-v1/review/teleports/door_alhambra-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-door_alhambra-flash-a.wav",
+      "cue": "v17-door_alhambra-flash",
+      "sha256": "6c69e24cc33ad1db7f87a0c331a17b8dba5cff4c2f6efdada7e17170bc7c0617",
+      "source": "furniture-v1/review/teleports/door_alhambra-flash-a.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-door_alhambra-flash-b.wav",
+      "cue": "v17-door_alhambra-flash",
+      "sha256": "a316db870b864bc720c1392b360edf7c86accf60daeca2d366d349388eef05d0",
+      "source": "furniture-v1/review/teleports/door_alhambra-flash-b.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-door_cabin-open.wav",
+      "cue": "v17-door_cabin-open",
+      "sha256": "e8765cada9f17eb0ce8df05674249c5a0cd5529c3af6fd43cdc4c9719e8dfb93",
+      "source": "furniture-v1/review/teleports/door_cabin-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-door_cabin-close.wav",
+      "cue": "v17-door_cabin-close",
+      "sha256": "122290a51682a837d7b80009875e9225a279d9f62244324b31be67954fdc2407",
+      "source": "furniture-v1/review/teleports/door_cabin-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-door_cabin-flash-a.wav",
+      "cue": "v17-door_cabin-flash",
+      "sha256": "0006ff8a40a5682509d39f421fc9b8eb78ad484f071779c13f8f620479b9abdf",
+      "source": "furniture-v1/review/teleports/door_cabin-flash-a.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-door_cabin-flash-b.wav",
+      "cue": "v17-door_cabin-flash",
+      "sha256": "5be0e1455673dab79139e5c6d301d5ebd71d996223cdcea4a1b54c00122d0de7",
+      "source": "furniture-v1/review/teleports/door_cabin-flash-b.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-door_gingerbread-open.wav",
+      "cue": "v17-door_gingerbread-open",
+      "sha256": "bc303d3060a044f2f36cb93f7c7f811b93a21582cb1b0d1dcd2691be3c829e91",
+      "source": "furniture-v1/review/teleports/door_gingerbread-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-door_gingerbread-close.wav",
+      "cue": "v17-door_gingerbread-close",
+      "sha256": "bfe41c5d564e71dd379beb1ab31f68d9a78b7fff8e4126e818272fb667edfaf0",
+      "source": "furniture-v1/review/teleports/door_gingerbread-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-door_gingerbread-flash-a.wav",
+      "cue": "v17-door_gingerbread-flash",
+      "sha256": "b10170b2cca63cb13941a15ed59f4441af1bae763d3722f865b21d2cd0e5877e",
+      "source": "furniture-v1/review/teleports/door_gingerbread-flash-a.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-door_gingerbread-flash-b.wav",
+      "cue": "v17-door_gingerbread-flash",
+      "sha256": "c378c47aebba2cd1a56fb6aca758958efa29292fb9eb4ac800ab3ed2f91b2c38",
+      "source": "furniture-v1/review/teleports/door_gingerbread-flash-b.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-doorb-open.wav",
+      "cue": "v17-doorb-open",
+      "sha256": "78ec60e3fd0209ecca1a6fde01ffd3bc70e6cb29b547690da842a21fce222ce6",
+      "source": "furniture-v1/review/teleports/doorb-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-doorb-close.wav",
+      "cue": "v17-doorb-close",
+      "sha256": "26ca1d926af0e3e916c8f1d296803edc9cecc51b4f15c769d7b6cb419217f491",
+      "source": "furniture-v1/review/teleports/doorb-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-doorb-flash-a.wav",
+      "cue": "v17-doorb-flash",
+      "sha256": "070d5d948fd347a4c4fefeaaf1a24b0b434a8b93c3b2f6fe5129519014677bee",
+      "source": "furniture-v1/review/teleports/doorb-flash-a.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-doorb-flash-b.wav",
+      "cue": "v17-doorb-flash",
+      "sha256": "a45d7fbed6e5ca27e7587183dbe0c8102baae99fe13ed32362323849cb8a311c",
+      "source": "furniture-v1/review/teleports/doorb-flash-b.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-doorc-open.wav",
+      "cue": "v17-doorc-open",
+      "sha256": "6d13b2f798c9d718a9f61b68b5a400f6c8b410067b93d0bc923ea764459431d9",
+      "source": "furniture-v1/review/teleports/doorc-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-doorc-close.wav",
+      "cue": "v17-doorc-close",
+      "sha256": "d43d9c3f8df963f49daa7fd3eef38b35f1967948f0ab2cf5f4c611ccb98b0d33",
+      "source": "furniture-v1/review/teleports/doorc-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-doorc-flash-a.wav",
+      "cue": "v17-doorc-flash",
+      "sha256": "3b4063a645ac10c5b870a97e0eba6335d60eb4d83b77721a5bb19082b8b7346b",
+      "source": "furniture-v1/review/teleports/doorc-flash-a.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-doorc-flash-b.wav",
+      "cue": "v17-doorc-flash",
+      "sha256": "7d1693b2417e4c2bf5da805e733bb3d4a6425290c384006f122521fbd1bd2342",
+      "source": "furniture-v1/review/teleports/doorc-flash-b.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-doord-open.wav",
+      "cue": "v17-doord-open",
+      "sha256": "ca1f996ae11238c80ca932768101704de0b95b345c6abd77e5fc512500e182b1",
+      "source": "furniture-v1/review/teleports/doord-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-doord-close.wav",
+      "cue": "v17-doord-close",
+      "sha256": "726d3e3ee5245c62dc78281f1f4cea9402cf3f17f457697acf40ce40b6631ac4",
+      "source": "furniture-v1/review/teleports/doord-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-doord-flash-a.wav",
+      "cue": "v17-doord-flash",
+      "sha256": "5a0ac7e521fb5188883b76371e94810f932eaf5ee8477b6ca989c2e98cfc53ad",
+      "source": "furniture-v1/review/teleports/doord-flash-a.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-doord-flash-b.wav",
+      "cue": "v17-doord-flash",
+      "sha256": "39de622101d048a874effa3825857790485c3751146e2829c7a8d6196edf477c",
+      "source": "furniture-v1/review/teleports/doord-flash-b.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-doore-open.wav",
+      "cue": "v17-doore-open",
+      "sha256": "4f55819aebb6a536c53f5a93bcc2b24bccfb0412bf217f36e9313779c4032db1",
+      "source": "furniture-v1/review/teleports/doore-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-doore-close.wav",
+      "cue": "v17-doore-close",
+      "sha256": "9101384f30eb72e123ae140f2b7fcf93e5df99d9bf46a298df4c47f587c9f667",
+      "source": "furniture-v1/review/teleports/doore-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-doore-flash-a.wav",
+      "cue": "v17-doore-flash",
+      "sha256": "79519d0cc7154ed374bdca1667364bb4ae4713039b79f6c99634a505f81750d4",
+      "source": "furniture-v1/review/teleports/doore-flash-a.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-doore-flash-b.wav",
+      "cue": "v17-doore-flash",
+      "sha256": "1c792f007b131dd74f6b2682682d0ac55e3288e01eb6a09a902c617065c92ede",
+      "source": "furniture-v1/review/teleports/doore-flash-b.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-dooro-open.wav",
+      "cue": "v17-dooro-open",
+      "sha256": "11d43a5c7a1292d508e8a49e2ed56243fc339bbfd11fd21f1a2d1c41a0d4d1d6",
+      "source": "furniture-v1/review/teleports/dooro-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-dooro-close.wav",
+      "cue": "v17-dooro-close",
+      "sha256": "93380485e7ac649b032acbe710e9c8a710d15ec370762c4fce564ddc81207050",
+      "source": "furniture-v1/review/teleports/dooro-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-dooro-flash-a.wav",
+      "cue": "v17-dooro-flash",
+      "sha256": "0cf88a3adc71811608a51f081bcbf210b3cfcc80576f0053b879f0eb79394957",
+      "source": "furniture-v1/review/teleports/dooro-flash-a.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-dooro-flash-b.wav",
+      "cue": "v17-dooro-flash",
+      "sha256": "8986db6f11fab3d5a31e3ca33b154d3217f33e65d041bf9f7bbe0071ab383402",
+      "source": "furniture-v1/review/teleports/dooro-flash-b.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-dyeable_door-open.wav",
+      "cue": "v17-dyeable_door-open",
+      "sha256": "988e73e39f13de6c758c86f29c8847d9cf30a3a52f96d1883feb6805917cd814",
+      "source": "furniture-v1/review/teleports/dyeable_door-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-dyeable_door-close.wav",
+      "cue": "v17-dyeable_door-close",
+      "sha256": "4250d4e13e5e25d8bbdf0bfa517d7a13be727f10183ba08da859337cf5f8ded1",
+      "source": "furniture-v1/review/teleports/dyeable_door-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-dyeable_door-flash-a.wav",
+      "cue": "v17-dyeable_door-flash",
+      "sha256": "327aa19cd818f69a094659e41c95c014ceeda62c812b16186e3bade6cf26b0b6",
+      "source": "furniture-v1/review/teleports/dyeable_door-flash-a.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-dyeable_door-flash-b.wav",
+      "cue": "v17-dyeable_door-flash",
+      "sha256": "c3ac845892e6e4f2fde8f677ccc0d4961afec77a3098e763c85790a15f6c12a9",
+      "source": "furniture-v1/review/teleports/dyeable_door-flash-b.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-env_telep-open.wav",
+      "cue": "v17-env_telep-open",
+      "sha256": "27c00968a851c3808331242b1fed79f51d8e1cf1dc7ba00beb087b2af1886a41",
+      "source": "furniture-v1/review/teleports/env_telep-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-env_telep-close.wav",
+      "cue": "v17-env_telep-close",
+      "sha256": "739dfd635e81dd7af23197a2d910ecae6f54c69e4307f896fd18aa8b14596e4c",
+      "source": "furniture-v1/review/teleports/env_telep-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-env_telep-flash-a.wav",
+      "cue": "v17-env_telep-flash",
+      "sha256": "b330d3c833a2d2f6c2c65e305fcc59b79edcf23401a604780945f995dedfd0f0",
+      "source": "furniture-v1/review/teleports/env_telep-flash-a.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-env_telep-flash-b.wav",
+      "cue": "v17-env_telep-flash",
+      "sha256": "026bca882c911d40819251539f973fe38177e80f9241cdf87b6611a179e7bb1c",
+      "source": "furniture-v1/review/teleports/env_telep-flash-b.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-exe_elevator-open.wav",
+      "cue": "v17-exe_elevator-open",
+      "sha256": "f8cdce58b49e257e4a1ff593bdfd5c2502ea3a6ff3cee53d121075c5bac71403",
+      "source": "furniture-v1/review/teleports/exe_elevator-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-exe_elevator-close.wav",
+      "cue": "v17-exe_elevator-close",
+      "sha256": "3875bdf6a9d9bccf3ff81abeb6ec376ac7f3d8dd868c897ffd20ed16db17e9ef",
+      "source": "furniture-v1/review/teleports/exe_elevator-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-exe_elevator-flash-a.wav",
+      "cue": "v17-exe_elevator-flash",
+      "sha256": "571123262488d33bfc82b84a82ac7e2481a5067395cd439ff505dd0fcbf8964c",
+      "source": "furniture-v1/review/teleports/exe_elevator-flash-a.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-exe_elevator-flash-b.wav",
+      "cue": "v17-exe_elevator-flash",
+      "sha256": "ce6dd12a920efdb4e65608ca0ce0f8352286c8a4ab4e81ee449a29e4c495c315",
+      "source": "furniture-v1/review/teleports/exe_elevator-flash-b.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-ff_outhouse-open.wav",
+      "cue": "v17-ff_outhouse-open",
+      "sha256": "2a923e1abdab360e0be135ad3c7d7d78b8de52cdd5010a0d6900c2340a2943b9",
+      "source": "furniture-v1/review/teleports/ff_outhouse-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-ff_outhouse-close.wav",
+      "cue": "v17-ff_outhouse-close",
+      "sha256": "eee50d7c8d062cd1ad4c1ae68d17bb749c601dfaebb0cdc56258c87d946f8adf",
+      "source": "furniture-v1/review/teleports/ff_outhouse-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-ff_outhouse-flash-a.wav",
+      "cue": "v17-ff_outhouse-flash",
+      "sha256": "e8fb781b35489d02e2b543537232419581d94fa705af822339d5bdcbf6146a84",
+      "source": "furniture-v1/review/teleports/ff_outhouse-flash-a.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-ff_outhouse-flash-b.wav",
+      "cue": "v17-ff_outhouse-flash",
+      "sha256": "fac31bfa3bc3ccbd646bd277494110486a2741465cddba3c1b756b396594b7c0",
+      "source": "furniture-v1/review/teleports/ff_outhouse-flash-b.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-scifiport-on.wav",
+      "cue": "v17-scifiport-on",
+      "sha256": "f9f862696dce6bac448c15b3d3ce80170e1a0a3ab68d37eabb5a5bb1e2e34f07",
+      "source": "furniture-v1/review/teleports/scifiport-on.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-scifiport-off.wav",
+      "cue": "v17-scifiport-off",
+      "sha256": "3414810a1411541aefd75e404e9733d935069b214e3f8709917ec6ecff10fb6c",
+      "source": "furniture-v1/review/teleports/scifiport-off.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-xmas08_telep-open.wav",
+      "cue": "v17-xmas08_telep-open",
+      "sha256": "d2bd457a51e0dc537663ed4163f6ab11df4f127c77fff7e5fa3ea0583507ddb2",
+      "source": "furniture-v1/review/teleports/xmas08_telep-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-xmas08_telep-close.wav",
+      "cue": "v17-xmas08_telep-close",
+      "sha256": "19eb557ea3b41bcee12f054977a08802ffa84f9c28a7f182d14f333d173c0f52",
+      "source": "furniture-v1/review/teleports/xmas08_telep-close.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-xmas08_telep-flash-a.wav",
+      "cue": "v17-xmas08_telep-flash",
+      "sha256": "7e34bd0cb55bc7ab1fc248f408d80483f3b416ef9e725df92a387452b0808827",
+      "source": "furniture-v1/review/teleports/xmas08_telep-flash-a.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-xmas08_telep-flash-b.wav",
+      "cue": "v17-xmas08_telep-flash",
+      "sha256": "d41c28caeff3958bc1b6a34d58ae6336a6213746b8e247c36ec375ce3e12fc1f",
+      "source": "furniture-v1/review/teleports/xmas08_telep-flash-b.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-anniv_balloongift-open.wav",
+      "cue": "v17-anniv_balloongift-open",
+      "sha256": "ba78acd130ed6b0c0d4097b9ef169c31ddae13a7afcc20f6cb8cc2855042204a",
+      "source": "furniture-v1/review/gifts-games/anniv_balloongift-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-anniv_balloongift_2-open.wav",
+      "cue": "v17-anniv_balloongift_2-open",
+      "sha256": "8490147178bf022574325c510f368fa5c02ead3de340b082246f7448dc060de7",
+      "source": "furniture-v1/review/gifts-games/anniv_balloongift_2-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-bottle-spin.wav",
+      "cue": "v17-bottle-spin",
+      "sha256": "732726a243e52d67b47c89a796bc370ecd1966f36f32525a73f84554f1cdc47d",
+      "source": "furniture-v1/review/gifts-games/bottle-spin.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-cf_10_coin_gold-redeem.wav",
+      "cue": "v17-cf_10_coin_gold-redeem",
+      "sha256": "dc9ceed6587a31cd04c68b97a71ec0502b01a1eb0b6e228b0c1a43feea05747e",
+      "source": "furniture-v1/review/gifts-games/cf_10_coin_gold-redeem.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-cf_1_coin_bronze-redeem.wav",
+      "cue": "v17-cf_1_coin_bronze-redeem",
+      "sha256": "7a3fd1eccac5d0ecbb0524aabce856931e1bee94cc8943c6a705fbeb2ff4c9af",
+      "source": "furniture-v1/review/gifts-games/cf_1_coin_bronze-redeem.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-cf_20_moneybag-redeem.wav",
+      "cue": "v17-cf_20_moneybag-redeem",
+      "sha256": "b35804a15316d4a32ac69c255dd3fd77817d1023f8f6c399a4625fc9dac46ee8",
+      "source": "furniture-v1/review/gifts-games/cf_20_moneybag-redeem.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-cf_50_goldbar-redeem.wav",
+      "cue": "v17-cf_50_goldbar-redeem",
+      "sha256": "c06e80c5af05b74ad3a1ced29fbad96434828ce2f6b912b450fa44669879deac",
+      "source": "furniture-v1/review/gifts-games/cf_50_goldbar-redeem.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-cf_5_coin_silver-redeem.wav",
+      "cue": "v17-cf_5_coin_silver-redeem",
+      "sha256": "6479a7949124619816b7ba190536781ba3c5cebce01b13c45e3f78c2077ea02f",
+      "source": "furniture-v1/review/gifts-games/cf_5_coin_silver-redeem-v6.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-cfc_100_coin_gold-redeem.wav",
+      "cue": "v17-cfc_100_coin_gold-redeem",
+      "sha256": "6773ffc26c38c0cdb544852140e31bbb934969b7b4e1c78aee326223dd8ab9af",
+      "source": "furniture-v1/review/gifts-games/cfc_100_coin_gold-redeem.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-cfc_10_coin_bronze-redeem.wav",
+      "cue": "v17-cfc_10_coin_bronze-redeem",
+      "sha256": "bf13521d5c5b0df861423b1027ee18c6b66c6b1526c5a9a2d3df9c1d49dc3e4a",
+      "source": "furniture-v1/review/gifts-games/cfc_10_coin_bronze-redeem.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-cfc_200_moneybag-redeem.wav",
+      "cue": "v17-cfc_200_moneybag-redeem",
+      "sha256": "1fb5c24e36f26be8a97431b0e48c87f10c8b519af513e083bd95723e7989506e",
+      "source": "furniture-v1/review/gifts-games/cfc_200_moneybag-redeem.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-cfc_500_goldbar-redeem.wav",
+      "cue": "v17-cfc_500_goldbar-redeem",
+      "sha256": "d0c38864b965f159e76707cd216ec88587b85c610d7a80988a02fffe68928523",
+      "source": "furniture-v1/review/gifts-games/cfc_500_goldbar-redeem.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-cfc_50_coin_silver-redeem.wav",
+      "cue": "v17-cfc_50_coin_silver-redeem",
+      "sha256": "4eeaa1f587d2f31a96e1d81377499de07ff4bd2165ff17648d919b0158c8c4e0",
+      "source": "furniture-v1/review/gifts-games/cfc_50_coin_silver-redeem.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-edice-roll.wav",
+      "cue": "v17-edice-roll",
+      "sha256": "386b6f077ab54076c4e308079a3facdd4050ea0ee3b55187408f68eed019b023",
+      "source": "furniture-v1/review/gifts-games/edice-roll.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-edicehc-roll.wav",
+      "cue": "v17-edicehc-roll",
+      "sha256": "8a932d4a6d7c6a0d10b4c7f37f9a34cffb6d5eed5629237f3c840de04c3ad76f",
+      "source": "furniture-v1/review/gifts-games/edicehc-roll.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-fball_counter-change.wav",
+      "cue": "v17-fball_counter-change",
+      "sha256": "de01c38bbdd5ecca157139f0b5863e7e0fee006edc8c9db01203a964ce125a1a",
+      "source": "furniture-v1/review/gifts-games/fball_counter-change-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-fball_score_b-change.wav",
+      "cue": "v17-fball_score_b-change",
+      "sha256": "25a09441120d1462ea5bb530c868c9d70c6fd3f87ed5287230b33c3b4e2a9e8c",
+      "source": "furniture-v1/review/gifts-games/fball_score-change-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-foosball-kick.wav",
+      "cue": "v17-foosball-kick",
+      "sha256": "5f5be818710790e8bc617089ace60881c2d7b827484ffac0b339e835c7dc80f4",
+      "source": "furniture-v1/review/gifts-games/foosball-kick.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-habbowheel-tick-a.wav",
+      "cue": "v17-habbowheel-tick",
+      "sha256": "b46e436206bb040fdecd7151d3fbb8fc1ca6d3258954c49b351790807b37fda4",
+      "source": "furniture-v1/review/gifts-games/habbowheel-tick-a.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-habbowheel-tick-b.wav",
+      "cue": "v17-habbowheel-tick",
+      "sha256": "da6064dd8bcdb5ec132c516574fd35d1a506b34f09da1fe47a2fed0e7866fab7",
+      "source": "furniture-v1/review/gifts-games/habbowheel-tick-b.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-hockey_score-change.wav",
+      "cue": "v17-hockey_score-change",
+      "sha256": "be00a8cfb2fad73eb380a1d2ad8c053daabb88399b5cc59db447be4a6ebc9546",
+      "source": "furniture-v1/review/gifts-games/hockey_score-change-v3.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-paalu1-bob.wav",
+      "cue": "v17-paalu1-bob",
+      "sha256": "2c49cd9550824d17869410b7d3595275bcd02444587196999fea38bd08c1307c",
+      "source": "furniture-v1/review/gifts-games/paalu1-bob.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-paalu3-bob.wav",
+      "cue": "v17-paalu3-bob",
+      "sha256": "33c613027dcca6b0847981a2bcadba33fbd0819e93a14092aa8de5a772de1cd9",
+      "source": "furniture-v1/review/gifts-games/paalu3-bob.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-paalu5-bob.wav",
+      "cue": "v17-paalu5-bob",
+      "sha256": "7a9b60b462712b8adaca0e1066e293ff6413318a12dec554c4bc65f67e7cde06",
+      "source": "furniture-v1/review/gifts-games/paalu5-bob.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-present_ec_jade_box-open.wav",
+      "cue": "v17-present_ec_jade_box-open",
+      "sha256": "c6e8077d2f546d3e64167aa5a3775b9d549e4df96a78ea141c8b3eca2f931591",
+      "source": "furniture-v1/review/gifts-games/present_ec_jade_box-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-present_ec_jade_box2-open.wav",
+      "cue": "v17-present_ec_jade_box2-open",
+      "sha256": "b3baf2a56f2311e06af99bd306a8c5701e18ed553d27bf03b020faa79f602d7d",
+      "source": "furniture-v1/review/gifts-games/present_ec_jade_box2-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-present_ec_jade_s2_box-open.wav",
+      "cue": "v17-present_ec_jade_s2_box-open",
+      "sha256": "a888b7f1e0294e188e8a0c2c17eda97f878881623c5214619266fd6dbe418c25",
+      "source": "furniture-v1/review/gifts-games/present_ec_jade_s2_box-open-v3.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-present_ec_jade_s2_rare_box-open.wav",
+      "cue": "v17-present_ec_jade_s2_rare_box-open",
+      "sha256": "08cf2e69fa2c5be777661a680277ec7577207224f5f22ffa1cdc0cb28d31e222",
+      "source": "furniture-v1/review/gifts-games/present_ec_jade_s2_rare_box-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-present_event-open.wav",
+      "cue": "v17-present_event-open",
+      "sha256": "c8e71db675b88af7c6169f039d9fc33e8544f13d3ab5a57d20b7ced215931bf3",
+      "source": "furniture-v1/review/gifts-games/present_event-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-present_event_rare-open.wav",
+      "cue": "v17-present_event_rare-open",
+      "sha256": "bed34a26fe400490623eaeb9bc29c427d834a04fb458b65aa5fa55a567d117fa",
+      "source": "furniture-v1/review/gifts-games/present_event_rare-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-present_gen-open.wav",
+      "cue": "v17-present_gen-open",
+      "sha256": "4dd339590356d4b403b2aab6a4f6806faa9bef6c889bd88b8bcc39f6f0fbc53b",
+      "source": "furniture-v1/review/gifts-games/present_gen-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-present_gen1-open.wav",
+      "cue": "v17-present_gen1-open",
+      "sha256": "067ad9e84d102d305b0c7e6b4c56939f44814d2e49cc1901e9e112abcbfcea8c",
+      "source": "furniture-v1/review/gifts-games/present_gen1-open-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-present_gen2-open.wav",
+      "cue": "v17-present_gen2-open",
+      "sha256": "cd09dac169a4154998115ed0183691e20e07f686c1074930fd1ef2cdf9484788",
+      "source": "furniture-v1/review/gifts-games/present_gen2-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-present_gen3-open.wav",
+      "cue": "v17-present_gen3-open",
+      "sha256": "2ae807e15145337fe6709fa26b6162292d3e6d91776f406c82408534f3f4b775",
+      "source": "furniture-v1/review/gifts-games/present_gen3-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-present_gen4-open.wav",
+      "cue": "v17-present_gen4-open",
+      "sha256": "545d6c43dd59f78890699093eeac5cad924f7ed4f6d6cd271d2764b92274cc53",
+      "source": "furniture-v1/review/gifts-games/present_gen4-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-present_gen5-open.wav",
+      "cue": "v17-present_gen5-open",
+      "sha256": "89a2fbbc1139a4248035e74ec708d6353e68ef583724dacb1316309d1d855bcb",
+      "source": "furniture-v1/review/gifts-games/present_gen5-open-v3.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-present_gen6-open.wav",
+      "cue": "v17-present_gen6-open",
+      "sha256": "39815e5224c5d2d6af2254512033ee649c5b6b70b1525f43cca075e7182c4273",
+      "source": "furniture-v1/review/gifts-games/present_gen6-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-present_misc-open.wav",
+      "cue": "v17-present_misc-open",
+      "sha256": "3274304d5a383e38d17b61c04020fdeda3615bb1cbce096865e5ea01075e7c0b",
+      "source": "furniture-v1/review/gifts-games/present_misc-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-present_np_box-open.wav",
+      "cue": "v17-present_np_box-open",
+      "sha256": "22374cbf3715882f65943641c1b6d0831537870bacb01e172a6d82699e2a22ad",
+      "source": "furniture-v1/review/gifts-games/present_np_box-open.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-present_steam-open.wav",
+      "cue": "v17-present_steam-open",
+      "sha256": "86f7d22ef82d4c4cd30cb48bde32fff612f9187707cef7d352d6eb989b8b1e74",
+      "source": "furniture-v1/review/gifts-games/present_steam-open-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-present_steam_rare-open.wav",
+      "cue": "v17-present_steam_rare-open",
+      "sha256": "4747f09949bd607a1b8042b9b5af5fee325707d3e8555e1fe034d00f351e7d7b",
+      "source": "furniture-v1/review/gifts-games/present_steam_rare-open-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-beta_mochamaster-serve.wav",
+      "cue": "v17-beta_mochamaster-serve",
+      "sha256": "30d74159ac3d9a0a8752a1fd9b1c0b8edd4936922c7ee81975adf7c3103b87dc",
+      "source": "furniture-v1/review/food/beta_mochamaster-serve.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-cine_popcorn-serve.wav",
+      "cue": "v17-cine_popcorn-serve",
+      "sha256": "bf3078dcde76ab350fcc9a2de6f0d4612af0d7afb2520a676f2f3fcabf98e200",
+      "source": "furniture-v1/review/food/cine_popcorn-serve.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-exe_icecream-serve.wav",
+      "cue": "v17-exe_icecream-serve",
+      "sha256": "24a7aa9184a13fdcc3729c7dc4b081eb7a94030f5634a2c9147c2b2829375c79",
+      "source": "furniture-v1/review/food/exe_icecream-serve.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-rare_icecream-serve.wav",
+      "cue": "v17-rare_icecream-serve",
+      "sha256": "0269afdbbd750d7a3378539276ea94d4b4d64e89a97d8c15d84f3e5715eb8788",
+      "source": "furniture-v1/review/food/rare_icecream-serve.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-fall_cauldron-serve.wav",
+      "cue": "v17-fall_cauldron-serve",
+      "sha256": "671e757fff66330bae78302bb7a3a03590c4dbfcb3f623c56a97b88bf55a2606",
+      "source": "furniture-v1/review/food/fall_cauldron-serve.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-hal_cauldron-serve.wav",
+      "cue": "v17-hal_cauldron-serve",
+      "sha256": "cb47782b0ac9226e66ec9eeab4ea5fe84e5ed08d6f78e99fb239d0b566f4a0cb",
+      "source": "furniture-v1/review/food/hal_cauldron-serve.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-val_cauldron-serve.wav",
+      "cue": "v17-val_cauldron-serve",
+      "sha256": "3e4746d6fe9e9819e5d47fc509c97b08b97534536320350de3183bc2abdf9f84",
+      "source": "furniture-v1/review/food/val_cauldron-serve.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-fesh-serve.wav",
+      "cue": "v17-fesh-serve",
+      "sha256": "8b567e17385afefd0950a102401d52c17bec7280646b40ce282eed07c2462192",
+      "source": "furniture-v1/review/food/fesh-serve.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-fridge-serve.wav",
+      "cue": "v17-fridge-serve",
+      "sha256": "9109a824b080f7cd07af459311ed6fe5e85006fbd92ad8514ea706a1e453e2bf",
+      "source": "furniture-v1/review/food/fridge-serve.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-hc_btlr-serve.wav",
+      "cue": "v17-hc_btlr-serve",
+      "sha256": "e06449f55f278c446183d1ce3212f07981f2a0d361cc08b22631ac0364a02a60",
+      "source": "furniture-v1/review/food/hc_btlr-serve.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-mtd-serve.wav",
+      "cue": "v17-mtd-serve",
+      "sha256": "bee90284a0d114594daf1f89d28033683f48be817bfe10c0d0be2bc692d5d259",
+      "source": "furniture-v1/review/food/mtd-serve.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-rare_vendro_heritage-serve.wav",
+      "cue": "v17-rare_vendro_heritage-serve",
+      "sha256": "32f4691f70809eedb3f32088fceafd02117c6bdfcb35f60e66d19a5a2159d8d0",
+      "source": "furniture-v1/review/food/rare_vendro_heritage-serve.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-np_gacha-serve.wav",
+      "cue": "v17-np_gacha-serve",
+      "sha256": "64093d9a514df81d41940a5d8eb4cddde778d727fa3537b96406e0ae45467987",
+      "source": "furniture-v1/review/food/np_gacha-serve.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-party_tray-serve.wav",
+      "cue": "v17-party_tray-serve",
+      "sha256": "380bea09760af067be5c0dc62c1a5454a86fbc0c6be6ef40764ed15503c0f347",
+      "source": "furniture-v1/review/food/party_tray-serve.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-safe_silo-serve.wav",
+      "cue": "v17-safe_silo-serve",
+      "sha256": "a348404f8d13cd0084595d44fcf1e7f5e4128723dbbed037a73ee5229da5a532",
+      "source": "furniture-v1/review/food/safe_silo-serve.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-safe_silo2-serve.wav",
+      "cue": "v17-safe_silo2-serve",
+      "sha256": "82021f04257e5dac2308bf98e7c9bb138f4bcd122f3d98def0cc2ae16f3fad9b",
+      "source": "furniture-v1/review/food/safe_silo2-serve.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-summer_icebox-serve.wav",
+      "cue": "v17-summer_icebox-serve",
+      "sha256": "fb4500e2291d1a60b9486dec7394efec2190b15d4c4e90deaec4ca3fada46e74",
+      "source": "furniture-v1/review/food/summer_icebox-serve.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-watermatic-serve.wav",
+      "cue": "v17-watermatic-serve",
+      "sha256": "10fb7c1f3bc63ca65550b516c2241f0ac7f814062f16009aad99920de3abcaa5",
+      "source": "furniture-v1/review/food/watermatic-serve.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-juicematic-serve.wav",
+      "cue": "v17-juicematic-serve",
+      "sha256": "3f3d94db6b8aa86605e8bec4a02bd6ffabb8a721e5f17dc2f40a5dcf6db3b196",
+      "source": "furniture-v1/review/food/juicematic-serve.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-hw_watermatic-serve.wav",
+      "cue": "v17-hw_watermatic-serve",
+      "sha256": "955a971e1eef2d3b6a7cf4fddf85cb1d34c5f9ca93d8fb28dbf14aa1ff9ed3fa",
+      "source": "furniture-v1/review/food/hw_watermatic-serve.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-picnic_fireplace2-serve.wav",
+      "cue": "v17-picnic_fireplace2-serve",
+      "sha256": "abe9a1cffbbc0f6ff396680c3a870e23f75016465173ef3ccfe9c3a0adecd2cd",
+      "source": "furniture-v1/review/food/picnic_fireplace2-serve.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-picnic_lemonade-serve.wav",
+      "cue": "v17-picnic_lemonade-serve",
+      "sha256": "a9861149233571e14c61f96d2c21a71edba2976781a6133d4b69016ce4c45d67",
+      "source": "furniture-v1/review/food/picnic_lemonade-serve.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-sodagreen-serve.wav",
+      "cue": "v17-sodagreen-serve",
+      "sha256": "bc4cec5ada1a3d2285a1abc240358c2c85f96eeef5d52bca12c1447428c72865",
+      "source": "furniture-v1/review/food/sodagreen-serve.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-sodapink-serve.wav",
+      "cue": "v17-sodapink-serve",
+      "sha256": "6a62c63f8e6bc48451716f19b29924038222c66c4423a976a102f690ab64e981",
+      "source": "furniture-v1/review/food/sodapink-serve.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-black_tv-on.wav",
+      "cue": "v17-black_tv-on",
+      "sha256": "08079d33ddda8d5d2c0d860a1f0e34773ce1af7b6b171dd1429184392678e579",
+      "source": "furniture-v1/review/electronics/black_tv-on.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-black_tv-off.wav",
+      "cue": "v17-black_tv-off",
+      "sha256": "fb01d1836a15f9779f6446fbb06ad206713b3a5cfe1adc3a10e7a59935a667d9",
+      "source": "furniture-v1/review/electronics/black_tv-off.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-wood_tv-on.wav",
+      "cue": "v17-wood_tv-on",
+      "sha256": "b313429daab3c58b7780034ae2538e0dbe4a2a86039c59e3ff9889039a10e6b1",
+      "source": "furniture-v1/review/electronics/wood_tv-on.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-wood_tv-off.wav",
+      "cue": "v17-wood_tv-off",
+      "sha256": "3eac00b1fd10fe330d63a1f32f711e30a09ec51de22964e4cab8bce5a43499d8",
+      "source": "furniture-v1/review/electronics/wood_tv-off.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-tv_luxus-on.wav",
+      "cue": "v17-tv_luxus-on",
+      "sha256": "77f7b930c38056c0d2cb2692afa203f22967af0e71b8c93acd2cdf3c335b8535",
+      "source": "furniture-v1/review/electronics/tv_luxus-on.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-tv_luxus-off.wav",
+      "cue": "v17-tv_luxus-off",
+      "sha256": "300e1a602bf19041bbc989084dfd58d6a545754b0b07945d7090937c5b1e8abc",
+      "source": "furniture-v1/review/electronics/tv_luxus-off.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-hologram-on.wav",
+      "cue": "v17-hologram-on",
+      "sha256": "8dd77ab0a212d883282691a1e882aa6b58df3a3fac7dcf1c7c19e6f3a9d16b9b",
+      "source": "furniture-v1/review/electronics/hologram-on.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-hologram-off.wav",
+      "cue": "v17-hologram-off",
+      "sha256": "0e135390b88986ecdcb71fcd19ba0f3f5df35235e0655d789a3f22e409df7974",
+      "source": "furniture-v1/review/electronics/hologram-off.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-davehologram-on.wav",
+      "cue": "v17-davehologram-on",
+      "sha256": "ee8aba25b8e6c017aa8e248da6e63ebc6e878de5399b8a8565c49d8cd10c9d03",
+      "source": "furniture-v1/review/electronics/davehologram-on.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-davehologram-off.wav",
+      "cue": "v17-davehologram-off",
+      "sha256": "401c2595eaae7aebd7e7ac8b17811cad8ce5ee42ae5be16f3a7c7c04c2c716b4",
+      "source": "furniture-v1/review/electronics/davehologram-off.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-redhologram-on.wav",
+      "cue": "v17-redhologram-on",
+      "sha256": "021bfe6f88d63c72ac0e094ab0686f795f1f8d8be475b56744ec772e3ccde5b4",
+      "source": "furniture-v1/review/electronics/redhologram-on.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-redhologram-off.wav",
+      "cue": "v17-redhologram-off",
+      "sha256": "4223cd89c904ee2a6a86d9e16786a9ee6676659015b52cb89422a3bd4c76baef",
+      "source": "furniture-v1/review/electronics/redhologram-off.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-roomdimmer-change.wav",
+      "cue": "v17-roomdimmer-change",
+      "sha256": "f04db9a2274c367bf562cb546fd95cc5eae571980f1c2b47a86c81e6eb398acb",
+      "source": "furniture-v1/review/electronics/roomdimmer-change.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-floordimmer-change.wav",
+      "cue": "v17-floordimmer-change",
+      "sha256": "c09a3f60c340d3593969cf6b512d0dca603a2ebcc737e5e6c7d2ff5b824f1d2c",
+      "source": "furniture-v1/review/electronics/floordimmer-change.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-darkdimmer-change.wav",
+      "cue": "v17-darkdimmer-change",
+      "sha256": "a1581282abf34e7902b772405af3dc5217072f870ab71e6678c010d36f797b3f",
+      "source": "furniture-v1/review/electronics/darkdimmer-change.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-dark_floordimmer-change.wav",
+      "cue": "v17-dark_floordimmer-change",
+      "sha256": "1eb1a6da477d6ce4ae0904dacda08c6cef39c10b17a6c9d48e4ce2a0024e7ad5",
+      "source": "furniture-v1/review/electronics/dark_floordimmer-change.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-jukebox-on.wav",
+      "cue": "v17-jukebox-on",
+      "sha256": "e5cbd8cbd97effddba5baf055d2a52ea6d1bebf3198f13537f2cfeb207e19c0f",
+      "source": "furniture-v1/review/electronics/jukebox-on.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-jukebox-off.wav",
+      "cue": "v17-jukebox-off",
+      "sha256": "7040d2b928107fb541cc41f98f04e2b39beb99bd68fda11c3fd705673fbf62ed",
+      "source": "furniture-v1/review/electronics/jukebox-off.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-ads_cl_jukeb-on.wav",
+      "cue": "v17-ads_cl_jukeb-on",
+      "sha256": "133bd1380bc50985ce263ae8b694f94fe71fe415d32e4d1aa49b65b6796f8729",
+      "source": "furniture-v1/review/electronics/ads_cl_jukeb-on.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-ads_cl_jukeb-off.wav",
+      "cue": "v17-ads_cl_jukeb-off",
+      "sha256": "3152065a505e6af7a2ecb8cc8c54fbc5b6151112cf47a1c5be0b984d6693602d",
+      "source": "furniture-v1/review/electronics/ads_cl_jukeb-off.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-ads_idol_jukebox-on.wav",
+      "cue": "v17-ads_idol_jukebox-on",
+      "sha256": "7860efae329e3fc1dda9b6b3400dc5ce87722787ee9b011ea61dd65344c5e214",
+      "source": "furniture-v1/review/electronics/ads_idol_jukebox-on.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-ads_idol_jukebox-off.wav",
+      "cue": "v17-ads_idol_jukebox-off",
+      "sha256": "4a3e44f9f382b2458669cfad68e1e64fa5b75156ce0d30f2e556041a3a7bdd57",
+      "source": "furniture-v1/review/electronics/ads_idol_jukebox-off.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-summer_blaster-on.wav",
+      "cue": "v17-summer_blaster-on",
+      "sha256": "71e561e2401c15f1d90917073b9567528b08816b4ea3ea0800fc447ede84b216",
+      "source": "furniture-v1/review/electronics/summer_blaster-on.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-summer_blaster-off.wav",
+      "cue": "v17-summer_blaster-off",
+      "sha256": "9e31d8569f3de531c0ec88ba74bb3dc77744749a49f5a25e18e4784e5240f3bc",
+      "source": "furniture-v1/review/electronics/summer_blaster-off.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-sound_machine-on.wav",
+      "cue": "v17-sound_machine-on",
+      "sha256": "91556a04a878bc38a15d90b47781a266d6af79e7f57f2c7bd5e02cd5bc02edce",
+      "source": "furniture-v1/review/electronics/sound_machine-on.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-sound_machine-off.wav",
+      "cue": "v17-sound_machine-off",
+      "sha256": "4352b453bc1dbdc55f2f984202ca3d6e51ec3c3ad337ce4f42c83fc32634cb34",
+      "source": "furniture-v1/review/electronics/sound_machine-off.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-rare_fan-on.wav",
+      "cue": "v17-rare_fan-on",
+      "sha256": "2733ebcd0194b831450bbcc7800eed17426eb6809666d6a3ad025a64d8cb39ce",
+      "source": "furniture-v1/review/electronics/rare_fan-on.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-rare_fan-off.wav",
+      "cue": "v17-rare_fan-off",
+      "sha256": "756172cb188ac5f048f273e327c23e8d7ae972247ba953c5932a21aec5fb36ea",
+      "source": "furniture-v1/review/electronics/rare_fan-off.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-solarium_norja-on.wav",
+      "cue": "v17-solarium_norja-on",
+      "sha256": "2b44440c5c8ef411dd8183dad9829dc352dc6c9c9b61556192693e666433a370",
+      "source": "furniture-v1/review/electronics/solarium_norja-on.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-solarium_norja-off.wav",
+      "cue": "v17-solarium_norja-off",
+      "sha256": "6ef563884e1dcdd5fb46a2e2eadbaacbe0a58e72fbc1212015edba7582966ec5",
+      "source": "furniture-v1/review/electronics/solarium_norja-off.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-marquee-on.wav",
+      "cue": "v17-marquee-on",
+      "sha256": "fb8a32652843237d6749d27dc280760515e581e396cb77f98c9a6141c4c8be7a",
+      "source": "furniture-v1/review/electronics/marquee-on-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-marquee-off.wav",
+      "cue": "v17-marquee-off",
+      "sha256": "3641cff3c23159b4c271677962d685bbd125d5e450d1950180584043e3d372a4",
+      "source": "furniture-v1/review/electronics/marquee-off-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-party_beamer-change.wav",
+      "cue": "v17-party_beamer-change",
+      "sha256": "7a4f632dc825b2c8c1181ebbf59fd9269ccc0cb0ecdbeb10064bd5bd9fae0ae7",
+      "source": "furniture-v1/review/electronics/party_beamer-change-v4.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-bath-on.wav",
+      "cue": "v17-bath-on",
+      "sha256": "e5c363925dce0a5653a3bb97a3fc3a4fcd23d5ada172c5e4e83a60ae32b69c49",
+      "source": "furniture-v1/review/misc1/bath-on.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-bath-off.wav",
+      "cue": "v17-bath-off",
+      "sha256": "f7e6fbdd9abdea4184479f47dc453264dcde7f2b8dd5bd84a9c0fdd2d373e612",
+      "source": "furniture-v1/review/misc1/bath-off.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-exe_bath-on.wav",
+      "cue": "v17-exe_bath-on",
+      "sha256": "dc77679caae1c784536fb336650b77da2b7ac9b640d8125c9fbf5349d45fceb7",
+      "source": "furniture-v1/review/misc1/exe_bath-on.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-exe_bath-off.wav",
+      "cue": "v17-exe_bath-off",
+      "sha256": "43e66c94dc4fae0818265f9bddaeaead71edf82c70e47776fea5b1fde3daa175",
+      "source": "furniture-v1/review/misc1/exe_bath-off.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-sink-serve.wav",
+      "cue": "v17-sink-serve",
+      "sha256": "d92b99f032b33db20ba4fff7818592d8571d3eba78b3bf3fc1239961000a1063",
+      "source": "furniture-v1/review/misc1/sink-serve.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-exe_sink-serve.wav",
+      "cue": "v17-exe_sink-serve",
+      "sha256": "9f6c1df82098c4805ce3b049f263f02e125146c8f4a9d9808a89e7560a7a45e5",
+      "source": "furniture-v1/review/misc1/exe_sink-serve.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-fireplace_armas-on.wav",
+      "cue": "v17-fireplace_armas-on",
+      "sha256": "7e3458bb5a4c1bff9b329d36b6b43c389627401150d45ae9b70f7f69ef62d3c7",
+      "source": "furniture-v1/review/misc1/fireplace_armas-on.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-fireplace_armas-off.wav",
+      "cue": "v17-fireplace_armas-off",
+      "sha256": "5cee833398581238a3d432b28d4127d942e258845113e2a926993255f75e2dbb",
+      "source": "furniture-v1/review/misc1/fireplace_armas-off.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-fireplace_polyfon-on.wav",
+      "cue": "v17-fireplace_polyfon-on",
+      "sha256": "ac82699f52e21b524177dd16c71b0c2041c408725d1c2c36352873200e7ad597",
+      "source": "furniture-v1/review/misc1/fireplace_polyfon-on.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-fireplace_polyfon-off.wav",
+      "cue": "v17-fireplace_polyfon-off",
+      "sha256": "357786a78dffc568622e21efaa1dc708b10dcac10dbb6f032ed1f2c8e1f9cedd",
+      "source": "furniture-v1/review/misc1/fireplace_polyfon-off.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-fireplace_dpolyfon-on.wav",
+      "cue": "v17-fireplace_dpolyfon-on",
+      "sha256": "95299af26688ca4b390cc5f1736bbaabef03b43f8101b6c938176b3f065a14a4",
+      "source": "furniture-v1/review/misc1/fireplace_dpolyfon-on.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-fireplace_dpolyfon-off.wav",
+      "cue": "v17-fireplace_dpolyfon-off",
+      "sha256": "2380cc9eaf07518ad30726e33192f5bff6ff8933647b201cff20981a3627230e",
+      "source": "furniture-v1/review/misc1/fireplace_dpolyfon-off.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-rare_dragonlamp-on.wav",
+      "cue": "v17-rare_dragonlamp-on",
+      "sha256": "f2b138246a950a0a428cf792a57cec570dcba9b8832833f6b96b4a70ee20a4ea",
+      "source": "furniture-v1/review/misc1/rare_dragonlamp-on.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-rare_dragonlamp-off.wav",
+      "cue": "v17-rare_dragonlamp-off",
+      "sha256": "a8a2eb6d866448c9ccb37f423f887f14b7396ab22a9cc41f82d14db634cd20da",
+      "source": "furniture-v1/review/misc1/rare_dragonlamp-off.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-rare_dragonlamp_pink-on.wav",
+      "cue": "v17-rare_dragonlamp_pink-on",
+      "sha256": "070f852895078a7221d2f966ff46d629f09d8caf0526de44e5d0677847324936",
+      "source": "furniture-v1/review/misc1/rare_dragonlamp_pink-on.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-rare_dragonlamp_pink-off.wav",
+      "cue": "v17-rare_dragonlamp_pink-off",
+      "sha256": "31a6f78401623dc2ee73d6f3da00710a3fee6dd9e243106368131dd5c84de123",
+      "source": "furniture-v1/review/misc1/rare_dragonlamp_pink-off.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-rare_fountain-on.wav",
+      "cue": "v17-rare_fountain-on",
+      "sha256": "d6f34e63b3b9a57beb5ec44f3eb863aa8aeb5af3caac22dd1c516f5e388c3d2b",
+      "source": "furniture-v1/review/misc1/rare_fountain-on.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-rare_fountain-off.wav",
+      "cue": "v17-rare_fountain-off",
+      "sha256": "305104867f2bc2ca3622045a418e572847537e54a921cd128a853bf9efd84dc0",
+      "source": "furniture-v1/review/misc1/rare_fountain-off.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-petfood1-change.wav",
+      "cue": "v17-petfood1-change",
+      "sha256": "bca382f684767ec2a513cd9a18c45ec8c7d49900dec0c91dbade40e2b5467606",
+      "source": "furniture-v1/review/misc1/petfood1-change.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-petfood2-change.wav",
+      "cue": "v17-petfood2-change",
+      "sha256": "dbe5a497fc0d9518a5eb716ecf74986945660eea46d42dab5940d2270bfcab48",
+      "source": "furniture-v1/review/misc1/petfood2-change.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-petfood3-change.wav",
+      "cue": "v17-petfood3-change",
+      "sha256": "7f87da68309fea8edc70ae336a97bc401951ca85eb5572449c0c132a1ad2ca46",
+      "source": "furniture-v1/review/misc1/petfood3-change.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-petfood4-change.wav",
+      "cue": "v17-petfood4-change",
+      "sha256": "aa912db2f5c177f1101ff81ba82fd80a9fc3af7210339da5afffa04bcad43c06",
+      "source": "furniture-v1/review/misc1/petfood4-change.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-toy1-activate.wav",
+      "cue": "v17-toy1-activate",
+      "sha256": "34a4f739c48e8dd0eb311b88d88031ff65e1f8b54c8baa9d2632d57af80eddf6",
+      "source": "furniture-v1/review/misc1/toy1-activate.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-waterbowl-change.wav",
+      "cue": "v17-waterbowl-change",
+      "sha256": "21af71413aef6e879d3ab665b5da87e2e32278f1ac87d86c84938f8b3cd27d3d",
+      "source": "furniture-v1/review/misc1/waterbowl-change.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-hc_rllr-change.wav",
+      "cue": "v17-hc_rllr-change",
+      "sha256": "efab8173e32e8c6eb85e6086f5e92e43bd4a768049a770ed4595b8f4d45d8c59",
+      "source": "furniture-v1/review/misc1/hc_rllr-change.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-light_roller-change.wav",
+      "cue": "v17-light_roller-change",
+      "sha256": "7319a1c4d17e3259386724b19cf2d2f76a197d1bd6f4494cb59d7dbd2b2c0941",
+      "source": "furniture-v1/review/misc1/light_roller-change.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-queue_tile1-change.wav",
+      "cue": "v17-queue_tile1-change",
+      "sha256": "41dcd1108ef99e267cad228317a52af69d2cd74fffd4fca5275b738b26705d70",
+      "source": "furniture-v1/review/misc1/queue_tile1-change.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-queue_tile2-change.wav",
+      "cue": "v17-queue_tile2-change",
+      "sha256": "b8df6e5db2f3d10e3114fb71a6a9ee12e8fb213a011fccc81b1aceb1f7667689",
+      "source": "furniture-v1/review/misc1/queue_tile2-change.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-toby_golem-change.wav",
+      "cue": "v17-toby_golem-change",
+      "sha256": "bdecbf3ad5bcb054675241aba2d7af0fe0ed0789ec626e1ae45a6b8653cd5f10",
+      "source": "furniture-v1/review/misc1/toby_golem-change.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-toby_grave_cat-change.wav",
+      "cue": "v17-toby_grave_cat-change",
+      "sha256": "f6cf850692bf4022db0fb40245da1b45c325a8bf1973a6af5afe51444be51741",
+      "source": "furniture-v1/review/misc1/toby_grave_cat-change.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-toby_grave_fogmonster-change.wav",
+      "cue": "v17-toby_grave_fogmonster-change",
+      "sha256": "b1d923b255be6183251b5b66ba753b7e9c90a8f0219c74fe008b643cf74047d8",
+      "source": "furniture-v1/review/misc1/toby_grave_fogmonster-change.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-toilet-on.wav",
+      "cue": "v17-toilet-on",
+      "sha256": "65ddc3b63a0aac8892c4b5b354f764b06ada4adb87934aaf88daf1f103591f09",
+      "source": "furniture-v1/review/misc1/toilet-on-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-toilet-off.wav",
+      "cue": "v17-toilet-off",
+      "sha256": "a66e7da59ddb712706e86514130c4441e7d583e8105ba528b75e9e3e6dde6269",
+      "source": "furniture-v1/review/misc1/toilet-off-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-toilet_red-on.wav",
+      "cue": "v17-toilet_red-on",
+      "sha256": "95b3252a025b4dcbc01960d5ca9c99cdf0f869b60ed68684836f24b7dacfcfa4",
+      "source": "furniture-v1/review/misc1/toilet_red-on-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-toilet_red-off.wav",
+      "cue": "v17-toilet_red-off",
+      "sha256": "ed9ea6cb590fd9155be14571fbe44e2e225cff40b322934c493134bd58ad1a44",
+      "source": "furniture-v1/review/misc1/toilet_red-off-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-toilet_yell-on.wav",
+      "cue": "v17-toilet_yell-on",
+      "sha256": "56cfdb0fe992077960ff145e32c7fd41f162226966df8b3413d3b9a8fb100309",
+      "source": "furniture-v1/review/misc1/toilet_yell-on-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-toilet_yell-off.wav",
+      "cue": "v17-toilet_yell-off",
+      "sha256": "940ef7fd7b606e63d914a09a2665b0d7145617d543777eb79cf7e76457b9d9ec",
+      "source": "furniture-v1/review/misc1/toilet_yell-off-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-toilet_bobba-on.wav",
+      "cue": "v17-toilet_bobba-on",
+      "sha256": "57305c6d36b09427c07f19f610343d0b2ed100b9139e9790785d2c06f5972184",
+      "source": "furniture-v1/review/misc1/toilet_bobba-on-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-toilet_bobba-off.wav",
+      "cue": "v17-toilet_bobba-off",
+      "sha256": "22be6365b483837c71269f26893e5cef26d237949c8eea94003c6dcaed5252aa",
+      "source": "furniture-v1/review/misc1/toilet_bobba-off-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-exe_toilet-on.wav",
+      "cue": "v17-exe_toilet-on",
+      "sha256": "80e43de8916e1e1848d300d81bbdc091d0afb0b89731fd9501cb5dfa01e2641c",
+      "source": "furniture-v1/review/misc1/exe_toilet-on-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-exe_toilet-off.wav",
+      "cue": "v17-exe_toilet-off",
+      "sha256": "7ef590596020671a365cafd42eb3c51576e7aec46cde86ec039050bcd092301d",
+      "source": "furniture-v1/review/misc1/exe_toilet-off-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-birdie-on.wav",
+      "cue": "v17-birdie-on",
+      "sha256": "86f915b17de32fb5d82e28456d453163d71b3432b66b32a08ea8ef5c43e61567",
+      "source": "furniture-v1/review/misc2/birdie-on.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-birdie-off.wav",
+      "cue": "v17-birdie-off",
+      "sha256": "df8ce00b780ed776dbdb0924c942e2b09d0375097f7433661bfd5fd0cd174af2",
+      "source": "furniture-v1/review/misc2/birdie-off.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-choc_birdie-on.wav",
+      "cue": "v17-choc_birdie-on",
+      "sha256": "a709f5745edfd1c95a5f18441f8dcd43802d7883531e7793ccdca6ba7a28558e",
+      "source": "furniture-v1/review/misc2/choc_birdie-on.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-choc_birdie-off.wav",
+      "cue": "v17-choc_birdie-off",
+      "sha256": "f7f79097bca78f7d526642f21962b4611082ee42d0f4668c2b5983513dcff45c",
+      "source": "furniture-v1/review/misc2/choc_birdie-off.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-exe_globe-change.wav",
+      "cue": "v17-exe_globe-change",
+      "sha256": "8939eb29056132547242cd61345b9125cea42f729993243587256b9bcb800299",
+      "source": "furniture-v1/review/misc2/exe_globe-change.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-exe_plant-change.wav",
+      "cue": "v17-exe_plant-change",
+      "sha256": "0cc3ddaa0206595da939e335e598798d3582a9287ed5ecb68491caffbfa97b04",
+      "source": "furniture-v1/review/misc2/exe_plant-change.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-alhambra_stall-use.wav",
+      "cue": "v17-alhambra_stall-use",
+      "sha256": "cde5b277a5721902a039553dc3071ea74ac925fd90c9146b681873a681ccebd9",
+      "source": "furniture-v1/review/misc2/alhambra_stall-change.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-asia_stall-use.wav",
+      "cue": "v17-asia_stall-use",
+      "sha256": "94e51f6b86a055e8fe549fb1ae77f5395024a9c74f9e38612ff9e4d181173af4",
+      "source": "furniture-v1/review/misc2/asia_stall-change.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-deepgrove_stall-use.wav",
+      "cue": "v17-deepgrove_stall-use",
+      "sha256": "1690165843abe54b739e19834ec3014708251084726000e962c89b29a977d5df",
+      "source": "furniture-v1/review/misc2/deepgrove_stall-change.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-dark_deepgrove_stall-use.wav",
+      "cue": "v17-dark_deepgrove_stall-use",
+      "sha256": "1c778766e3d8f8f6f66ae16d7bebc35120918f3b008d3732bd681610f43f299e",
+      "source": "furniture-v1/review/misc2/dark_deepgrove_stall-change.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-earthen_deepgrove_stall-use.wav",
+      "cue": "v17-earthen_deepgrove_stall-use",
+      "sha256": "2b97b662c4cbeb13c105968862404e80bc1f0b324a6b8c00f0b15838b6826624",
+      "source": "furniture-v1/review/misc2/earthen_deepgrove_stall-change.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-obsidian_deepgrove_stall-use.wav",
+      "cue": "v17-obsidian_deepgrove_stall-use",
+      "sha256": "fa3659a6bc8c22102e660d91a8eeeb59344db816b095744bf04831a01248d167",
+      "source": "furniture-v1/review/misc2/obsidian_deepgrove_stall-change.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-verdigris_deepgrove_stall-use.wav",
+      "cue": "v17-verdigris_deepgrove_stall-use",
+      "sha256": "1a1c4a79267f16bbe672253a7335e02c8ac11c4f5d04efc756c36c8c7377d2a3",
+      "source": "furniture-v1/review/misc2/verdigris_deepgrove_stall-change.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-exe_stall-use.wav",
+      "cue": "v17-exe_stall-use",
+      "sha256": "6c02ff0ef74d05406c7bdfefe9291e6684cff07b624c134f65cb482d5f9b7ca6",
+      "source": "furniture-v1/review/misc2/exe_stall-change.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-lodge_stall-use.wav",
+      "cue": "v17-lodge_stall-use",
+      "sha256": "31d30f2208c0599fdd17b615e845ce6edcf31f9d769f3bfbad27b78f4ad33b8c",
+      "source": "furniture-v1/review/misc2/lodge_stall-change.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-love_stall-use.wav",
+      "cue": "v17-love_stall-use",
+      "sha256": "f20c21df575c68fcf1c7edf4917b59f6ee6d80a49e782ac44194b286f2165910",
+      "source": "furniture-v1/review/misc2/love_stall-change.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-market_stall-use.wav",
+      "cue": "v17-market_stall-use",
+      "sha256": "977788302d38add2a0544f740fbab4fa8f30f81af11b54c3618e2a45a566f2b5",
+      "source": "furniture-v1/review/misc2/market_stall-change.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-market_stall3-use.wav",
+      "cue": "v17-market_stall3-use",
+      "sha256": "1434b6050a5c409844f4e08404703805feec6cfb2e3074663a28d61054786a9a",
+      "source": "furniture-v1/review/misc2/market_stall3-change.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-sheji_stall-use.wav",
+      "cue": "v17-sheji_stall-use",
+      "sha256": "add98a7467ff26d6af77ece5313549c5bd874e8c1f5d8e2ba20a6ca23ec6e6ac",
+      "source": "furniture-v1/review/misc2/sheji_stall-change.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-spacerent3x4-change.wav",
+      "cue": "v17-spacerent3x4-change",
+      "sha256": "69b8d5151d512c5b144607f8be6dc0be65389001c80099e156bb7b7a89c666f1",
+      "source": "furniture-v1/review/misc2/spacerent3x4-change.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-roommatic-use.wav",
+      "cue": "v17-roommatic-use",
+      "sha256": "3e89d0b75857f616bdcc11d1ef140e3fd5a7b03ea2e9c74cffbcf4b3ad08af28",
+      "source": "furniture-v1/review/misc2/roommatic-use.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-infokiosk-use.wav",
+      "cue": "v17-infokiosk-use",
+      "sha256": "d0498ed194c44163196a8ca8655b2166f32500f529b97b4396cfc5df9a7db7b9",
+      "source": "furniture-v1/review/misc2/infokiosk-use.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-window_70s_narrow-place.wav",
+      "cue": "v17-window_70s_narrow-place",
+      "sha256": "d0b04e91304e55706b540f40f1b1416816ed6b613fef60252ca9af6b6233a1df",
+      "source": "furniture-v1/review/misc2/window_70s_narrow-place.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-window_70s_wide-place.wav",
+      "cue": "v17-window_70s_wide-place",
+      "sha256": "de79c0a4e5e4a0249056342123f4a4a40e47e905613cb88dad48b6f1f504431d",
+      "source": "furniture-v1/review/misc2/window_70s_wide-place.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-window_double_default-place.wav",
+      "cue": "v17-window_double_default-place",
+      "sha256": "a8a78b61950d8957de1c776b187ed2b8ea35beb2a80e4c892e89b8ec1efac037",
+      "source": "furniture-v1/review/misc2/window_double_default-place.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-window_single_default-place.wav",
+      "cue": "v17-window_single_default-place",
+      "sha256": "ea47028f9d49c66f42bb9d7991ff4fc497aa82dee78355934d2e5ebe94aa2e2a",
+      "source": "furniture-v1/review/misc2/window_single_default-place.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-window_skyscraper-place.wav",
+      "cue": "v17-window_skyscraper-place",
+      "sha256": "9257654d198a7a561a072ca2ee3ced4e946162f2a7e9b4ac8b0e065147090914",
+      "source": "furniture-v1/review/misc2/window_skyscraper-place.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-window_square-place.wav",
+      "cue": "v17-window_square-place",
+      "sha256": "eb25c0edecbd7fee7c3b9e4b256e0a9c255d1976b01e1d998438548613e0376f",
+      "source": "furniture-v1/review/misc2/window_square-place.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-window_triple-place.wav",
+      "cue": "v17-window_triple-place",
+      "sha256": "81848e53582a8ca5a79d0938ee6b9e68df26d2a8e0c1ae09f386dec8cae6337f",
+      "source": "furniture-v1/review/misc2/window_triple-place.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-rainbow_parasol-on.wav",
+      "cue": "v17-rainbow_parasol-on",
+      "sha256": "8c131604f5c078bd45443dfc0d2e4ac0150ba3eb440ea3582182a799f855eb49",
+      "source": "furniture-v1/review/misc2/rainbow_parasol-on.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-rainbow_parasol-off.wav",
+      "cue": "v17-rainbow_parasol-off",
+      "sha256": "da771320852a10d6c1ac49a71eba4020e44f7e9e260f305011599ea81ef70943",
+      "source": "furniture-v1/review/misc2/rainbow_parasol-off.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-ff_c25_curtains-on.wav",
+      "cue": "v17-ff_c25_curtains-on",
+      "sha256": "ff02ba98c26c80bde35553c2666438c20593469153c1423b953da6f2c802e4ea",
+      "source": "furniture-v1/review/misc2/ff_c25_curtains-on.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-ff_c25_curtains-off.wav",
+      "cue": "v17-ff_c25_curtains-off",
+      "sha256": "6d613fb3fa376123e1cc2e9bc9895490e7c5c99610337a38d6ab29962aceb89b",
+      "source": "furniture-v1/review/misc2/ff_c25_curtains-off.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-hc_dsk-on.wav",
+      "cue": "v17-hc_dsk-on",
+      "sha256": "3654381ab5ef19c38e5128161f41be6a28aa104195aa505c6a57d253ff581cf0",
+      "source": "furniture-v1/review/misc2/hc_dsk-on-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-hc_dsk-off.wav",
+      "cue": "v17-hc_dsk-off",
+      "sha256": "108134d34ffa57a31a6e272767d639b156ec4a97b0ea9b5013407aa9ee79aea7",
+      "source": "furniture-v1/review/misc2/hc_dsk-off-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-hcamme-on.wav",
+      "cue": "v17-hcamme-on",
+      "sha256": "589a9e347aec7929154f75cfeba2cbbf4665fa5c5838f06540d5e050b31d13f0",
+      "source": "furniture-v1/review/misc2/hcamme-on-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-hcamme-off.wav",
+      "cue": "v17-hcamme-off",
+      "sha256": "f829ee887ec4fbf034feb30741f2d6a6085b820b21b275b4226b3753dea2bb38",
+      "source": "furniture-v1/review/misc2/hcamme-off-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-rare_globe-on.wav",
+      "cue": "v17-rare_globe-on",
+      "sha256": "7631ff35e99c002e702501c3bff8a88c080283ba58db8b6ea99243a84d827791",
+      "source": "furniture-v1/review/misc2/rare_globe-on-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-rare_globe-off.wav",
+      "cue": "v17-rare_globe-off",
+      "sha256": "030505f76a1022e1dd2f4b7934e73447ebac5088e000937bce3f90bb6a7e0892",
+      "source": "furniture-v1/review/misc2/rare_globe-off-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-scifirocket-on.wav",
+      "cue": "v17-scifirocket-on",
+      "sha256": "a2f3b00e313b42beb0d4a7b82afe8dfe06b60484e80a7c60a24d8a062c80827b",
+      "source": "furniture-v1/review/misc2/scifirocket-on-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-scifirocket-off.wav",
+      "cue": "v17-scifirocket-off",
+      "sha256": "d2e4a4657f6253890a400e03319191a12bfea5d893aa3972977d6f1d1cdaf7ff",
+      "source": "furniture-v1/review/misc2/scifirocket-off-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-stallspace-change.wav",
+      "cue": "v17-stallspace-change",
+      "sha256": "7190a33fe7b496e1c8e9393fb40460421c70ab3c229220a088e5952fc9f5aef3",
+      "source": "furniture-v1/review/misc2/stallspace-change-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-noticeboard-use.wav",
+      "cue": "v17-noticeboard-use",
+      "sha256": "70969032c6a4026059c82e84c12a26f6793663d4e455f79d7b30778424df0485",
+      "source": "furniture-v1/review/misc2/noticeboard-use-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-rare_parasol-on.wav",
+      "cue": "v17-rare_parasol-on",
+      "sha256": "2c7b045a68a12eeb9fc8ee5115e269fa3fdbc30cb3e286b95bc19b6de374b457",
+      "source": "furniture-v1/review/misc2/rare_parasol-on-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-rare_parasol-off.wav",
+      "cue": "v17-rare_parasol-off",
+      "sha256": "a922453d0c2f460c559294363f018691df7a705ea7f2bc666e36f56979a63749",
+      "source": "furniture-v1/review/misc2/rare_parasol-off-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-area_stall-use.wav",
+      "cue": "v17-area_stall-use",
+      "sha256": "9ad966612b7de18b68e98a9fbfbabb0111ba6dc4ddfc8c475a01c372ce1334ec",
+      "source": "furniture-v1/review/misc2/area_stall-use-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-market_stall2-use.wav",
+      "cue": "v17-market_stall2-use",
+      "sha256": "84e398b0d8cf8950b536845e56619ceb80fb9aacc38a311a86d33101fc4a294d",
+      "source": "furniture-v1/review/misc2/market_stall2-use-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-prizetrophy-use.wav",
+      "cue": "v17-prizetrophy-use",
+      "sha256": "1ad54c886d14d6ac68f3e826fa03b9460026938a15e8d99d2d422ddf8c356560",
+      "source": "furniture-v1/review/trophies/prizetrophy-use.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-prizetrophy2-use.wav",
+      "cue": "v17-prizetrophy2-use",
+      "sha256": "3778aff3cb7d2d0b5e67ee5a1165a28cf72b688cc453a628b758a4af4885ec8d",
+      "source": "furniture-v1/review/trophies/prizetrophy2-use.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-prizetrophy3-use.wav",
+      "cue": "v17-prizetrophy3-use",
+      "sha256": "77c5f71f8f8cc32020b9f53c58c66cbfe9722059dbabb4d8639d17d77796c72b",
+      "source": "furniture-v1/review/trophies/prizetrophy3-use.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-prizetrophy4-use.wav",
+      "cue": "v17-prizetrophy4-use",
+      "sha256": "46c1b1d2cb87ef2a2e815c80b7b70ce1198a38375028ba98657f037534033256",
+      "source": "furniture-v1/review/trophies/prizetrophy4-use.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-prizetrophy5-use.wav",
+      "cue": "v17-prizetrophy5-use",
+      "sha256": "eb0928cecfb986aea797532a91fed5f9f5f2c35e2d583a92d2ebce46c0fc6080",
+      "source": "furniture-v1/review/trophies/prizetrophy5-use.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-prizetrophy6-use.wav",
+      "cue": "v17-prizetrophy6-use",
+      "sha256": "770e93ac4b89e34fa0e3b20ea254d81f66554b18923b604693734ba1ed820051",
+      "source": "furniture-v1/review/trophies/prizetrophy6-use.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-prizetrophy7-use.wav",
+      "cue": "v17-prizetrophy7-use",
+      "sha256": "c513206811de32b20c61e1fdfcbc1e61cb7453d3478afddc2774b08258ab0724",
+      "source": "furniture-v1/review/trophies/prizetrophy7-use.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-prizetrophy_creator-use.wav",
+      "cue": "v17-prizetrophy_creator-use",
+      "sha256": "b728c0a7e3b37eb6cd51683a2e38a0ef897d1acebd0c8baf741229b70c585142",
+      "source": "furniture-v1/review/trophies/prizetrophy_creator-use.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-balloon_aloe-pop.wav",
+      "cue": "v17-balloon_aloe-pop",
+      "sha256": "a3f03f3e6f04533bf13e797eb8adcd94350c0114cb90dc5511379f3e099269d9",
+      "source": "furniture-v1/review/trophies/balloon_aloe-pop.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-balloon_blueamber-pop.wav",
+      "cue": "v17-balloon_blueamber-pop",
+      "sha256": "7f3a1cf16f521a15109af8be5f2f7de087cd9abde8096d564bc7f39c507e9da6",
+      "source": "furniture-v1/review/trophies/balloon_blueamber-pop.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-balloon_redamber-pop.wav",
+      "cue": "v17-balloon_redamber-pop",
+      "sha256": "892d03d40f0ea8093329c5913badc4fb28ddc93a2543976952516d780557ca10",
+      "source": "furniture-v1/review/trophies/balloon_redamber-pop.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-balloon_yellowamber-pop.wav",
+      "cue": "v17-balloon_yellowamber-pop",
+      "sha256": "5aa24483e90c47c90717d6ae813f100ce0a738c3af219a32912508bd3235aa76",
+      "source": "furniture-v1/review/trophies/balloon_yellowamber-pop.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-balloon_dj-pop.wav",
+      "cue": "v17-balloon_dj-pop",
+      "sha256": "415654e028ffcdfd41ba007b906110a333372853d14d28b2295a33003ecbea82",
+      "source": "furniture-v1/review/trophies/balloon_dj-pop.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-balloon_dragon_pink-pop.wav",
+      "cue": "v17-balloon_dragon_pink-pop",
+      "sha256": "26eb80438e0f2e4aa14bc9910368dab1ac3499fab8a0aa590d515989b14e5066",
+      "source": "furniture-v1/review/trophies/balloon_dragon_pink-pop.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-balloon_dragon_red-pop.wav",
+      "cue": "v17-balloon_dragon_red-pop",
+      "sha256": "795483e539221e4a3bbd1accd68d48f69cafb20693eaefb6b644cc6f588396db",
+      "source": "furniture-v1/review/trophies/balloon_dragon_red-pop.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-balloon_nelly_bronze-pop.wav",
+      "cue": "v17-balloon_nelly_bronze-pop",
+      "sha256": "8baf7e653d56e0af721cd5cb54c19a95a4102ff2ddeb8b29a0348e1eae15e86d",
+      "source": "furniture-v1/review/trophies/balloon_nelly_bronze-pop.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-balloon_nelly_gold-pop.wav",
+      "cue": "v17-balloon_nelly_gold-pop",
+      "sha256": "b0f60d3844ecfcd9f919cafad3c3fe92939c24bba9087694c58e2477f11e408c",
+      "source": "furniture-v1/review/trophies/balloon_nelly_gold-pop.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-balloon_parasol_red-pop.wav",
+      "cue": "v17-balloon_parasol_red-pop",
+      "sha256": "aafb861fb410af569d1409411cc1cbda25440b3c1f79e28bb8f77ba9ebefdfb8",
+      "source": "furniture-v1/review/trophies/balloon_parasol_red-pop.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-balloon_throne_pink-pop.wav",
+      "cue": "v17-balloon_throne_pink-pop",
+      "sha256": "8bc35ca92a7ddb9bdf883efc06d6fedc65d3e87facbd8a835c78d003283544f4",
+      "source": "furniture-v1/review/trophies/balloon_throne_pink-pop.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-prizetrophy_anniv2-use.wav",
+      "cue": "v17-prizetrophy_anniv2-use",
+      "sha256": "c9a48428e9c840ffb36e051d191f829d31e8c7b0f87edf98b197106814d46777",
+      "source": "furniture-v1/review/trophies/prizetrophy_anniv2-use-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-prizetrophy_anniversary-use.wav",
+      "cue": "v17-prizetrophy_anniversary-use",
+      "sha256": "0c0cb48b402fc7d321c41bbb88dc7e37c7b497acd6abee31d6bbfeee05161234",
+      "source": "furniture-v1/review/trophies/prizetrophy_anniversary-use-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-prizetrophy_bb-use.wav",
+      "cue": "v17-prizetrophy_bb-use",
+      "sha256": "31cd2b6c5904fd39ed02f2104f47d6f8da378686a095a7baff6e03b745b6e477",
+      "source": "furniture-v1/review/trophies/prizetrophy_bb-use-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-prizetrophy_bball0-use.wav",
+      "cue": "v17-prizetrophy_bball0-use",
+      "sha256": "2b75da30d95277e06b17d87b8a08a3fbaa4ee8c5f98763459a6f778e9b7cf32a",
+      "source": "furniture-v1/review/trophies/prizetrophy_bball0-use-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-prizetrophy_bruce-use.wav",
+      "cue": "v17-prizetrophy_bruce-use",
+      "sha256": "5224aa748f64f5eea9648f222fb260aaffaa7db8c85e8d476b32b3fe7db329a9",
+      "source": "furniture-v1/review/trophies/prizetrophy_bruce-use-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-prizetrophy_football-use.wav",
+      "cue": "v17-prizetrophy_football-use",
+      "sha256": "f5ab35bcd8640d8136c36633a2b7018ab7179a7588c1d528318a0c804af7b5eb",
+      "source": "furniture-v1/review/trophies/prizetrophy_football-use-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-balloon_dragon_black-pop.wav",
+      "cue": "v17-balloon_dragon_black-pop",
+      "sha256": "9a196a2b80c689fae3a478d6a42514fb878eeeb87c5afbe04d5b9863ca9df55d",
+      "source": "furniture-v1/review/trophies/balloon_dragon_black-pop-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-balloon_dragon_blue-pop.wav",
+      "cue": "v17-balloon_dragon_blue-pop",
+      "sha256": "eaadd2bb49405bbb4ddba369a431901dbc30f9ac04979849f10cdfaa7073256b",
+      "source": "furniture-v1/review/trophies/balloon_dragon_blue-pop-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-balloon_dragon_green-pop.wav",
+      "cue": "v17-balloon_dragon_green-pop",
+      "sha256": "7699d91323231d6ce7f4896035da791d0e33397a55d4e887091bc851c2a66229",
+      "source": "furniture-v1/review/trophies/balloon_dragon_green-pop-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-balloon_nelly_silver-pop.wav",
+      "cue": "v17-balloon_nelly_silver-pop",
+      "sha256": "22940b919465519ac12117ff7cb8b1d7bced37ef5e1a44e55671070e868abe43",
+      "source": "furniture-v1/review/trophies/balloon_nelly_silver-pop-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-balloon_thorndj-pop.wav",
+      "cue": "v17-balloon_thorndj-pop",
+      "sha256": "1680e85849ce31dcab97d39111b871a42b4eb664c7a9b5537fae44a4ab508b98",
+      "source": "furniture-v1/review/trophies/balloon_thorndj-pop-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-balloon_throne-pop.wav",
+      "cue": "v17-balloon_throne-pop",
+      "sha256": "51957dd85b0391987298146e520309d47c670e096a56e02906cbefb9d9759494",
+      "source": "furniture-v1/review/trophies/balloon_throne-pop-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-balloon_throne_black-pop.wav",
+      "cue": "v17-balloon_throne_black-pop",
+      "sha256": "1917c3785a0724186eb8eac896975b236a6badcd395e8e8b0e6008bc12461dd6",
+      "source": "furniture-v1/review/trophies/balloon_throne_black-pop-v2.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-prizetrophy_aisha-use.wav",
+      "cue": "v17-prizetrophy_aisha-use",
+      "sha256": "36af5a1e0499a24ec046aa72ab598f1c374c107a4f1bd3345aa3af74cd6ede80",
+      "source": "furniture-v1/review/trophies/prizetrophy_aisha-use-v3.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-prizetrophy_bball1-use.wav",
+      "cue": "v17-prizetrophy_bball1-use",
+      "sha256": "2dea7f1e2509cbeed16deaec50ef59eceb7efbe8bd225eb4c4a3533f73a20d0c",
+      "source": "furniture-v1/review/trophies/prizetrophy_bball1-use-v3.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-prizetrophy_cine-use.wav",
+      "cue": "v17-prizetrophy_cine-use",
+      "sha256": "474dfe2239c166773f55ceb96297bdd3413e4a235d88758617c43755608e9e6c",
+      "source": "furniture-v1/review/trophies/prizetrophy_cine-use-v3.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-prizetrophy_cobra-use.wav",
+      "cue": "v17-prizetrophy_cobra-use",
+      "sha256": "25aea72355de7d4bb93de5eab003e426759420b0758ea34d0f8b8c3c4aa17884",
+      "source": "furniture-v1/review/trophies/prizetrophy_cobra-use-v3.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-prizetrophy_easter-use.wav",
+      "cue": "v17-prizetrophy_easter-use",
+      "sha256": "b81adef72ff0db8d6c55284a79d77b809c1f0a911f814e1af001184880006ded",
+      "source": "furniture-v1/review/trophies/prizetrophy_easter-use-v3.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-prizetrophy_music-use.wav",
+      "cue": "v17-prizetrophy_music-use",
+      "sha256": "898e8f2c2f01e2a4c8283abb8747c52d023d2107ab217af80dca8b534c211305",
+      "source": "furniture-v1/review/trophies/prizetrophy_music-use-v3.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-prizetrophy_shoyru-use.wav",
+      "cue": "v17-prizetrophy_shoyru-use",
+      "sha256": "3ee317534fb65d047e6394fea58168cf55abb8410fb55755f26f5bd82b17302d",
+      "source": "furniture-v1/review/trophies/prizetrophy_shoyru-use-v3.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-hween_trophy-use.wav",
+      "cue": "v17-hween_trophy-use",
+      "sha256": "f9c4b2b96a6383f720db498b5fb79d2c5a532a1bd378f647ec0b41d72ae3468f",
+      "source": "furniture-v1/review/trophies/hween_trophy-use-v3.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-se_trophy_s-use.wav",
+      "cue": "v17-se_trophy_s-use",
+      "sha256": "a71299848a941d55471c2c48d2db79c27ccdddc84ae60d592edec50a37509282",
+      "source": "furniture-v1/review/trophies/se_trophy_s-use-v3.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-balloon_cleadj-pop.wav",
+      "cue": "v17-balloon_cleadj-pop",
+      "sha256": "955f30d64cb5c55919d7c9aef975c2f4c44223d152c1485909eb2b70ddd5f834",
+      "source": "furniture-v1/review/trophies/balloon_cleadj-pop-v4cb.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-balloon_holoboy-pop.wav",
+      "cue": "v17-balloon_holoboy-pop",
+      "sha256": "8d9ef73c11b66f625b290712117f35d615184ed72f5ae1a7681d51fc7560c17f",
+      "source": "furniture-v1/review/trophies/balloon_holoboy-pop-v5aa.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-balloon_holodave-pop.wav",
+      "cue": "v17-balloon_holodave-pop",
+      "sha256": "a1df9c20bd0d476adc27164dda26326ead2ba114fe9e829fa693fda57d1e1756",
+      "source": "furniture-v1/review/trophies/balloon_holodave-pop-v5ca.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-balloon_typewriter-pop.wav",
+      "cue": "v17-balloon_typewriter-pop",
+      "sha256": "487cf6984c5f1929cc80f54b2f8495e7c8c6c0bbd4714d1d0d81fe73b3da91ae",
+      "source": "furniture-v1/review/trophies/balloon_typewriter-pop-v4ca.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-tree_orange-water.wav",
+      "cue": "v17-tree_orange-water",
+      "sha256": "ae4229d40238fd76e614a95745c44391e560ed4b3f892f4e279291c848cf5581",
+      "source": "furniture-v1/review/plants/tree_orange-water.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-tree_orange-harvest.wav",
+      "cue": "v17-tree_orange-harvest",
+      "sha256": "5faa02da8d2938f50779d0dfbc8fcc7516e683d9470e972dc436977435f09fce",
+      "source": "furniture-v1/review/plants/tree_orange-harvest.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-tree_orange-compost.wav",
+      "cue": "v17-tree_orange-compost",
+      "sha256": "991173dda1f3ae999d3683d2be2025ea6c7fd1fcca68674e1972e8b906f15f24",
+      "source": "furniture-v1/review/plants/tree_orange-compost.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-pot_orange-water.wav",
+      "cue": "v17-pot_orange-water",
+      "sha256": "5d8eb24a856e9831246d0bfd7b96f5eefa2c5f66b32a5f0340152da9fdfda233",
+      "source": "furniture-v1/review/plants/pot_orange-water.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-pot_orange-harvest.wav",
+      "cue": "v17-pot_orange-harvest",
+      "sha256": "286761f5fa0ea40c13ea291702d59ab9334a2fabf7a39bc5bb35822df5c8406c",
+      "source": "furniture-v1/review/plants/pot_orange-harvest.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-pot_orange-compost.wav",
+      "cue": "v17-pot_orange-compost",
+      "sha256": "5c73467e1cd304a3391b25cbc3e171595f811ae9f16219369a5781dc70024b5c",
+      "source": "furniture-v1/review/plants/pot_orange-compost.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-tree_apple-water.wav",
+      "cue": "v17-tree_apple-water",
+      "sha256": "76dd64b6bbd5df19df7a83ea0a230766bbb201dd2160fb3da2ee33f097e3f686",
+      "source": "furniture-v1/review/plants/tree_apple-water.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-tree_apple-harvest.wav",
+      "cue": "v17-tree_apple-harvest",
+      "sha256": "ac3c9d25b7ed40d1f1156ff159d887467dbaf45edb97176ac07674138bb6e12f",
+      "source": "furniture-v1/review/plants/tree_apple-harvest.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-tree_apple-compost.wav",
+      "cue": "v17-tree_apple-compost",
+      "sha256": "d729a97cf5bd78e9caa620c115ae298680fb84ba2eeffa0670934a2ce48f7479",
+      "source": "furniture-v1/review/plants/tree_apple-compost.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-pot_apple-water.wav",
+      "cue": "v17-pot_apple-water",
+      "sha256": "eaa2e267735aa90e2e76363915b6d3205c38b519cc08f26b7560137e4a749809",
+      "source": "furniture-v1/review/plants/pot_apple-water.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-pot_apple-harvest.wav",
+      "cue": "v17-pot_apple-harvest",
+      "sha256": "439115381631198464dbf749832d3309b12dcdfbd8d8a602cee897d3069ce64b",
+      "source": "furniture-v1/review/plants/pot_apple-harvest.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-pot_apple-compost.wav",
+      "cue": "v17-pot_apple-compost",
+      "sha256": "dcbef705ba5a3e17551a2404398ef3a4f61107d753534c7a7871cd9deaa2a73c",
+      "source": "furniture-v1/review/plants/pot_apple-compost.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-tree_pear-water.wav",
+      "cue": "v17-tree_pear-water",
+      "sha256": "6432904dbae37ac0fe1cd4e9bdeaf77a4d673285de525991dcbed2417f1f9811",
+      "source": "furniture-v1/review/plants/tree_pear-water.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-tree_pear-harvest.wav",
+      "cue": "v17-tree_pear-harvest",
+      "sha256": "b5926b63d8f77a8401b0064390f9e524d08c88a4c1df4e64b562ab72f0342311",
+      "source": "furniture-v1/review/plants/tree_pear-harvest.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-tree_pear-compost.wav",
+      "cue": "v17-tree_pear-compost",
+      "sha256": "e55bf0a124df0e1e20a9762fbd604d503e1ca9ae42cc7aa389199ed71c2ac211",
+      "source": "furniture-v1/review/plants/tree_pear-compost.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-pot_pear-harvest.wav",
+      "cue": "v17-pot_pear-harvest",
+      "sha256": "0ff45d7db9f86843d71c95afa8fe205579ca28668491b3ead5f8530a456066d4",
+      "source": "furniture-v1/review/plants/pot_pear-harvest.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-tree_peach-harvest.wav",
+      "cue": "v17-tree_peach-harvest",
+      "sha256": "5a3df91af0b3e7dbe1bb732b66b6570317b9b7b770c782e9492e5554c4afcbd7",
+      "source": "furniture-v1/review/plants/tree_peach-harvest.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-tree_peach-compost.wav",
+      "cue": "v17-tree_peach-compost",
+      "sha256": "ed638e991dc31e79130625702503e4f67380dcc877e57dcf8fd24c21bd6485a0",
+      "source": "furniture-v1/review/plants/tree_peach-compost.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-pot_peach-harvest.wav",
+      "cue": "v17-pot_peach-harvest",
+      "sha256": "d68632eeef5c7e2a8346d6fe5034ad7c248fa092fc24fc859b8bea1a9f03cbf2",
+      "source": "furniture-v1/review/plants/pot_peach-harvest.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-pot_peach-compost.wav",
+      "cue": "v17-pot_peach-compost",
+      "sha256": "9f4a31fa2630b24f86b30b680af5eef2fda2a5a9a374d619906afeada9c0656f",
+      "source": "furniture-v1/review/plants/pot_peach-compost.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-bush_black-water.wav",
+      "cue": "v17-bush_black-water",
+      "sha256": "486563c462130ffe1984ba117ec859ae68e65c3d5a7f9050e86ab6c8277886fa",
+      "source": "furniture-v1/review/plants/bush_black-water.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-bush_black-harvest.wav",
+      "cue": "v17-bush_black-harvest",
+      "sha256": "f7b52abb8aa8ac242c3912bacf31e58e06063d583f6056cf5695c16935b4ac1e",
+      "source": "furniture-v1/review/plants/bush_black-harvest.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-bush_black-compost.wav",
+      "cue": "v17-bush_black-compost",
+      "sha256": "d5a1aff3a5e16103aa9d3c3dbb842e00c3ad8b189d42662c0e156baff9887bbc",
+      "source": "furniture-v1/review/plants/bush_black-compost.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-patch_black-harvest.wav",
+      "cue": "v17-patch_black-harvest",
+      "sha256": "d222887642635aa4255c7bc64b3d1a97fb680519314fff259ccd49fc4da28910",
+      "source": "furniture-v1/review/plants/patch_black-harvest.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-patch_black-compost.wav",
+      "cue": "v17-patch_black-compost",
+      "sha256": "1fe7ce29e23c5759d676584e29e362b15179c489249ef4290972c8754c977893",
+      "source": "furniture-v1/review/plants/patch_black-compost.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-bush_blue-water.wav",
+      "cue": "v17-bush_blue-water",
+      "sha256": "8d53a047946672bf221329d0f39ab31a45a69cd98262d5d9d341514be7e6386d",
+      "source": "furniture-v1/review/plants/bush_blue-water.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-bush_blue-harvest.wav",
+      "cue": "v17-bush_blue-harvest",
+      "sha256": "a9fd7e33147c5b40cf056694fd046b150f814fa5c9bca049ffb183abdb586b79",
+      "source": "furniture-v1/review/plants/bush_blue-harvest.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-bush_blue-compost.wav",
+      "cue": "v17-bush_blue-compost",
+      "sha256": "99f5872fb0ea7392e03edbc29096dd722a07b07d9dafc47ccd489e5125a72eed",
+      "source": "furniture-v1/review/plants/bush_blue-compost.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-patch_blue-water.wav",
+      "cue": "v17-patch_blue-water",
+      "sha256": "c1c80612cc60273a97dfb9dcfe270901c5c5caa2983675a0d8087289fc879f82",
+      "source": "furniture-v1/review/plants/patch_blue-water.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-patch_blue-harvest.wav",
+      "cue": "v17-patch_blue-harvest",
+      "sha256": "8c80406c2cdfda8347ed73a7a588f932039404a94369391bcc331334afcd4a12",
+      "source": "furniture-v1/review/plants/patch_blue-harvest.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-patch_blue-compost.wav",
+      "cue": "v17-patch_blue-compost",
+      "sha256": "f4ce49fedf8b8a020aec5b87406d113514aa5425c25b37ca89c6c1dcdbd7d46f",
+      "source": "furniture-v1/review/plants/patch_blue-compost.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-bush_rasp-water.wav",
+      "cue": "v17-bush_rasp-water",
+      "sha256": "e056a6a3e16749923faeee9200aff2a3d8f84223ee34e60750656b6f0e84e973",
+      "source": "furniture-v1/review/plants/bush_rasp-water.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-bush_rasp-harvest.wav",
+      "cue": "v17-bush_rasp-harvest",
+      "sha256": "a493a450f71ce51591da6869d9b8dd44f9185dbf2d16432c768ecba8f71495f2",
+      "source": "furniture-v1/review/plants/bush_rasp-harvest.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-bush_rasp-compost.wav",
+      "cue": "v17-bush_rasp-compost",
+      "sha256": "4dfef430e29a2ca85b42ac76f7947661eed8db26625da488821f4463c8cd94d1",
+      "source": "furniture-v1/review/plants/bush_rasp-compost.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-patch_rasp-compost.wav",
+      "cue": "v17-patch_rasp-compost",
+      "sha256": "c0a4b59858bfc646ba7b9029db78e34caa31c41484e2630ad5e0ecbe415bec09",
+      "source": "furniture-v1/review/plants/patch_rasp-compost.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-bush_straw-water.wav",
+      "cue": "v17-bush_straw-water",
+      "sha256": "f838efb0c3f18e1508932dcb36280b42358edbbcd7405e0b6dc1252c9923cdfa",
+      "source": "furniture-v1/review/plants/bush_straw-water.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-bush_straw-harvest.wav",
+      "cue": "v17-bush_straw-harvest",
+      "sha256": "6d1b0db4d01570ba7d17c0b15a4af1820620d84f763b70ab7bd0a2206ce473ed",
+      "source": "furniture-v1/review/plants/bush_straw-harvest.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-bush_straw-compost.wav",
+      "cue": "v17-bush_straw-compost",
+      "sha256": "10a41f9bd5928826e44a223d45a1d4242ffa529551703ef7a73c4847f5717e36",
+      "source": "furniture-v1/review/plants/bush_straw-compost.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-patch_straw-water.wav",
+      "cue": "v17-patch_straw-water",
+      "sha256": "5777be337d89e46669f3e03e6ae0b8745f87e84941556200d26061e5ea8b19ba",
+      "source": "furniture-v1/review/plants/patch_straw-water.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-patch_straw-harvest.wav",
+      "cue": "v17-patch_straw-harvest",
+      "sha256": "d80fea1cc4b880c827712806f954dcb3dec4a70fe6b5ab8f39be2bc128663a07",
+      "source": "furniture-v1/review/plants/patch_straw-harvest.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-patch_straw-compost.wav",
+      "cue": "v17-patch_straw-compost",
+      "sha256": "a22d7d205b52e45c53b52e39a76660e8a049fc2d117636c9ee7a263aecde779e",
+      "source": "furniture-v1/review/plants/patch_straw-compost.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-dark_deepgrove_mushroom_pot-compost.wav",
+      "cue": "v17-dark_deepgrove_mushroom_pot-compost",
+      "sha256": "4383f199de39108b548cd842e946c5d0e7dedb86904af7711a0ca4c7aeb0a218",
+      "source": "furniture-v1/review/plants/dark_deepgrove_mushroom_pot-compost.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-earthen_deepgrove_mushroom_pot-compost.wav",
+      "cue": "v17-earthen_deepgrove_mushroom_pot-compost",
+      "sha256": "2dc083671c340a798cb7e85c88a48cb6c30e992d15702bd332210810aecb96fd",
+      "source": "furniture-v1/review/plants/earthen_deepgrove_mushroom_pot-compost.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-obsidian_deepgrove_mushroom_pot-compost.wav",
+      "cue": "v17-obsidian_deepgrove_mushroom_pot-compost",
+      "sha256": "09b5ac27668e464d2a449bf6d8b3ad440cbff4c421102f4617638d23b8d13fd2",
+      "source": "furniture-v1/review/plants/obsidian_deepgrove_mushroom_pot-compost.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-verdigris_deepgrove_mushroom_pot-compost.wav",
+      "cue": "v17-verdigris_deepgrove_mushroom_pot-compost",
+      "sha256": "52384a7493b82166cfd3e5ea35d39731de3eec567d8607bde37413ba64cfc691",
+      "source": "furniture-v1/review/plants/verdigris_deepgrove_mushroom_pot-compost.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-pumpkin_butter-water.wav",
+      "cue": "v17-pumpkin_butter-water",
+      "sha256": "072254c9a25cc6af67bd5d86f005c8b6d67006e62a4a6dabbebcf5f0e39b6a92",
+      "source": "furniture-v1/review/plants/pumpkin_butter-water.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-pumpkin_butter-harvest.wav",
+      "cue": "v17-pumpkin_butter-harvest",
+      "sha256": "556f5c7494571aac16148586f6596dcc277fd782e6c0590e08a49a669ac4f9e0",
+      "source": "furniture-v1/review/plants/pumpkin_butter-harvest.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-pumpkin_butter-compost.wav",
+      "cue": "v17-pumpkin_butter-compost",
+      "sha256": "740c5fb59d3a86041742a3d0935cadbf023a614a2d06ce9d9683156a9fd0a03e",
+      "source": "furniture-v1/review/plants/pumpkin_butter-compost.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-pumpkin_cind-harvest.wav",
+      "cue": "v17-pumpkin_cind-harvest",
+      "sha256": "1ac7f0096fd54c255ad25fd7b038dff7e079dd6fb6691106ba6c839b9f361c25",
+      "source": "furniture-v1/review/plants/pumpkin_cind-harvest.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-pumpkin_cind-compost.wav",
+      "cue": "v17-pumpkin_cind-compost",
+      "sha256": "841c1b1e07e7a236dec8943b15e3389c96af2503222fab708f7354a0b034bf34",
+      "source": "furniture-v1/review/plants/pumpkin_cind-compost.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-pumpkin_jack-harvest.wav",
+      "cue": "v17-pumpkin_jack-harvest",
+      "sha256": "577d81a3fff551c9c3a84423d3caf229d21195523eaa4aa2ae25806ef59e8fd6",
+      "source": "furniture-v1/review/plants/pumpkin_jack-harvest.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-pumpkin_jack-compost.wav",
+      "cue": "v17-pumpkin_jack-compost",
+      "sha256": "11058cb69c975bca1a0bf63f7138ef6da654c4b96b1a393310d0a127420631cb",
+      "source": "furniture-v1/review/plants/pumpkin_jack-compost.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-pumpkin_stripe-water.wav",
+      "cue": "v17-pumpkin_stripe-water",
+      "sha256": "52a859d5a5a0a73b757573d74548e4f6dee706c1a76b6bdd3df51384ad5cb562",
+      "source": "furniture-v1/review/plants/pumpkin_stripe-water.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-pumpkin_stripe-harvest.wav",
+      "cue": "v17-pumpkin_stripe-harvest",
+      "sha256": "a7e4fc65f4e1dade7aebea165d65d314dfb417f6340a57e7c6e6120429fb58f8",
+      "source": "furniture-v1/review/plants/pumpkin_stripe-harvest.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-pumpkin_stripe-compost.wav",
+      "cue": "v17-pumpkin_stripe-compost",
+      "sha256": "472c6899f5768344d149f307e2766e5bd1a9ed3b3ff08e0ae3293cf27627fd37",
+      "source": "furniture-v1/review/plants/pumpkin_stripe-compost.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-sack_tree_orange-plant.wav",
+      "cue": "v17-sack_tree_orange-plant",
+      "sha256": "ac82410943cca0c2e1a343ebc1fd54223b3f9bc3f441f77049145509834faaef",
+      "source": "furniture-v1/review/plants/sack_tree_orange-plant.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-sack_pot_orange-plant.wav",
+      "cue": "v17-sack_pot_orange-plant",
+      "sha256": "819748236b2350571ce99a2b9d2a8b86560e8f84554ee66755c5c1186e77568f",
+      "source": "furniture-v1/review/plants/sack_pot_orange-plant.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-sack_tree_apple-plant.wav",
+      "cue": "v17-sack_tree_apple-plant",
+      "sha256": "59fa5242634d5cb3bffcdf5db0c76c60da05bab1077899d25c395e3f16aa9e85",
+      "source": "furniture-v1/review/plants/sack_tree_apple-plant.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-sack_pot_apple-plant.wav",
+      "cue": "v17-sack_pot_apple-plant",
+      "sha256": "fd597c5f48a21c7a78e98b7cb264a4e6861aa4e35f194e04376610bacb4ab401",
+      "source": "furniture-v1/review/plants/sack_pot_apple-plant.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-sack_tree_pear-plant.wav",
+      "cue": "v17-sack_tree_pear-plant",
+      "sha256": "443916a4a698173343d55c43aedee066b1ec80f1c6474ed4b8678fd2e8ea38fb",
+      "source": "furniture-v1/review/plants/sack_tree_pear-plant.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-sack_tree_peach-plant.wav",
+      "cue": "v17-sack_tree_peach-plant",
+      "sha256": "6d7becc9e86793eb8f1db0fa3e29e9b25b64e1ffe0cc5268a26ea959130c8e5d",
+      "source": "furniture-v1/review/plants/sack_tree_peach-plant.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-sack_pot_peach-plant.wav",
+      "cue": "v17-sack_pot_peach-plant",
+      "sha256": "e70d3c7e7d356be22b6f234e7f7d0dbd2aa1228ff6515cc9bec63acebb431017",
+      "source": "furniture-v1/review/plants/sack_pot_peach-plant.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-sack_bush_black-plant.wav",
+      "cue": "v17-sack_bush_black-plant",
+      "sha256": "91ae9e796c06c6b47e897ddd6411649f2bf139387313a194bc64bd579e252f03",
+      "source": "furniture-v1/review/plants/sack_bush_black-plant.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-sack_patch_black-plant.wav",
+      "cue": "v17-sack_patch_black-plant",
+      "sha256": "fd3532629cfd7d7f9297ee97493437a8b8c8e9e5e33bc0f233a091413ee42ce5",
+      "source": "furniture-v1/review/plants/sack_patch_black-plant.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-sack_bush_blue-plant.wav",
+      "cue": "v17-sack_bush_blue-plant",
+      "sha256": "a2056177abe021a8a0ad28673bca85ce179b73c70b9f1c7d92468b4d3e801ff3",
+      "source": "furniture-v1/review/plants/sack_bush_blue-plant.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-sack_patch_blue-plant.wav",
+      "cue": "v17-sack_patch_blue-plant",
+      "sha256": "978c23a76cc8e6eb20949502da9d804bd767d63a7f69065bc7e8e73f78156e4f",
+      "source": "furniture-v1/review/plants/sack_patch_blue-plant.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-sack_bush_rasp-plant.wav",
+      "cue": "v17-sack_bush_rasp-plant",
+      "sha256": "20c58c5c2be439dfbb0933cc4805f8ff34e1896bd99d1b06e37b35f8c0b1ef36",
+      "source": "furniture-v1/review/plants/sack_bush_rasp-plant.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-sack_patch_rasp-plant.wav",
+      "cue": "v17-sack_patch_rasp-plant",
+      "sha256": "b0ed6f18131f834ada97d42ad07c2f4c5a5ba3bb8cad54fa2bbdaca59e32afdd",
+      "source": "furniture-v1/review/plants/sack_patch_rasp-plant.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-sack_bush_straw-plant.wav",
+      "cue": "v17-sack_bush_straw-plant",
+      "sha256": "90326de48cf1d15c27f1bcb8193494348671e520629f72a1d718b1b32c447af0",
+      "source": "furniture-v1/review/plants/sack_bush_straw-plant.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-sack_patch_straw-plant.wav",
+      "cue": "v17-sack_patch_straw-plant",
+      "sha256": "eeeb0c1df947955425ed86632a056b44b635f32511b996be336a9be1a98cd402",
+      "source": "furniture-v1/review/plants/sack_patch_straw-plant.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    },
+    {
+      "file": "sounds/v17-farm_sprinkler-water.wav",
+      "cue": "v17-farm_sprinkler-water",
+      "sha256": "05d83947b12f2d88cf4f418852fbfae364980fe803c587ae2904da24129b278a",
+      "source": "furniture-v1/review/plants/farm_sprinkler-water.wav (ElevenLabs sound generation, levelled -26.3 LUFS over 200 ms, resampled 22.05 kHz)"
+    }
+  ]
+}

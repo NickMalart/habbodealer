@@ -1,0 +1,21 @@
+# External variable overrides shipped with the client.
+#
+# The client fetches the live external_variables on every boot. Each line
+# below then replaces that key's value, or adds the key when the live file
+# lacks it.
+#
+# Format: one key=value per line. The key and value are trimmed, and the value
+# may contain '='. A later line for the same key wins. Blank lines and lines
+# starting with # are ignored.
+#
+# Precedence, lowest first: the live external_variables, the client's own
+# room-asset and client.version.id values, this file, HABBO_* debug
+# environment flags, then the selected language's entry cast and texts URL.
+# The projector's sw1 parameters still apply after all of these.
+
+crypto.log.level=0
+keystone.room_lighting.enabled=1
+
+# Keystone-only casts load after the live cast.entry list (Core Thread Class),
+# so they never take a number the live file uses.
+cast.extra.1=hh_construction

@@ -1,0 +1,48 @@
+{
+ "active": 1000,
+ "cap": 25000,
+ "channels": [
+  {
+   "blend": 100,
+   "h": 1,
+   "ink": 0,
+   "locH": -1,
+   "locV": 0,
+   "locZ": -2000000000,
+   "number": 1,
+   "regX": 0,
+   "regY": 0,
+   "shape": false,
+   "visible": 0,
+   "w": 1
+  },
+  {
+   "blend": 100,
+   "h": 1,
+   "ink": 0,
+   "locH": -1,
+   "locV": 0,
+   "locZ": -2000000000,
+   "number": 2,
+   "regX": 0,
+   "regY": 0,
+   "shape": false,
+   "visible": 0,
+   "w": 1
+  },
+  {
+   "blend": 60,
+   "h": 32,
+   "ink": 36,
+   "locH": 480,
+   "locV": 238,
+   "locZ": -20000001,
+   "number": 3,
+   "regX": 15,
+   "regY": 16,
+   "shape": false,
+   "visible": 1,
+   "w": 30
+  }
+ ]
+}

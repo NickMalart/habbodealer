@@ -78,3 +78,9 @@ __pycache__/
 *.tmp
 *.bak
 *.old
+
+# Allow Habbo-Sandbox client binaries and test result logs
+!habbo-sandbox/**/*.exe
+!habbo-sandbox/**/*.dll
+!habbo-sandbox/tests/results/*.log
+

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "clientIdentity": {
+    "subject": "CN=Habbo-Client-habbo-client-build-origins-prod-120,OU=Habbo_Client,O=Sulake Oy,L=Helsinki,ST=Uusimaa,C=FI",
+    "issuer": "CN=Sulake Oy Software Certificate Authority,OU=HH_intra_ALL,O=Sulake Oy,L=Helsinki,ST=Uusimaa,C=FI",
+    "serial": "2CA0",
+    "notBefore": "Dec 30 12:50:42 2026 GMT",
+    "notAfter": "Dec 29 12:50:42 2028 GMT",
+    "sha256Fingerprint": "00:AD:10:E0:4F:20:4D:CF:D3:50:CF:3F:C5:95:98:C0:B9:7C:5A:6A:B8:C8:A7:83:46:97:F4:E3:63:C6:B9:15"
+  }
+}

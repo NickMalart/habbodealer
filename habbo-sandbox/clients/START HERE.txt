@@ -1,0 +1,30 @@
+HABBO SANDBOX - CLIENTS
+=======================
+
+Open this folder when you want to use a client. Each client has its own folder.
+
+1) STUDIO - OFFLINE CREATION
+   Folder: Studio
+   Click:  Studio\LAUNCH STUDIO.cmd
+   Opens Habbo Experience Studio using the patched local runtime.
+   Do not click habbo_client_dev.exe directly.
+   Offline only: do not use this runtime to log into live Habbo servers.
+
+2) TRAVERSE - LOCAL PRACTICE HOTEL
+   Folder: Traverse
+   Click:  1) "Traverse\1 START TRAVERSE SERVER.cmd"
+   Leave that server window open.
+   Click:  2) "Traverse\2 LAUNCH TRAVERSE CLIENT.cmd"
+   The client selects the local "tt" realm automatically.
+   Any local username/password can be used. This is not a live Habbo server.
+
+3) THE DEN - UNMODIFIED RETAIL CLIENT
+   Folder: The Den
+   Click:  "The Den\CHECK THE DEN CONNECTION.cmd" for a local preflight.
+   Click:  "The Den\LAUNCH THE DEN.cmd" to start the retail client.
+   Uses game-od.habbo.com directly, with no proxy or packet injection.
+   Last checked: both Den IP addresses timed out on ports 40003 and 40004.
+   If it says Unavailable, the remote service/network is the issue, not this folder layout.
+
+The old habbodealer / Habbo-GEarth interception tools are separate and are not
+used by any launcher in this clients folder.

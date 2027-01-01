@@ -1,0 +1,9 @@
+{
+  "name": "bobbame-values-exporter",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Local Tampermonkey extractor for Bobba.me rare values",
+  "scripts": {
+    "test": "node --test tests.js"
+  }
+}

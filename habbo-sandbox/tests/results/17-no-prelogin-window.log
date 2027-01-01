@@ -1,0 +1,31 @@
+[studio-check] MainWindowTitle=Habbo Origins: Keystone
+[studio-check] MainWindowSize=976x578
+runtime.pack: installed engine 42 sequence 1798634947 sha256 88246646b196be74b1051e79dd707d5c4b8d4ff7b2ac1796289216a7a6c6e7c2
+[google] google.enabled=0
+habbo_client: real boot window (960x540, 10 frames)
+build profile: production
+runtime version: engine=42;pack=1798634947;source=installed
+engine:   interp 窶・1293 interpreted scripts from D:\Habbo-Sandbox\studio\runtime.pack
+loadCast: habbo -> cast #1 (4 scripts, 2 score behaviors, 0 remapped to manifest slots)
+loadCast: fuse_client -> cast #2 (79 scripts, 1 score behaviors, 0 remapped to manifest slots)
+scripts:  1210 UI-cast classes registered by name/member
+network endpoints: game=game-ous.habbo.com:40003 transport=operations-tls mus=game-ous.habbo.com:40004 transport=operations-tls
+boot: loaded 1488 custom palette(s)
+assets:   lazy cast bundle metadata enabled
+assets:   32380 bitmap members + 2022 fields + 1293 scripts across 203 casts (cast bundles)
+runtime.pack updater: cannot fetch engine-42.json: HTTP response status was not successful (HTTP 404)
+boot: prepareMovie
+boot: score loop
+window: opening interactive client (Esc or close to quit)
+habbo_client: uncapped presents (default) 窶・skipping 60 Hz present pad (Lingo ticks + furniture pumps follow movie tempo; HABBO_UNCAP_FPS=0 to restore pad)
+gpu: backend=direct3d12 adapter=NVIDIA GeForce RTX 3070 path=hardware
+[steam] steam_build=0 detected=0 (No appID found.  Either launch the game from Steam, or put the file steam_appid.txt containing the correct appID in your game folder.)
+[apple] apple_build=0
+boot: reached frame 10 with 0 guarded wall(s), 0 unique
+stage: 1000 puppet, 2 visible, 4 with-bitmap sprite channels
+casts: 6 named slots; Internal fuse_client hh_entry hh_shared hh_patch_uk hh_interface
+vars:  cast.entry.10=hh_photo external.texts.txt=http://origins-gamedata.habbo.com/external_texts/1
+threads: 4 threads, 44 objects
+evp:   getExtVarPath=http://origins-gamedata.habbo.com/external_variables/1
+field: memberExists=0 textLen=0
+after-dump: cast.entry.10=hh_photo

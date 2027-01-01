@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "operations": [
+    {
+      "subject": "emailAddress=ssladmin@sulake.com,CN=Sulake Certificate Autority G2,O=Sulake Corporation Oy,ST=Finland,C=FI",
+      "sha256Fingerprint": "6D:83:CE:C9:70:C0:8F:A8:9F:B9:C7:DB:DB:B6:28:47:8B:2C:8C:06:48:18:BF:67:9E:87:16:18:D0:6F:1D:86"
+    },
+    {
+      "subject": "CN=Sulake Oy Server Certificate Authority,OU=HH_intra_ALL,O=Sulake Oy,L=Helsinki,ST=Uusimaa,C=FI",
+      "sha256Fingerprint": "A1:94:48:43:1E:24:A6:E7:68:38:1A:D3:F6:4A:E3:63:CC:0A:AD:D5:59:A8:A3:25:2E:92:C4:77:CE:86:1E:18"
+    }
+  ],
+  "localDevelopment": [
+    {
+      "subject": "CN=Habbo Sandbox Local Dev CA,O=Habbo Sandbox,C=US",
+      "sha256Fingerprint": "7B:46:DA:B3:10:63:50:8C:A4:F8:BC:32:99:A4:92:08:4F:E5:01:9C:DE:0C:68:7B:DA:EF:5F:9C:69:70:D1:F7"
+    }
+  ]
+}
