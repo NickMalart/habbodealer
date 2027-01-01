@@ -61,6 +61,23 @@ func (a *App) handlePacket(e *g.Intercept) {
 			}
 		}
 	}
+
+	// Silently suppress background FLATINFO(54) replies from ScanRoomIDRange so they
+	// don't flood the Habbo client's navigator/room-transition state.
+	if e.Dir() == g.In && e.Packet.Header.Value == 54 {
+		if _, p1, ok1 := readVL64(e.Packet.Data, 0); ok1 {
+			if _, p2, ok2 := readVL64(e.Packet.Data, p1); ok2 {
+				if flatID, _, ok3 := readVL64(e.Packet.Data, p2); ok3 && flatID > 0 {
+					a.mu.Lock()
+					isProbe := a.isProbedFlatLocked(flatID) && flatID != a.pendingGotoRoomID && flatID != a.lastGoRoomID
+					a.mu.Unlock()
+					if isProbe {
+						e.Block()
+					}
+				}
+			}
+		}
+	}
 }
 
 // capturePacket copies bytes before returning to G-Earth. It also updates live

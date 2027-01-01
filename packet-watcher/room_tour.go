@@ -659,9 +659,149 @@ func (a *App) CrawlKnownOwners() (int, error) {
 	return len(owners), nil
 }
 
+// visitAndScanSingleTourRoom enters room.RoomID, waits for ACTIVE_OBJECTS(32),
+// scans any market stands inside, and updates its TourRoom status.
+// Returns false if cancelled mid-flight.
+func (a *App) visitAndScanSingleTourRoom(room TourRoom, isCancelled func() bool, setStatus func(string)) bool {
+	if isCancelled() {
+		return false
+	}
+	a.mu.Lock()
+	prevSeq := a.activeObjectsSeq
+	a.tourEntryDenied = false
+	if a.probedFlatIDs != nil {
+		delete(a.probedFlatIDs, room.RoomID)
+	}
+	if cur, ok := a.tourRooms[room.RoomID]; ok {
+		cur.Status = "Entering…"
+		a.tourRooms[room.RoomID] = cur
+	}
+	a.mu.Unlock()
+	if setStatus != nil {
+		setStatus(fmt.Sprintf("Entering %s (#%d)…", room.Name, room.RoomID))
+	}
+
+	_ = a.GoToRoom(room.RoomID)
+
+	loaded := false
+	denied := false
+	deadline := time.Now().Add(6500 * time.Millisecond)
+	for time.Now().Before(deadline) {
+		time.Sleep(150 * time.Millisecond)
+		if isCancelled() {
+			return false
+		}
+		a.mu.RLock()
+		seqNow := a.activeObjectsSeq
+		isDenied := a.tourEntryDenied
+		a.mu.RUnlock()
+		if isDenied {
+			denied = true
+			break
+		}
+		if seqNow != prevSeq {
+			loaded = true
+			break
+		}
+	}
+
+	if denied || !loaded {
+		reason := "Skipped (timeout/locked)"
+		if denied {
+			reason = "Skipped (not allowed)"
+		}
+		a.mu.Lock()
+		if cur, ok := a.tourRooms[room.RoomID]; ok {
+			cur.Status = reason
+			cur.LastScanned = time.Now().Format("15:04:05")
+			cur.LastScannedAt = time.Now().Unix()
+			if denied {
+				cur.Door = "closed"
+				cur.Selected = false
+			}
+			a.tourRooms[room.RoomID] = cur
+		}
+		a.mu.Unlock()
+		a.saveTourRoomsAsync()
+		time.Sleep(1000 * time.Millisecond)
+		return !isCancelled()
+	}
+
+	time.Sleep(450 * time.Millisecond)
+	if isCancelled() {
+		return false
+	}
+
+	a.mu.RLock()
+	stallCount := 0
+	for _, f := range a.roomFurni {
+		if f.IsMarketStall {
+			stallCount++
+		}
+	}
+	a.mu.RUnlock()
+
+	if stallCount == 0 {
+		a.mu.Lock()
+		if cur, ok := a.tourRooms[room.RoomID]; ok {
+			cur.Status = "Done (0 stands)"
+			cur.StandsFound = 0
+			cur.LastScanned = time.Now().Format("15:04:05")
+			cur.LastScannedAt = time.Now().Unix()
+			a.tourRooms[room.RoomID] = cur
+		}
+		a.mu.Unlock()
+		a.saveTourRoomsAsync()
+		time.Sleep(1400 * time.Millisecond)
+		return !isCancelled()
+	}
+
+	if setStatus != nil {
+		setStatus(fmt.Sprintf("Scanning %d stands in %s…", stallCount, room.Name))
+	}
+	a.mu.Lock()
+	if cur, ok := a.tourRooms[room.RoomID]; ok {
+		cur.Status = fmt.Sprintf("Scanning %d stands…", stallCount)
+		cur.StandsFound = stallCount
+		a.tourRooms[room.RoomID] = cur
+	}
+	a.mu.Unlock()
+
+	if err := a.ScanRoomStalls(); err == nil {
+		for {
+			time.Sleep(250 * time.Millisecond)
+			if isCancelled() {
+				a.StopStallScan()
+				return false
+			}
+			a.mu.RLock()
+			stillScanning := a.scanningStalls
+			a.mu.RUnlock()
+			if !stillScanning {
+				break
+			}
+		}
+	}
+
+	a.mu.Lock()
+	if cur, ok := a.tourRooms[room.RoomID]; ok {
+		cur.Status = fmt.Sprintf("Done (%d stands)", stallCount)
+		cur.StandsFound = stallCount
+		cur.LastScanned = time.Now().Format("15:04:05")
+		cur.LastScannedAt = time.Now().Unix()
+		a.tourRooms[room.RoomID] = cur
+	}
+	a.mu.Unlock()
+	a.saveTourRoomsAsync()
+	time.Sleep(1600 * time.Millisecond)
+	return !isCancelled()
+}
+
 // ScanRoomIDRange probes room IDs from startID..endID using OUT 21 (GETFLATINFO)
 // so even empty, unlisted, or uniquely named rooms are discovered via IN 54 (FLATINFO).
-func (a *App) ScanRoomIDRange(startID int, endID int) (int, error) {
+// When visitNew is true, whenever a brand-new open room is found it pauses probing,
+// enters & scans all market stands inside that room, then resumes probing.
+func (a *App) ScanRoomIDRange(startID int, endID int, visitNew bool) (int, error) {
 	if a.ext == nil {
 		return 0, fmt.Errorf("not connected to G-Earth")
 	}
@@ -672,6 +812,14 @@ func (a *App) ScanRoomIDRange(startID int, endID int) (int, error) {
 	if total > 10000 {
 		return 0, fmt.Errorf("range too large (%d IDs) — scan up to 10,000 IDs at a time", total)
 	}
+	if visitNew {
+		a.StopAutoTour()
+	}
+
+	baseLabel := fmt.Sprintf("ID Scan %d–%d", startID, endID)
+	if visitNew {
+		baseLabel = fmt.Sprintf("Hunt & Visit %d–%d", startID, endID)
+	}
 
 	a.mu.Lock()
 	a.discoveryGen++
@@ -680,7 +828,7 @@ func (a *App) ScanRoomIDRange(startID int, endID int) (int, error) {
 	a.discoveryDone = 0
 	a.discoveryTotal = total
 	a.discoveryFound = 0
-	a.discoveryLabel = fmt.Sprintf("ID Scan %d–%d", startID, endID)
+	a.discoveryLabel = baseLabel
 	if a.probedFlatIDs == nil {
 		a.probedFlatIDs = make(map[int]time.Time)
 	}
@@ -691,12 +839,20 @@ func (a *App) ScanRoomIDRange(startID int, endID int) (int, error) {
 			a.mu.Lock()
 			if a.discoveryGen == gen {
 				a.discoveryRunning = false
+				a.discoveryLabel = baseLabel
 			}
 			a.mu.Unlock()
 		}()
+		isCancelled := func() bool {
+			a.mu.RLock()
+			c := a.discoveryGen != gen || a.ext == nil
+			a.mu.RUnlock()
+			return c
+		}
 		for id := startID; id <= endID; id++ {
 			a.mu.Lock()
 			ok := a.discoveryGen == gen && a.ext != nil
+			_, alreadyKnown := a.tourRooms[id]
 			if ok {
 				a.probedFlatIDs[id] = time.Now()
 				if len(a.probedFlatIDs) > 256 {
@@ -718,7 +874,30 @@ func (a *App) ScanRoomIDRange(startID int, endID int) (int, error) {
 				a.discoveryDone = id - startID + 1
 			}
 			a.mu.Unlock()
-			time.Sleep(160 * time.Millisecond)
+			time.Sleep(280 * time.Millisecond)
+
+			if visitNew && !alreadyKnown && !isCancelled() {
+				a.mu.RLock()
+				foundRoom, exists := a.tourRooms[id]
+				a.mu.RUnlock()
+				if exists && foundRoom.LastScanned == "" && (foundRoom.Door == "" || foundRoom.Door == "open") {
+					okContinue := a.visitAndScanSingleTourRoom(foundRoom, isCancelled, func(msg string) {
+						a.mu.Lock()
+						if a.discoveryGen == gen {
+							a.discoveryLabel = msg
+						}
+						a.mu.Unlock()
+					})
+					if !okContinue {
+						return
+					}
+					a.mu.Lock()
+					if a.discoveryGen == gen {
+						a.discoveryLabel = baseLabel
+					}
+					a.mu.Unlock()
+				}
+			}
 		}
 	}()
 
@@ -808,6 +987,7 @@ func (a *App) StartAutoTour() error {
 	if a.ext == nil {
 		return fmt.Errorf("not connected to G-Earth")
 	}
+	a.StopRoomDiscovery()
 
 	a.mu.Lock()
 	now := time.Now()

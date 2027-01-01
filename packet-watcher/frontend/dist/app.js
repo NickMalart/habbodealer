@@ -114,7 +114,7 @@ const ui = {
 
   tourKeywords: el("tourKeywords"), tourSearchBtn: el("tourSearchBtn"), tourSkipMinutes: el("tourSkipMinutes"), tourStartBtn: el("tourStartBtn"),
   tourDeepSweepBtn: el("tourDeepSweepBtn"), tourCrawlOwnersBtn: el("tourCrawlOwnersBtn"),
-  tourScanStartId: el("tourScanStartId"), tourScanEndId: el("tourScanEndId"), tourScanIdsBtn: el("tourScanIdsBtn"),
+  tourScanStartId: el("tourScanStartId"), tourScanEndId: el("tourScanEndId"), tourScanVisitNew: el("tourScanVisitNew"), tourScanIdsBtn: el("tourScanIdsBtn"),
   tourStopDiscoveryBtn: el("tourStopDiscoveryBtn"), tourDiscoveryStatus: el("tourDiscoveryStatus"),
   tourStatus: el("tourStatus"), tourFilter: el("tourFilter"), tourFilterText: el("tourFilterText"),
   tourSelectVisBtn: el("tourSelectVisBtn"), tourUnselectAllBtn: el("tourUnselectAllBtn"), tourResetScansBtn: el("tourResetScansBtn"),
@@ -2481,9 +2481,12 @@ if (ui.tourScanIdsBtn) {
     if (!api || !api.ScanRoomIDRange) return;
     const startId = parseInt(ui.tourScanStartId && ui.tourScanStartId.value, 10) || 0;
     const endId = parseInt(ui.tourScanEndId && ui.tourScanEndId.value, 10) || 0;
+    const visitNew = !!(ui.tourScanVisitNew && ui.tourScanVisitNew.checked);
     try {
-      const n = await api.ScanRoomIDRange(startId, endId);
-      showToast(`Scanning ${n} room IDs (${startId}–${endId}) via GETFLATINFO…`);
+      const n = await api.ScanRoomIDRange(startId, endId, visitNew);
+      showToast(visitNew
+        ? `Hunt & Visit started (${startId}–${endId}): entering each new open room as found…`
+        : `Scanning ${n} room IDs (${startId}–${endId}) via GETFLATINFO…`);
     } catch (e) { showToast(String(e)); }
   });
 }
