@@ -142,6 +142,18 @@ function setView(viewName) {
   document.querySelectorAll(".view").forEach(sec => {
     sec.classList.toggle("active", sec.id === `view-${viewName}`);
   });
+  // Render cached state immediately and trigger a fresh poll for the newly opened tab.
+  if (viewName === "tour") renderTour();
+  else if (viewName === "stallfinder") renderStallFinder();
+  else if (viewName === "market") renderMarket();
+  else if (viewName === "flips") renderFlips();
+  else if (viewName === "inventory") renderInventory();
+  else if (viewName === "furni") renderFurni();
+  else if (viewName === "moderation") renderModeration();
+  else if (viewName === "messenger") renderMessenger();
+  else if (viewName === "room") { renderRoomUsers(); renderFeed(); }
+  else if (viewName === "trade") { renderTrade(); renderTradeHand(); }
+  refresh(true);
 }
 
 document.querySelectorAll(".nav-btn").forEach(btn => {
@@ -1508,11 +1520,17 @@ function renderStallModal() {
 
   ui.stallModalTitle.textContent = (res && res.name) || item.name || item.className || "Stall Finder";
   ui.stallModalMeta.textContent = `${item.className || (res && res.className) || ""} • ID #${item.objectId || (res && res.objectId) || "?"}`;
-  const iconUrl = (res && res.iconUrl) || item.iconUrl || "";
+  const iconKey = item.className || (res && res.className) || "";
+  const iconUrl = (res && res.iconUrl) || item.iconUrl || (iconKey && furniIconCache.get(iconKey)) || "";
   if (ui.stallModalIcon) {
     if (iconUrl) {
       ui.stallModalIcon.src = iconUrl;
       ui.stallModalIcon.hidden = false;
+      delete ui.stallModalIcon.dataset.iconKey;
+    } else if (iconKey) {
+      ui.stallModalIcon.hidden = true;
+      ui.stallModalIcon.dataset.iconKey = iconKey;
+      requestFurniIcon(iconKey);
     } else {
       ui.stallModalIcon.hidden = true;
     }
@@ -1700,7 +1718,9 @@ function renderStallFinder() {
   }
 
   const frag = document.createDocumentFragment();
-  for (const it of visible) {
+  const MAX_SF_ROWS = 300;
+  const shown = visible.length > MAX_SF_ROWS ? visible.slice(0, MAX_SF_ROWS) : visible;
+  for (const it of shown) {
     const tr = document.createElement("tr");
     tr.style.cursor = "pointer";
     tr.addEventListener("click", () => openStallFinderModal(it, true));
@@ -1708,12 +1728,27 @@ function renderStallFinder() {
     const nameTd = document.createElement("td");
     const wrap = document.createElement("div");
     wrap.className = "sf-item-cell";
-    if (it.iconUrl) {
+    const cachedUrl = it.iconUrl || (it.className && furniIconCache.get(it.className)) || "";
+    if (cachedUrl) {
       const img = document.createElement("img");
       img.className = "furni-icon";
-      img.src = it.iconUrl;
+      img.src = cachedUrl;
       img.alt = it.name || it.className || "";
       wrap.appendChild(img);
+    } else if (it.className) {
+      const img = document.createElement("img");
+      img.className = "furni-icon";
+      img.hidden = true;
+      img.dataset.iconKey = it.className;
+      img.alt = it.name || it.className || "";
+      wrap.appendChild(img);
+      requestFurniIcon(it.className);
+      if (it.colorHex) {
+        const dot = document.createElement("span");
+        dot.className = "color-dot icon-fallback-dot";
+        dot.style.backgroundColor = it.colorHex;
+        wrap.appendChild(dot);
+      }
     } else if (it.colorHex) {
       const dot = document.createElement("span");
       dot.className = "color-dot";
@@ -1766,6 +1801,16 @@ function renderStallFinder() {
     tr.appendChild(actTd);
 
     frag.appendChild(tr);
+  }
+  if (visible.length > MAX_SF_ROWS) {
+    const moreTr = document.createElement("tr");
+    const moreTd = document.createElement("td");
+    moreTd.colSpan = 7;
+    moreTd.style.textAlign = "center";
+    moreTd.style.opacity = "0.75";
+    moreTd.textContent = `Showing first ${MAX_SF_ROWS} of ${visible.length} items — type in Search to filter`;
+    moreTr.appendChild(moreTd);
+    frag.appendChild(moreTr);
   }
   if (ui.stallFinderRows) ui.stallFinderRows.replaceChildren(frag);
   if (ui.stallFinderEmpty) ui.stallFinderEmpty.hidden = visible.length !== 0;
@@ -1822,8 +1867,10 @@ function renderTour() {
   }
 
   const visible = getVisibleTourRooms();
+  const MAX_TOUR_ROWS = 300;
+  const shown = visible.length > MAX_TOUR_ROWS ? visible.slice(0, MAX_TOUR_ROWS) : visible;
   const frag = document.createDocumentFragment();
-  for (const r of visible) {
+  for (const r of shown) {
     const row = document.createElement("tr");
 
     const chkCell = document.createElement("td");
@@ -1875,6 +1922,16 @@ function renderTour() {
 
     frag.appendChild(row);
   }
+  if (visible.length > MAX_TOUR_ROWS) {
+    const moreTr = document.createElement("tr");
+    const moreTd = document.createElement("td");
+    moreTd.colSpan = 6;
+    moreTd.style.textAlign = "center";
+    moreTd.style.opacity = "0.75";
+    moreTd.textContent = `Showing first ${MAX_TOUR_ROWS} of ${visible.length} rooms (Select Visible still selects all ${visible.length} matching open rooms) — use filter to narrow down`;
+    moreTr.appendChild(moreTd);
+    frag.appendChild(moreTr);
+  }
   ui.tourRows.replaceChildren(frag);
   ui.tourEmpty.hidden = visible.length !== 0;
 }
@@ -1906,19 +1963,29 @@ function renderMessenger() {
 
 // --- POLLING ---
 
-async function refresh() {
+let pollTick = 0;
+
+async function refresh(forceAll = false) {
   const api = backend();
   if (!api || state.loading) return;
   const generation = state.generation;
   state.loading = true;
+  pollTick++;
+  const view = state.view || "packets";
+  const slowTick = forceAll || pollTick === 1 || (pollTick % 6 === 0);
+  const suiteViews = new Set(["inventory", "trade", "furni", "moderation", "market", "bobba", "flips", "messenger"]);
+  const needSuite = forceAll || slowTick || suiteViews.has(view);
+  const needTour = forceAll || slowTick || view === "tour" || !!(state.tour && (state.tour.running || state.tour.discoveryRunning));
+  const needStallFinder = forceAll || pollTick === 1 || view === "stallfinder" || !!(state.stallModalClass);
+  const needRoom = forceAll || slowTick || view === "room" || view === "trade" || view === "packets";
   try {
     const [status, incoming, room, suite, tour, stallFinder] = await Promise.all([
       api.GetStatus(),
       api.GetPackets(state.lastID),
-      api.GetRoomState(),
-      api.GetSuiteState(),
-      api.GetTourState(),
-      api.GetStallFinderState ? api.GetStallFinderState() : Promise.resolve(null)
+      needRoom ? api.GetRoomState() : Promise.resolve(null),
+      needSuite ? api.GetSuiteState() : Promise.resolve(null),
+      needTour ? api.GetTourState() : Promise.resolve(null),
+      (needStallFinder && api.GetStallFinderState) ? api.GetStallFinderState() : Promise.resolve(null)
     ]);
     if (generation !== state.generation) return;
     state.status = status || {};
@@ -1926,13 +1993,15 @@ async function refresh() {
       state.packets.push(...incoming);
       if (state.packets.length > 2000) state.packets.splice(0, state.packets.length - 2000);
       for (const packet of incoming) state.lastID = Math.max(state.lastID, Number(packet.id) || 0);
-      renderPackets();
+      if (view === "packets") renderPackets();
     }
     if (room) {
       state.room = room;
-      renderRoomUsers();
-      renderFeed();
-      renderTrade();
+      if (view === "room") {
+        renderRoomUsers();
+        renderFeed();
+      }
+      if (view === "trade") renderTrade();
     }
     if (suite) {
       state.suite = suite;
@@ -1941,21 +2010,27 @@ async function refresh() {
         if (suite.lastAutoRemovedMsg) showToast(suite.lastAutoRemovedMsg);
       }
       renderCurrencies();
-      renderInventory();
-      renderTradeHand();
-      renderFurni();
-      renderModeration();
-      renderMarket();
-      renderFlips();
-      renderMessenger();
+      if (view === "inventory") renderInventory();
+      if (view === "trade") renderTradeHand();
+      if (view === "furni") renderFurni();
+      if (view === "moderation") renderModeration();
+      if (view === "market") renderMarket();
+      if (view === "flips") renderFlips();
+      if (view === "messenger") renderMessenger();
+      // Keep sidebar counts fresh even when on another tab
+      if (ui.navMarketCount) ui.navMarketCount.textContent = String((suite.market || []).length);
+      if (ui.navFlipsCount) ui.navFlipsCount.textContent = String((suite.marketFlips || []).length);
     }
     if (stallFinder) {
       state.stallFinder = stallFinder;
-      renderStallFinder();
+      if (ui.navStallFinderCount) ui.navStallFinderCount.textContent = String(stallFinder.totalCount || stallFinder.currentRoomCount || 0);
+      if (view === "stallfinder") renderStallFinder();
+      else if (state.stallModalClass) renderStallModal();
     }
     if (tour) {
       state.tour = tour;
-      renderTour();
+      if (ui.navTourCount) ui.navTourCount.textContent = tour.running ? "LIVE" : String(tour.totalCount || 0);
+      if (view === "tour") renderTour();
     }
     renderStatus();
   } catch (error) {

@@ -257,23 +257,31 @@ func parseRecommendedRooms351(data []byte) []TourRoom {
 }
 
 func (a *App) saveTourRoomsAsync() {
-	a.mu.RLock()
-	path := a.roomTourPath
-	if path == "" {
-		a.mu.RUnlock()
+	a.mu.Lock()
+	if a.roomTourPath == "" || a.tourSavePending {
+		a.mu.Unlock()
 		return
 	}
-	list := make([]TourRoom, 0, len(a.tourRooms))
-	for _, r := range a.tourRooms {
-		list = append(list, r)
-	}
-	a.mu.RUnlock()
+	a.tourSavePending = true
+	a.mu.Unlock()
 
-	go func() {
+	time.AfterFunc(800*time.Millisecond, func() {
+		a.mu.Lock()
+		a.tourSavePending = false
+		path := a.roomTourPath
+		if path == "" {
+			a.mu.Unlock()
+			return
+		}
+		list := make([]TourRoom, 0, len(a.tourRooms))
+		for _, r := range a.tourRooms {
+			list = append(list, r)
+		}
+		a.mu.Unlock()
 		if b, err := json.Marshal(list); err == nil {
 			_ = os.WriteFile(path, b, 0600)
 		}
-	}()
+	})
 }
 
 // parseFlatResults parses IN 16 / IN 55 (handle_flat_results):

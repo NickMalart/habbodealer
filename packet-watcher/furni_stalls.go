@@ -25,6 +25,7 @@ type FurniCatalogItem struct {
 	LastRoomName  string `json:"lastRoomName,omitempty"`
 	InCurrentRoom bool   `json:"inCurrentRoom"`
 	BobbaValue    int    `json:"bobbaValue,omitempty"`
+	BuyStandBest  int    `json:"buyStandBest,omitempty"`
 	StallCount    int    `json:"stallCount,omitempty"`
 	LowestPrice   int    `json:"lowestPrice,omitempty"`
 	LastQueriedAt string `json:"lastQueriedAt,omitempty"`
@@ -251,6 +252,24 @@ func (a *App) GetStallFinderState() StallFinderState {
 
 	cachedResults := a.buildCachedStallResultsLocked()
 
+	// Find the highest active cash buy-stand payout per class so Stall Finder can snipe liquid staples.
+	buyStandBestByClass := make(map[string]int)
+	for _, r := range a.marketRecords {
+		if r.RoomID <= 0 || r.Stock <= 0 || !r.IsCoinOffer || r.ExchangeIsCoin || r.OfferCoinValue <= 0 {
+			continue
+		}
+		if cls, _, qty, coinChange, ok := extractSingleItemAndCoinReq(r); ok && qty > 0 {
+			net := r.OfferCoinValue - coinChange
+			if net > 0 {
+				unit := net / qty
+				clsLow := strings.ToLower(strings.TrimSpace(cls))
+				if unit > buyStandBestByClass[clsLow] {
+					buyStandBestByClass[clsLow] = unit
+				}
+			}
+		}
+	}
+
 	// Map currently-in-room classes to a live object ID in the current room.
 	inRoomByClass := make(map[string]RoomFurniItem)
 	for _, it := range a.roomFurni {
@@ -284,9 +303,13 @@ func (a *App) GetStallFinderState() StallFinderState {
 			base.ObjectID = sanitizeFurniObjectID(base.ObjectID)
 		}
 		base.Name = formatFurniClassName(base.ClassName)
-		base.IconURL = loadFurniIconDataURL(base.ClassName)
 		if entry, ok := a.lookupBobbaValueLocked(base.Name); ok {
 			base.BobbaValue = entry.Value
+		}
+		if best := buyStandBestByClass[clsLow]; best > 0 {
+			base.BuyStandBest = best
+		} else if bestByName := buyStandBestByClass[strings.ToLower(strings.TrimSpace(base.Name))]; bestByName > 0 {
+			base.BuyStandBest = bestByName
 		}
 		res, hasRes := a.stallResultsByClass[clsLow]
 		if !hasRes {
@@ -335,11 +358,9 @@ func (a *App) GetStallFinderState() StallFinderState {
 
 	results := make(map[string]StallLookupResult, len(cachedResults)+len(a.stallResultsByClass))
 	for k, v := range cachedResults {
-		v.IconURL = loadFurniIconDataURL(v.ClassName)
 		results[k] = v
 	}
 	for k, v := range a.stallResultsByClass {
-		v.IconURL = loadFurniIconDataURL(v.ClassName)
 		if entry, ok := a.lookupBobbaValueLocked(v.Name); ok {
 			v.BobbaValue = entry.Value
 		}
