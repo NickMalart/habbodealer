@@ -16,6 +16,9 @@ import (
 //go:embed protocol_catalog.json
 var protocolCatalogJSON []byte
 
+//go:embed furni_names.json
+var furniNamesJSON []byte
+
 type incomingCatalogEntry struct {
 	Header  int      `json:"header"`
 	Name    string   `json:"name"`
@@ -59,9 +62,19 @@ type PacketDecoded struct {
 }
 
 var (
-	catalogOnce sync.Once
-	catalogData protocolCatalog
+	catalogOnce    sync.Once
+	catalogData    protocolCatalog
+	furniNamesOnce sync.Once
+	furniNamesMap  map[string]string
 )
+
+func getFurniNames() map[string]string {
+	furniNamesOnce.Do(func() {
+		furniNamesMap = make(map[string]string)
+		_ = json.Unmarshal(furniNamesJSON, &furniNamesMap)
+	})
+	return furniNamesMap
+}
 
 func getCatalog() *protocolCatalog {
 	catalogOnce.Do(func() {
@@ -824,9 +837,21 @@ type parsedTradeSide struct {
 }
 
 func formatFurniClassName(className string) string {
-	base := className
-	if idx := strings.IndexByte(className, '*'); idx != -1 {
-		base = className[:idx]
+	clean := strings.TrimSpace(className)
+	if clean == "" {
+		return ""
+	}
+	names := getFurniNames()
+	lower := strings.ToLower(clean)
+	if official, ok := names[lower]; ok && official != "" {
+		return official
+	}
+	base := clean
+	if idx := strings.IndexByte(clean, '*'); idx != -1 {
+		base = clean[:idx]
+		if official, ok := names[strings.ToLower(base)]; ok && official != "" {
+			return official
+		}
 	}
 	parts := strings.Split(base, "_")
 	for i, p := range parts {

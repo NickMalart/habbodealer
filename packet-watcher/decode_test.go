@@ -142,3 +142,18 @@ func TestDecodeUsers28KeystoneBinary(t *testing.T) {
 		}
 	}
 }
+
+func TestOfficialFurniNamesFromExternalTexts(t *testing.T) {
+	cases := map[string]string{
+		"rare_dragonlamp*0":    "Fire Dragon Lamp",
+		"rare_dragonlamp*2":    "Jade Dragon Lamp",
+		"edice":                "Holo-dice",
+		"edicehc":              "Dicemaster",
+		"table_plasto_4leg*14": "HC table",
+	}
+	for cls, want := range cases {
+		if got := formatFurniClassName(cls); got != want {
+			t.Errorf("formatFurniClassName(%q) = %q, want %q", cls, got, want)
+		}
+	}
+}

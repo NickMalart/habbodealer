@@ -54,6 +54,7 @@ func (a *App) handlePacket(e *g.Intercept) {
 // room state (users, chat/dice feed, trade state) even while packet capture is paused.
 func (a *App) capturePacket(dir g.Direction, sequence int, header uint16, name string, data []byte, capturedAt time.Time) {
 	a.observeRoomPacket(dir, header, data, capturedAt)
+	a.observeSuitePacket(dir, header, data, capturedAt)
 
 	a.mu.RLock()
 	paused := a.paused

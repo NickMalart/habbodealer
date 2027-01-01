@@ -48,6 +48,20 @@ type App struct {
 	chatFeed      []FeedEntry
 	nextFeedID    uint64
 	tradeState    TradeState
+
+	currentRoom         RoomInfo
+	currencies          CurrencyState
+	inventory           map[int]InventoryItem
+	roomFurni           map[string]RoomFurniItem
+	bannedUsers         []BannedUser
+	watchlist           []string
+	modAlerts           []string
+	marketRecords       []MarketOfferRecord
+	lastMarketStallID   int
+	lastMarketStallName string
+	activity            ActivityState
+	tasks               TasksState
+	messengerLog        []MessengerEntry
 }
 
 func NewApp(ext *g.Ext) *App {
@@ -57,6 +71,8 @@ func NewApp(ext *g.Ext) *App {
 		nextID:     1,
 		lastError:  "",
 		roomUsers:  make(map[int]RoomUser),
+		inventory:  make(map[int]InventoryItem),
+		roomFurni:  make(map[string]RoomFurniItem),
 		tradeState: TradeState{Status: "No active trade"},
 	}
 }
@@ -68,6 +84,7 @@ func (a *App) startup(ctx context.Context) {
 
 func (a *App) setupExt() {
 	a.registerActionHeaders()
+	a.registerSuiteHeaders()
 
 	a.ext.Activated(func() {
 		if a.ctx != nil {

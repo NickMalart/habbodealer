@@ -101,7 +101,7 @@ func TestKeystoneTradeItemsAndAcceptDecoding(t *testing.T) {
 	if len(rs.Trade.Offers) != 2 || rs.Trade.Offers[0].Name != "Dubbo" || rs.Trade.Offers[1].Name != "iArab" {
 		t.Fatalf("unexpected trade offer names: %+v", rs.Trade.Offers)
 	}
-	if len(rs.Trade.Offers[0].Items) != 1 || rs.Trade.Offers[0].Items[0].Quantity != 1 || rs.Trade.Offers[0].Items[0].Name != "Table Plasto 4leg" || rs.Trade.Offers[0].Items[0].ColorHex != "#3CB4F0" {
+	if len(rs.Trade.Offers[0].Items) != 1 || rs.Trade.Offers[0].Items[0].Quantity != 1 || rs.Trade.Offers[0].Items[0].Name != "HC table" || rs.Trade.Offers[0].Items[0].ColorHex != "#3CB4F0" {
 		t.Fatalf("unexpected grouped item for Dubbo: %+v", rs.Trade.Offers[0].Items)
 	}
 

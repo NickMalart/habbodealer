@@ -10,14 +10,33 @@ const state = {
   loading: false,
   generation: 0,
   room: { users: [], userCount: 0, chatFeed: [], trade: { status: "No active trade", offers: [] } },
-  selectedUserChatID: null
+  suite: {
+    currencies: {},
+    inventory: [],
+    invTotal: 0,
+    roomFurni: [],
+    diceCount: 0,
+    moderation: { bannedUsers: [], watchlist: [], alerts: [] },
+    market: [],
+    marketFlips: [],
+    currentRoom: { id: 0, name: "", owner: "" },
+    messenger: []
+  },
+  selectedUserChatID: null,
+  tradeQtyByKey: {},
+  lastTradeHandSig: ""
 };
 
 const el = id => document.getElementById(id);
 const ui = {
   connection: el("connection"), badge: el("statusBadge"), toast: el("toast"),
+  currCredits: el("currCredits"), currHabloons: el("currHabloons"), currStamps: el("currStamps"),
+  currFish: el("currFish"), currFarm: el("currFarm"), refreshCurrBtn: el("refreshCurrBtn"),
+
   navPacketsCount: el("navPacketsCount"), navUsersCount: el("navUsersCount"),
-  navFeedCount: el("navFeedCount"), navTradeState: el("navTradeState"),
+  navTradeState: el("navTradeState"), navInvCount: el("navInvCount"),
+  navFurniCount: el("navFurniCount"), navFeedCount: el("navFeedCount"),
+  navModCount: el("navModCount"), navMarketCount: el("navMarketCount"), navFlipsCount: el("navFlipsCount"), navMsgCount: el("navMsgCount"),
   quickRefreshUsers: el("quickRefreshUsers"), quickWave: el("quickWave"), quickCloseTrade: el("quickCloseTrade"),
 
   pause: el("pause"), clear: el("clear"), direction: el("direction"), filter: el("filter"),
@@ -32,14 +51,30 @@ const ui = {
   selectedUserKind: el("selectedUserKind"), selectedUserMeta: el("selectedUserMeta"),
   selectedUserDetails: el("selectedUserDetails"),
   btnTradeUser: el("btnTradeUser"), btnCopyUser: el("btnCopyUser"), btnCopyUserIDs: el("btnCopyUserIDs"),
+  btnKickUser: el("btnKickUser"), btnBanUser: el("btnBanUser"), btnWatchUser: el("btnWatchUser"),
   whisperInput: el("whisperInput"), btnWhisperSend: el("btnWhisperSend"),
+
+  tradeStatusText: el("tradeStatusText"), tradeLastEvent: el("tradeLastEvent"), tradeOffers: el("tradeOffers"),
+  btnTradeAccept: el("btnTradeAccept"), btnTradeConfirm: el("btnTradeConfirm"),
+  btnTradeUnaccept: el("btnTradeUnaccept"), btnTradeClose: el("btnTradeClose"),
+  tradeHandSearch: el("tradeHandSearch"), tradeRefreshHandBtn: el("tradeRefreshHandBtn"),
+  tradeHandRows: el("tradeHandRows"), tradeHandEmpty: el("tradeHandEmpty"),
+
+  refreshInvBtn: el("refreshInvBtn"), invSearch: el("invSearch"), invRows: el("invRows"), invEmpty: el("invEmpty"),
+  furniFilter: el("furniFilter"), furniSearch: el("furniSearch"), furniRows: el("furniRows"), furniEmpty: el("furniEmpty"),
 
   feedKind: el("feedKind"), feedSearch: el("feedSearch"), clearFeedBtn: el("clearFeedBtn"),
   feedWrap: el("feedWrap"), feedRows: el("feedRows"), feedEmpty: el("feedEmpty"),
 
-  tradeStatusText: el("tradeStatusText"), tradeLastEvent: el("tradeLastEvent"), tradeOffers: el("tradeOffers"),
-  btnTradeAccept: el("btnTradeAccept"), btnTradeConfirm: el("btnTradeConfirm"),
-  btnTradeUnaccept: el("btnTradeUnaccept"), btnTradeClose: el("btnTradeClose")
+  refreshBansBtn: el("refreshBansBtn"), watchAddInput: el("watchAddInput"), watchAddBtn: el("watchAddBtn"),
+  bannedList: el("bannedList"), watchlistChips: el("watchlistChips"), modAlerts: el("modAlerts"),
+
+  marketSearch: el("marketSearch"), marketSort: el("marketSort"), marketCurrentRoom: el("marketCurrentRoom"),
+  clearMarketBtn: el("clearMarketBtn"), marketRows: el("marketRows"), marketEmpty: el("marketEmpty"),
+
+  flipsKind: el("flipsKind"), flipsSearch: el("flipsSearch"), flipsRows: el("flipsRows"), flipsEmpty: el("flipsEmpty"),
+
+  msgSearch: el("msgSearch"), clearMsgBtn: el("clearMsgBtn"), msgRows: el("msgRows"), msgEmpty: el("msgEmpty")
 };
 
 const backend = () => window.go && window.go.main && window.go.main.App;
@@ -66,6 +101,14 @@ document.querySelectorAll(".nav-btn").forEach(btn => {
   btn.addEventListener("click", () => setView(btn.dataset.view));
 });
 
+function addCell(row, value, className = "") {
+  const cell = document.createElement("td");
+  cell.textContent = value;
+  cell.title = value;
+  if (className) cell.className = className;
+  row.appendChild(cell);
+}
+
 function renderStatus() {
   const status = state.status || {};
   const connected = !!status.connected;
@@ -86,6 +129,18 @@ function renderStatus() {
   }
 }
 
+function renderCurrencies() {
+  const c = (state.suite && state.suite.currencies) || {};
+  if (!c.hasData) return;
+  ui.currCredits.textContent = Number(c.credits || 0).toLocaleString();
+  ui.currHabloons.textContent = Number(c.habloons || 0).toLocaleString();
+  ui.currStamps.textContent = Number(c.stamps || 0).toLocaleString();
+  ui.currFish.textContent = Number(c.fishTokens || 0).toLocaleString();
+  ui.currFarm.textContent = Number(c.farmingTokens || 0).toLocaleString();
+}
+
+// --- PACKETS VIEW ---
+
 function visiblePackets() {
   const direction = ui.direction.value;
   const query = ui.filter.value.trim().toLowerCase();
@@ -95,14 +150,6 @@ function visiblePackets() {
     const haystack = `${packet.name} ${packet.header} 0x${Number(packet.header).toString(16)} ${packet.preview}`.toLowerCase();
     return haystack.includes(query);
   });
-}
-
-function addCell(row, value, className = "") {
-  const cell = document.createElement("td");
-  cell.textContent = value;
-  cell.title = value;
-  if (className) cell.className = className;
-  row.appendChild(cell);
 }
 
 function renderPackets() {
@@ -135,7 +182,6 @@ function renderDetails() {
   if (!details) {
     ui.detailMeta.textContent = "Select a packet to view its decoded fields, raw payload, and hex dump.";
     ui.decodeMode.hidden = true;
-    ui.decodeMode.textContent = "";
     ui.decoded.textContent = "";
     ui.raw.textContent = "";
     ui.hex.textContent = "";
@@ -144,15 +190,9 @@ function renderDetails() {
   const p = details.summary;
   const d = details.decoded || {};
   const truncation = p.truncated ? ` • showing first ${p.capturedSize} bytes` : "";
-  const displayName = d.resolvedName || p.name;
-  ui.detailMeta.textContent = `${p.direction.toUpperCase()} • ${displayName} • header ${p.header} • ${p.size} bytes${truncation}`;
-  if (d.mode) {
-    ui.decodeMode.hidden = false;
-    ui.decodeMode.textContent = d.mode;
-  } else {
-    ui.decodeMode.hidden = true;
-    ui.decodeMode.textContent = "";
-  }
+  ui.detailMeta.textContent = `${p.direction.toUpperCase()} • ${d.resolvedName || p.name} • header ${p.header} • ${p.size} bytes${truncation}`;
+  ui.decodeMode.hidden = !d.mode;
+  ui.decodeMode.textContent = d.mode || "";
   ui.decoded.textContent = d.text || "(no decoded output)";
   ui.raw.textContent = details.raw || "(empty payload)";
   ui.hex.textContent = details.hex || "(empty payload)";
@@ -178,8 +218,7 @@ async function selectPacket(id) {
 // --- ROOM & USERS VIEW ---
 
 function getSelectedUser() {
-  const users = state.room.users || [];
-  return users.find(u => u.chatId === state.selectedUserChatID) || null;
+  return (state.room.users || []).find(u => u.chatId === state.selectedUserChatID) || null;
 }
 
 function renderRoomUsers() {
@@ -191,16 +230,14 @@ function renderRoomUsers() {
   const filtered = users.filter(u => {
     if (kindFilter === "user" && u.kind !== "user") return false;
     if (!q) return true;
-    const hay = `${u.username} ${u.chatId} ${u.tradeId} ${u.motto} ${u.badge} ${u.title}`.toLowerCase();
-    return hay.includes(q);
+    return `${u.username} ${u.chatId} ${u.tradeId} ${u.motto} ${u.badge} ${u.title}`.toLowerCase().includes(q);
   });
 
   const frag = document.createDocumentFragment();
   for (const u of filtered) {
     const row = document.createElement("tr");
     if (u.chatId === state.selectedUserChatID) row.className = "selected";
-    const nameLabel = u.kind === "user" ? u.username : `${u.username} [${u.kind}]`;
-    addCell(row, nameLabel);
+    addCell(row, u.kind === "user" ? u.username : `${u.username} [${u.kind}]`);
     addCell(row, String(u.chatId), "num");
     addCell(row, String(u.tradeId), "num");
     addCell(row, `${u.x}, ${u.y}`, "num");
@@ -213,10 +250,7 @@ function renderRoomUsers() {
       btn.type = "button";
       btn.className = "small";
       btn.textContent = "Trade";
-      btn.addEventListener("click", ev => {
-        ev.stopPropagation();
-        triggerOpenTrade(u);
-      });
+      btn.addEventListener("click", ev => { ev.stopPropagation(); triggerOpenTrade(u); });
       actCell.appendChild(btn);
     } else {
       actCell.textContent = "—";
@@ -242,20 +276,22 @@ function renderSelectedUser() {
   ui.btnTradeUser.disabled = !isHuman;
   ui.btnCopyUser.disabled = !hasUser;
   ui.btnCopyUserIDs.disabled = !hasUser;
+  ui.btnKickUser.disabled = !isHuman;
+  ui.btnBanUser.disabled = !isHuman;
+  ui.btnWatchUser.disabled = !isHuman;
   ui.whisperInput.disabled = !isHuman;
   ui.btnWhisperSend.disabled = !isHuman;
 
   if (!u) {
     ui.selectedUserKind.hidden = true;
-    ui.selectedUserMeta.textContent = "Click any user in the room list to view their details, open a trade, or whisper them.";
+    ui.selectedUserMeta.textContent = "Click any user in the room list to view details, trade, whisper, or moderate.";
     ui.selectedUserDetails.textContent = "";
     return;
   }
-
   ui.selectedUserKind.hidden = false;
   ui.selectedUserKind.textContent = u.kind;
   ui.selectedUserMeta.textContent = `${u.username} • ChatID ${u.chatId} • TradeID ${u.tradeId}`;
-  const lines = [
+  ui.selectedUserDetails.textContent = [
     `Username:  ${u.username}`,
     `Kind:      ${u.kind}`,
     `ChatID:    ${u.chatId}  (used for TRADE_OPEN & chat)`,
@@ -267,8 +303,7 @@ function renderSelectedUser() {
     `Motto:     ${u.motto || "—"}`,
     `Figure:    ${u.figure || "—"}`,
     `Last Seen: ${u.lastSeen || "—"}`
-  ];
-  ui.selectedUserDetails.textContent = lines.join("\n");
+  ].join("\n");
 }
 
 async function triggerOpenTrade(u) {
@@ -276,45 +311,11 @@ async function triggerOpenTrade(u) {
   if (!api || !u) return;
   try {
     await api.OpenTrade(u.chatId);
+    setView("trade");
     showToast(`Opened trade with ${u.username} (ChatID ${u.chatId})`);
   } catch (err) {
     showToast(`Trade failed: ${err}`);
   }
-}
-
-// --- CHAT & DICE FEED VIEW ---
-
-function renderFeed() {
-  const feed = state.room.chatFeed || [];
-  ui.navFeedCount.textContent = String(feed.length);
-  const kind = ui.feedKind.value;
-  const q = ui.feedSearch.value.trim().toLowerCase();
-
-  const visible = feed.filter(entry => {
-    if (kind === "chat" && !["chat", "shout", "whisper"].includes(entry.kind)) return false;
-    if (kind === "dice" && entry.kind !== "dice") return false;
-    if (kind === "system" && entry.kind !== "system") return false;
-    if (!q) return true;
-    return `${entry.speaker} ${entry.text} ${entry.kind}`.toLowerCase().includes(q);
-  });
-
-  const frag = document.createDocumentFragment();
-  for (const entry of visible) {
-    const row = document.createElement("tr");
-    addCell(row, entry.timestamp, "num");
-    const kindCell = document.createElement("td");
-    const pill = document.createElement("span");
-    pill.className = `kind-pill ${entry.kind}`;
-    pill.textContent = entry.kind;
-    kindCell.appendChild(pill);
-    row.appendChild(kindCell);
-    addCell(row, entry.speaker);
-    addCell(row, entry.text);
-    frag.appendChild(row);
-  }
-  ui.feedRows.replaceChildren(frag);
-  ui.feedEmpty.hidden = visible.length !== 0;
-  ui.feedWrap.scrollTop = ui.feedWrap.scrollHeight;
 }
 
 // --- TRADE MONITOR VIEW ---
@@ -327,7 +328,7 @@ function renderTrade() {
 
   const offers = trade.offers || [];
   if (!offers.length) {
-    ui.tradeOffers.innerHTML = `<div class="trade-card"><div class="empty">No active trade offers yet. Open a trade from the Room &amp; Users tab or in-game.</div></div>`;
+    ui.tradeOffers.innerHTML = `<div class="trade-card"><div class="empty">No active trade offers yet. Open a trade from Room &amp; Users or in-game.</div></div>`;
     return;
   }
 
@@ -365,21 +366,18 @@ function renderTrade() {
       for (const item of items) {
         const li = document.createElement("li");
         li.className = "trade-item-row";
-
         const qty = document.createElement("span");
         qty.className = "trade-qty";
         qty.textContent = `${item.quantity || 1}x`;
 
         const main = document.createElement("div");
         main.className = "trade-item-main";
-
         const nameLine = document.createElement("div");
         nameLine.className = "trade-item-name";
         if (item.colorHex) {
           const dot = document.createElement("span");
           dot.className = "color-dot";
           dot.style.backgroundColor = item.colorHex;
-          dot.title = item.colorHex;
           nameLine.appendChild(dot);
         }
         const nameText = document.createElement("span");
@@ -391,14 +389,31 @@ function renderTrade() {
           rBadge.textContent = "Restricted";
           nameLine.appendChild(rBadge);
         }
-
         const sub = document.createElement("div");
         sub.className = "trade-item-sub";
-        const metaParts = [item.kind, item.category, item.className].filter(Boolean);
-        sub.textContent = metaParts.join(" • ");
-
+        sub.textContent = [item.kind, item.category, item.className].filter(Boolean).join(" • ");
         main.append(nameLine, sub);
         li.append(qty, main);
+
+        if (Array.isArray(item.itemIds) && item.itemIds.length > 0 && trade.active) {
+          const rmBtn = document.createElement("button");
+          rmBtn.type = "button";
+          rmBtn.className = "small secondary";
+          rmBtn.textContent = "-1";
+          rmBtn.title = "Remove 1 from trade";
+          rmBtn.addEventListener("click", async () => {
+            const api = backend();
+            if (!api) return;
+            const targetId = item.itemIds[item.itemIds.length - 1];
+            try {
+              await api.RemoveItemFromTrade(targetId);
+              showToast(`Removed 1x ${item.name || item.className}`);
+            } catch (err) {
+              showToast(`Remove failed: ${err}`);
+            }
+          });
+          li.appendChild(rmBtn);
+        }
         list.appendChild(li);
       }
     }
@@ -406,6 +421,490 @@ function renderTrade() {
     frag.appendChild(card);
   }
   ui.tradeOffers.replaceChildren(frag);
+  renderTradeHand();
+}
+
+function getOfferedItemIdSet() {
+  const set = new Set();
+  const offers = (state.room && state.room.trade && state.room.trade.offers) || [];
+  for (const offer of offers) {
+    for (const item of (offer.items || [])) {
+      for (const id of (item.itemIds || [])) {
+        set.add(id);
+      }
+    }
+  }
+  return set;
+}
+
+function renderTradeHand(force = false) {
+  const groups = (state.suite && state.suite.inventory) || [];
+  const offeredIds = getOfferedItemIdSet();
+  const q = (ui.tradeHandSearch && ui.tradeHandSearch.value || "").trim().toLowerCase();
+
+  const available = [];
+  for (const g of groups) {
+    const availIds = (g.itemIds || []).filter(id => !offeredIds.has(id));
+    if (availIds.length === 0) continue;
+    if (q && !`${g.name} ${g.className} ${g.kind}`.toLowerCase().includes(q)) continue;
+    available.push({ ...g, availIds, availQty: availIds.length });
+  }
+
+  const sig = `${q}|` + available.map(g => `${g.className}:${g.kind}:${g.colorHex}:${g.availQty}`).join(",");
+  if (!force && sig === state.lastTradeHandSig) return;
+  state.lastTradeHandSig = sig;
+
+  const frag = document.createDocumentFragment();
+  for (const g of available) {
+    const rowKey = `${g.className}|${g.kind}|${g.colorHex}`;
+    const row = document.createElement("tr");
+    addCell(row, `${g.availQty}x`, "num");
+
+    const nameCell = document.createElement("td");
+    if (g.colorHex) {
+      const dot = document.createElement("span");
+      dot.className = "color-dot";
+      dot.style.backgroundColor = g.colorHex;
+      dot.style.marginRight = "6px";
+      nameCell.appendChild(dot);
+    }
+    nameCell.appendChild(document.createTextNode(g.name));
+    row.appendChild(nameCell);
+
+    addCell(row, g.className, "preview");
+
+    const actCell = document.createElement("td");
+    const btns = document.createElement("div");
+    btns.className = "inline-btns";
+
+    const qtyInput = document.createElement("input");
+    qtyInput.type = "number";
+    qtyInput.className = "qty-input";
+    qtyInput.min = "1";
+    qtyInput.max = String(g.availQty);
+    const saved = Math.max(1, Math.min(g.availQty, Number(state.tradeQtyByKey[rowKey]) || 1));
+    qtyInput.value = String(saved);
+    qtyInput.addEventListener("click", ev => ev.stopPropagation());
+    qtyInput.addEventListener("input", () => {
+      state.tradeQtyByKey[rowKey] = parseInt(qtyInput.value, 10) || 1;
+    });
+
+    const addBtn = document.createElement("button");
+    addBtn.type = "button";
+    addBtn.className = "small";
+    addBtn.textContent = "Add";
+    addBtn.addEventListener("click", async () => {
+      const api = backend();
+      if (!api) return;
+      const n = Math.max(1, Math.min(g.availQty, parseInt(qtyInput.value, 10) || 1));
+      try {
+        await api.AddItemsToTrade(g.availIds, n);
+        showToast(`Added ${n}x ${g.name} to trade`);
+      } catch (err) {
+        showToast(`Add failed: ${err}`);
+      }
+    });
+
+    const allBtn = document.createElement("button");
+    allBtn.type = "button";
+    allBtn.className = "small secondary";
+    allBtn.textContent = "All";
+    allBtn.addEventListener("click", async () => {
+      const api = backend();
+      if (!api) return;
+      try {
+        await api.AddItemsToTrade(g.availIds, g.availQty);
+        showToast(`Added ${g.availQty}x ${g.name} to trade`);
+      } catch (err) {
+        showToast(`Add failed: ${err}`);
+      }
+    });
+
+    btns.append(qtyInput, addBtn, allBtn);
+    actCell.appendChild(btns);
+    row.appendChild(actCell);
+    frag.appendChild(row);
+  }
+  ui.tradeHandRows.replaceChildren(frag);
+  ui.tradeHandEmpty.hidden = available.length !== 0;
+}
+
+// --- INVENTORY / HAND VIEW ---
+
+function renderInventory() {
+  const groups = (state.suite && state.suite.inventory) || [];
+  ui.navInvCount.textContent = String((state.suite && state.suite.invTotal) || 0);
+  const q = ui.invSearch.value.trim().toLowerCase();
+  const visible = groups.filter(g => !q || `${g.name} ${g.className} ${g.kind}`.toLowerCase().includes(q));
+
+  const frag = document.createDocumentFragment();
+  for (const g of visible) {
+    const row = document.createElement("tr");
+    addCell(row, `${g.quantity}x`, "num");
+
+    const nameCell = document.createElement("td");
+    if (g.colorHex) {
+      const dot = document.createElement("span");
+      dot.className = "color-dot";
+      dot.style.backgroundColor = g.colorHex;
+      dot.style.marginRight = "6px";
+      nameCell.appendChild(dot);
+    }
+    nameCell.appendChild(document.createTextNode(g.name));
+    row.appendChild(nameCell);
+
+    addCell(row, g.className, "preview");
+    addCell(row, g.kind);
+    frag.appendChild(row);
+  }
+  ui.invRows.replaceChildren(frag);
+  ui.invEmpty.hidden = visible.length !== 0;
+}
+
+// --- ROOM FURNI & DICE VIEW ---
+
+function renderFurni() {
+  const list = (state.suite && state.suite.roomFurni) || [];
+  ui.navFurniCount.textContent = String(list.length);
+  const f = ui.furniFilter.value;
+  const q = ui.furniSearch.value.trim().toLowerCase();
+  const visible = list.filter(it => {
+    if (f === "dice" && !it.isDice) return false;
+    if (f === "floor" && it.kind !== "Floor") return false;
+    if (f === "wall" && it.kind !== "Wall") return false;
+    if (!q) return true;
+    return `${it.id} ${it.name} ${it.className} ${it.state}`.toLowerCase().includes(q);
+  });
+
+  const frag = document.createDocumentFragment();
+  for (const it of visible) {
+    const row = document.createElement("tr");
+    addCell(row, it.id, "num");
+    addCell(row, it.isDice ? `🎲 ${it.name}` : it.name);
+    addCell(row, it.className, "preview");
+    addCell(row, it.kind === "Floor" ? `${it.x}, ${it.y}` : "Wall", "num");
+    addCell(row, it.state || "—", "num");
+
+    const actCell = document.createElement("td");
+    const btns = document.createElement("div");
+    btns.className = "inline-btns";
+    if (it.isDice) {
+      const rollBtn = document.createElement("button");
+      rollBtn.type = "button";
+      rollBtn.className = "small";
+      rollBtn.textContent = "Roll";
+      rollBtn.addEventListener("click", async () => {
+        const api = backend();
+        if (!api) return;
+        try { await api.RollDice(it.id); showToast(`Rolled dice #${it.id}`); } catch (e) { showToast(String(e)); }
+      });
+      const offBtn = document.createElement("button");
+      offBtn.type = "button";
+      offBtn.className = "small secondary";
+      offBtn.textContent = "Off";
+      offBtn.addEventListener("click", async () => {
+        const api = backend();
+        if (!api) return;
+        try { await api.CloseDice(it.id); showToast(`Closed dice #${it.id}`); } catch (e) { showToast(String(e)); }
+      });
+      btns.append(rollBtn, offBtn);
+    } else if (it.kind === "Floor") {
+      const togBtn = document.createElement("button");
+      togBtn.type = "button";
+      togBtn.className = "small secondary";
+      togBtn.textContent = "Toggle";
+      togBtn.addEventListener("click", async () => {
+        const api = backend();
+        if (!api) return;
+        try { await api.ToggleFurni(it.id); showToast(`Toggled #${it.id}`); } catch (e) { showToast(String(e)); }
+      });
+      btns.appendChild(togBtn);
+    }
+    actCell.appendChild(btns);
+    row.appendChild(actCell);
+    frag.appendChild(row);
+  }
+  ui.furniRows.replaceChildren(frag);
+  ui.furniEmpty.hidden = visible.length !== 0;
+}
+
+// --- CHAT & DICE FEED ---
+
+function renderFeed() {
+  const feed = state.room.chatFeed || [];
+  ui.navFeedCount.textContent = String(feed.length);
+  const kind = ui.feedKind.value;
+  const q = ui.feedSearch.value.trim().toLowerCase();
+
+  const visible = feed.filter(entry => {
+    if (kind === "chat" && !["chat", "shout", "whisper"].includes(entry.kind)) return false;
+    if (kind === "dice" && entry.kind !== "dice") return false;
+    if (kind === "system" && entry.kind !== "system") return false;
+    if (!q) return true;
+    return `${entry.speaker} ${entry.text} ${entry.kind}`.toLowerCase().includes(q);
+  });
+
+  const frag = document.createDocumentFragment();
+  for (const entry of visible) {
+    const row = document.createElement("tr");
+    addCell(row, entry.timestamp, "num");
+    const kindCell = document.createElement("td");
+    const pill = document.createElement("span");
+    pill.className = `kind-pill ${entry.kind}`;
+    pill.textContent = entry.kind;
+    kindCell.appendChild(pill);
+    row.appendChild(kindCell);
+    addCell(row, entry.speaker);
+    addCell(row, entry.text);
+    frag.appendChild(row);
+  }
+  ui.feedRows.replaceChildren(frag);
+  ui.feedEmpty.hidden = visible.length !== 0;
+  ui.feedWrap.scrollTop = ui.feedWrap.scrollHeight;
+}
+
+// --- MODERATION VIEW ---
+
+function renderModeration() {
+  const mod = (state.suite && state.suite.moderation) || { bannedUsers: [], watchlist: [], alerts: [] };
+  const bans = mod.bannedUsers || [];
+  const watch = mod.watchlist || [];
+  const alerts = mod.alerts || [];
+  ui.navModCount.textContent = String(bans.length + alerts.length);
+
+  if (!bans.length) {
+    ui.bannedList.innerHTML = `<li class="trade-item-empty">No banned users loaded. Click "Refresh Room Bans".</li>`;
+  } else {
+    const frag = document.createDocumentFragment();
+    for (const b of bans) {
+      const li = document.createElement("li");
+      li.className = "trade-item-row";
+      const main = document.createElement("div");
+      main.className = "trade-item-main";
+      main.textContent = `${b.username} (ID ${b.userId})`;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "small secondary";
+      btn.textContent = "Unban";
+      btn.addEventListener("click", async () => {
+        const api = backend();
+        if (!api) return;
+        try { await api.UnbanUser(b.userId); showToast(`Unbanned ${b.username}`); } catch (e) { showToast(String(e)); }
+      });
+      li.append(main, btn);
+      frag.appendChild(li);
+    }
+    ui.bannedList.replaceChildren(frag);
+  }
+
+  const chipFrag = document.createDocumentFragment();
+  if (!watch.length) {
+    const sp = document.createElement("span");
+    sp.className = "muted";
+    sp.textContent = "No users on watchlist yet.";
+    chipFrag.appendChild(sp);
+  } else {
+    for (const w of watch) {
+      const chip = document.createElement("span");
+      chip.className = "chip";
+      chip.appendChild(document.createTextNode(w));
+      const x = document.createElement("button");
+      x.type = "button";
+      x.textContent = "×";
+      x.addEventListener("click", async () => {
+        const api = backend();
+        if (api) await api.RemoveWatchlistUser(w);
+      });
+      chip.appendChild(x);
+      chipFrag.appendChild(chip);
+    }
+  }
+  ui.watchlistChips.replaceChildren(chipFrag);
+  ui.modAlerts.textContent = alerts.length ? alerts.join("\n") : "No alerts yet.";
+}
+
+// --- MARKET VIEW ---
+
+function renderMarket() {
+  const list = (state.suite && state.suite.market) || [];
+  const cur = (state.suite && state.suite.currentRoom) || {};
+  ui.navMarketCount.textContent = String(list.length);
+  ui.marketCurrentRoom.textContent = cur.id
+    ? `Room: ${cur.name || "#" + cur.id} (${cur.owner || "—"})`
+    : "Room: —";
+
+  const q = ui.marketSearch.value.trim().toLowerCase();
+  const sortMode = ui.marketSort ? ui.marketSort.value : "newest";
+  let visible = list.filter(m => !q || `${m.name} ${m.className} ${m.priceText} ${m.stallName} ${m.roomName} ${m.roomOwner} ${m.roomId}`.toLowerCase().includes(q));
+  visible = [...visible];
+  if (sortMode === "price-asc") {
+    visible.sort((a, b) => (a.priceNum || 0) - (b.priceNum || 0));
+  } else if (sortMode === "stock-desc") {
+    visible.sort((a, b) => (b.stock || 0) - (a.stock || 0));
+  } else {
+    visible.reverse();
+  }
+
+  const frag = document.createDocumentFragment();
+  for (const m of visible) {
+    const row = document.createElement("tr");
+    addCell(row, `${m.stock || 0}x`, "num");
+
+    const itemCell = document.createElement("td");
+    if (m.colorHex) {
+      const dot = document.createElement("span");
+      dot.className = "color-dot";
+      dot.style.backgroundColor = m.colorHex;
+      dot.style.marginRight = "6px";
+      itemCell.appendChild(dot);
+    }
+    itemCell.appendChild(document.createTextNode(m.name || m.className));
+    itemCell.title = `${m.name} (${m.className})`;
+    row.appendChild(itemCell);
+
+    const priceCell = document.createElement("td");
+    const pill = document.createElement("span");
+    pill.className = "price-pill";
+    pill.textContent = m.priceText || "—";
+    priceCell.appendChild(pill);
+    row.appendChild(priceCell);
+
+    addCell(row, m.stallName || `Stand #${m.stallId || "?"}`);
+
+    const roomLabel = m.roomName
+      ? `${m.roomName} (${m.roomOwner || "—"} • #${m.roomId})`
+      : (m.roomId ? `Room #${m.roomId}` : "Unknown room");
+    addCell(row, roomLabel);
+
+    const goCell = document.createElement("td");
+    if (m.roomId > 0) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "small";
+      btn.textContent = "Go to Room";
+      btn.addEventListener("click", async () => {
+        const api = backend();
+        if (!api) return;
+        try {
+          await api.GoToRoom(m.roomId);
+          showToast(`Going to ${m.roomName || "Room #" + m.roomId}…`);
+        } catch (err) {
+          showToast(`Go to room failed: ${err}`);
+        }
+      });
+      goCell.appendChild(btn);
+    } else {
+      goCell.textContent = "—";
+    }
+    row.appendChild(goCell);
+    frag.appendChild(row);
+  }
+  ui.marketRows.replaceChildren(frag);
+  ui.marketEmpty.hidden = visible.length !== 0;
+}
+
+// --- PROFIT FLIPS / ARBITRAGE VIEW ---
+
+function renderFlips() {
+  const list = (state.suite && state.suite.marketFlips) || [];
+  ui.navFlipsCount.textContent = String(list.length);
+  const kind = ui.flipsKind ? ui.flipsKind.value : "all";
+  const q = (ui.flipsSearch ? ui.flipsSearch.value : "").trim().toLowerCase();
+
+  const visible = list.filter(f => {
+    if (kind !== "all" && f.kind !== kind) return false;
+    if (!q) return true;
+    return `${f.itemName} ${f.className} ${f.buyRoomName} ${f.buyRoomOwner} ${f.sellRoomName} ${f.sellRoomOwner}`.toLowerCase().includes(q);
+  });
+
+  const frag = document.createDocumentFragment();
+  for (const f of visible) {
+    const row = document.createElement("tr");
+
+    const typeCell = document.createElement("td");
+    const typePill = document.createElement("span");
+    typePill.className = f.kind === "arbitrage" ? "kind-pill dice" : "kind-pill shout";
+    typePill.textContent = f.kind === "arbitrage" ? "FLIP" : "DEAL";
+    typeCell.appendChild(typePill);
+    row.appendChild(typeCell);
+
+    const profCell = document.createElement("td");
+    const profPill = document.createElement("span");
+    profPill.className = f.kind === "arbitrage" ? "profit-pill" : "spread-pill";
+    profPill.textContent = f.kind === "arbitrage" ? `+${f.profitCredits}c` : `-${f.profitCredits}c`;
+    profCell.appendChild(profPill);
+    row.appendChild(profCell);
+
+    const itemCell = document.createElement("td");
+    if (f.colorHex) {
+      const dot = document.createElement("span");
+      dot.className = "color-dot";
+      dot.style.backgroundColor = f.colorHex;
+      dot.style.marginRight = "6px";
+      itemCell.appendChild(dot);
+    }
+    itemCell.appendChild(document.createTextNode(f.itemName || f.className));
+    itemCell.title = `${f.itemName} (${f.className})`;
+    row.appendChild(itemCell);
+
+    addCell(row, `${f.buyPriceText} (${f.buyStock}x) • ${f.buyRoomName || "#" + f.buyRoomId}`);
+    const sellPrefix = f.kind === "arbitrage" ? `Pays ${f.sellPriceText}` : `Other sells ${f.sellPriceText}`;
+    addCell(row, `${sellPrefix} • ${f.sellRoomName || "#" + f.sellRoomId}`);
+
+    const actCell = document.createElement("td");
+    const btns = document.createElement("div");
+    btns.className = "inline-btns";
+    const buyBtn = document.createElement("button");
+    buyBtn.type = "button";
+    buyBtn.className = "small";
+    buyBtn.textContent = "Go Buy";
+    buyBtn.addEventListener("click", async () => {
+      const api = backend();
+      if (!api) return;
+      try { await api.GoToRoom(f.buyRoomId); showToast(`Going to buy room #${f.buyRoomId}…`); } catch (e) { showToast(String(e)); }
+    });
+    const sellBtn = document.createElement("button");
+    sellBtn.type = "button";
+    sellBtn.className = "small secondary";
+    sellBtn.textContent = f.kind === "arbitrage" ? "Go Sell" : "Other";
+    sellBtn.addEventListener("click", async () => {
+      const api = backend();
+      if (!api) return;
+      try { await api.GoToRoom(f.sellRoomId); showToast(`Going to room #${f.sellRoomId}…`); } catch (e) { showToast(String(e)); }
+    });
+    btns.append(buyBtn, sellBtn);
+    actCell.appendChild(btns);
+    row.appendChild(actCell);
+
+    frag.appendChild(row);
+  }
+  ui.flipsRows.replaceChildren(frag);
+  ui.flipsEmpty.hidden = visible.length !== 0;
+}
+
+// --- MESSENGER VIEW ---
+
+function renderMessenger() {
+  const list = (state.suite && state.suite.messenger) || [];
+  ui.navMsgCount.textContent = String(list.length);
+  const q = ui.msgSearch.value.trim().toLowerCase();
+  const visible = list.filter(m => !q || `${m.sender} ${m.text} ${m.kind}`.toLowerCase().includes(q));
+  const frag = document.createDocumentFragment();
+  for (const m of visible) {
+    const row = document.createElement("tr");
+    addCell(row, m.timestamp, "num");
+    const kc = document.createElement("td");
+    const pill = document.createElement("span");
+    pill.className = `kind-pill ${m.kind}`;
+    pill.textContent = m.kind;
+    kc.appendChild(pill);
+    row.appendChild(kc);
+    addCell(row, m.sender);
+    addCell(row, m.text);
+    frag.appendChild(row);
+  }
+  ui.msgRows.replaceChildren(frag);
+  ui.msgEmpty.hidden = visible.length !== 0;
 }
 
 // --- POLLING ---
@@ -416,10 +915,11 @@ async function refresh() {
   const generation = state.generation;
   state.loading = true;
   try {
-    const [status, incoming, room] = await Promise.all([
+    const [status, incoming, room, suite] = await Promise.all([
       api.GetStatus(),
       api.GetPackets(state.lastID),
-      api.GetRoomState()
+      api.GetRoomState(),
+      api.GetSuiteState()
     ]);
     if (generation !== state.generation) return;
     state.status = status || {};
@@ -435,6 +935,17 @@ async function refresh() {
       renderFeed();
       renderTrade();
     }
+    if (suite) {
+      state.suite = suite;
+      renderCurrencies();
+      renderInventory();
+      renderTradeHand();
+      renderFurni();
+      renderModeration();
+      renderMarket();
+      renderFlips();
+      renderMessenger();
+    }
     renderStatus();
   } catch (error) {
     ui.connection.textContent = `Backend error: ${error}`;
@@ -445,82 +956,34 @@ async function refresh() {
 
 // --- EVENT LISTENERS ---
 
-ui.pause.addEventListener("click", async () => {
-  const api = backend();
-  if (!api) return;
-  state.status = await api.TogglePaused();
-  renderStatus();
-});
+ui.pause.addEventListener("click", async () => { const api = backend(); if (!api) return; state.status = await api.TogglePaused(); renderStatus(); });
 ui.clear.addEventListener("click", async () => {
-  const api = backend();
-  if (!api) return;
-  state.generation++;
-  state.status = await api.ClearPackets();
-  state.packets = [];
-  state.selectedID = null;
-  state.details = null;
-  renderStatus();
-  renderPackets();
-  renderDetails();
+  const api = backend(); if (!api) return;
+  state.generation++; state.status = await api.ClearPackets();
+  state.packets = []; state.selectedID = null; state.details = null;
+  renderStatus(); renderPackets(); renderDetails();
 });
 ui.direction.addEventListener("change", renderPackets);
 ui.filter.addEventListener("input", renderPackets);
 
 ui.copyDecoded.addEventListener("click", async () => {
   if (!state.details || !state.details.decoded) return;
-  try {
-    await navigator.clipboard.writeText(state.details.decoded.text || "");
-    ui.copyDecoded.textContent = "Copied";
-  } catch (_) {
-    ui.copyDecoded.textContent = "Copy failed";
-  }
+  try { await navigator.clipboard.writeText(state.details.decoded.text || ""); ui.copyDecoded.textContent = "Copied"; } catch (_) {}
   setTimeout(() => { ui.copyDecoded.textContent = "Copy decoded"; }, 1200);
 });
 ui.copy.addEventListener("click", async () => {
   if (!state.details) return;
-  try {
-    await navigator.clipboard.writeText(state.details.hex);
-    ui.copy.textContent = "Copied";
-  } catch (_) {
-    ui.copy.textContent = "Copy failed";
-  }
+  try { await navigator.clipboard.writeText(state.details.hex); ui.copy.textContent = "Copied"; } catch (_) {}
   setTimeout(() => { ui.copy.textContent = "Copy hex"; }, 1200);
 });
 
-async function doRefreshUsers() {
-  const api = backend();
-  if (!api) return;
-  try {
-    await api.RefreshRoomUsers();
-    showToast("Requested room user list");
-  } catch (err) {
-    showToast(`Refresh failed: ${err}`);
-  }
-}
+ui.refreshCurrBtn.addEventListener("click", async () => { const api = backend(); if (api) { try { await api.RefreshCurrencies(); showToast("Requested balances"); } catch (e) { showToast(String(e)); } } });
+async function doRefreshUsers() { const api = backend(); if (api) { try { await api.RefreshRoomUsers(); showToast("Requested room users"); } catch (e) { showToast(String(e)); } } }
 ui.refreshUsersBtn.addEventListener("click", doRefreshUsers);
 ui.quickRefreshUsers.addEventListener("click", doRefreshUsers);
+ui.quickWave.addEventListener("click", async () => { const api = backend(); if (api) { try { await api.SendWave(); showToast("Waved!"); } catch (e) { showToast(String(e)); } } });
 
-ui.quickWave.addEventListener("click", async () => {
-  const api = backend();
-  if (!api) return;
-  try {
-    await api.SendWave();
-    showToast("Waved!");
-  } catch (err) {
-    showToast(`Wave failed: ${err}`);
-  }
-});
-
-async function doTradeAction(action, label) {
-  const api = backend();
-  if (!api) return;
-  try {
-    await api.TradeAction(action);
-    showToast(label);
-  } catch (err) {
-    showToast(`Trade action failed: ${err}`);
-  }
-}
+async function doTradeAction(action, label) { const api = backend(); if (api) { try { await api.TradeAction(action); showToast(label); } catch (e) { showToast(String(e)); } } }
 ui.quickCloseTrade.addEventListener("click", () => doTradeAction("close", "Sent Close Trade"));
 ui.btnTradeAccept.addEventListener("click", () => doTradeAction("accept", "Sent Trade Accept"));
 ui.btnTradeConfirm.addEventListener("click", () => doTradeAction("confirm", "Sent Trade Confirm"));
@@ -530,62 +993,48 @@ ui.btnTradeClose.addEventListener("click", () => doTradeAction("close", "Sent Cl
 ui.userFilter.addEventListener("input", renderRoomUsers);
 ui.userKindFilter.addEventListener("change", renderRoomUsers);
 ui.btnTradeUser.addEventListener("click", () => triggerOpenTrade(getSelectedUser()));
-ui.btnCopyUser.addEventListener("click", async () => {
-  const u = getSelectedUser();
-  if (!u) return;
-  try { await navigator.clipboard.writeText(u.username); showToast(`Copied ${u.username}`); } catch (_) {}
-});
-ui.btnCopyUserIDs.addEventListener("click", async () => {
-  const u = getSelectedUser();
-  if (!u) return;
-  try { await navigator.clipboard.writeText(`${u.username} chatID=${u.chatId} tradeID=${u.tradeId}`); showToast("Copied user IDs"); } catch (_) {}
-});
+ui.btnCopyUser.addEventListener("click", async () => { const u = getSelectedUser(); if (u) { try { await navigator.clipboard.writeText(u.username); showToast(`Copied ${u.username}`); } catch (_) {} } });
+ui.btnCopyUserIDs.addEventListener("click", async () => { const u = getSelectedUser(); if (u) { try { await navigator.clipboard.writeText(`${u.username} chatID=${u.chatId} tradeID=${u.tradeId}`); showToast("Copied IDs"); } catch (_) {} } });
+ui.btnKickUser.addEventListener("click", async () => { const api = backend(); const u = getSelectedUser(); if (api && u) { try { await api.KickUser(u.username); showToast(`Kicked ${u.username}`); } catch (e) { showToast(String(e)); } } });
+ui.btnBanUser.addEventListener("click", async () => { const api = backend(); const u = getSelectedUser(); if (api && u) { try { await api.BanUser(u.username); showToast(`Room-banned ${u.username}`); } catch (e) { showToast(String(e)); } } });
+ui.btnWatchUser.addEventListener("click", async () => { const api = backend(); const u = getSelectedUser(); if (api && u) { await api.AddWatchlistUser(u.username); showToast(`Added ${u.username} to watchlist`); } });
 
 async function sendWhisper() {
-  const api = backend();
-  const u = getSelectedUser();
-  const msg = ui.whisperInput.value.trim();
+  const api = backend(); const u = getSelectedUser(); const msg = ui.whisperInput.value.trim();
   if (!api || !u || !msg) return;
-  try {
-    await api.SendRoomChat("whisper", u.username, msg);
-    ui.whisperInput.value = "";
-    showToast(`Whispered ${u.username}`);
-  } catch (err) {
-    showToast(`Whisper failed: ${err}`);
-  }
+  try { await api.SendRoomChat("whisper", u.username, msg); ui.whisperInput.value = ""; showToast(`Whispered ${u.username}`); } catch (e) { showToast(String(e)); }
 }
 ui.btnWhisperSend.addEventListener("click", sendWhisper);
 ui.whisperInput.addEventListener("keydown", e => { if (e.key === "Enter") sendWhisper(); });
 
 async function sendRoomChat() {
-  const api = backend();
-  const msg = ui.roomChatInput.value.trim();
+  const api = backend(); const msg = ui.roomChatInput.value.trim();
   if (!api || !msg) return;
-  try {
-    await api.SendRoomChat(ui.roomChatMode.value, "", msg);
-    ui.roomChatInput.value = "";
-  } catch (err) {
-    showToast(`Send failed: ${err}`);
-  }
+  try { await api.SendRoomChat(ui.roomChatMode.value, "", msg); ui.roomChatInput.value = ""; } catch (e) { showToast(String(e)); }
 }
 ui.roomChatSend.addEventListener("click", sendRoomChat);
 ui.roomChatInput.addEventListener("keydown", e => { if (e.key === "Enter") sendRoomChat(); });
 
+ui.refreshInvBtn.addEventListener("click", async () => { const api = backend(); if (api) { try { await api.RefreshInventory(); showToast("Requested hand inventory"); } catch (e) { showToast(String(e)); } } });
+ui.tradeRefreshHandBtn.addEventListener("click", async () => { const api = backend(); if (api) { try { await api.RefreshInventory(); showToast("Requested hand inventory"); } catch (e) { showToast(String(e)); } } });
+ui.tradeHandSearch.addEventListener("input", renderTradeHand);
+ui.invSearch.addEventListener("input", renderInventory);
+ui.furniFilter.addEventListener("change", renderFurni);
+ui.furniSearch.addEventListener("input", renderFurni);
 ui.feedKind.addEventListener("change", renderFeed);
 ui.feedSearch.addEventListener("input", renderFeed);
-ui.clearFeedBtn.addEventListener("click", async () => {
-  const api = backend();
-  if (!api) return;
-  await api.ClearChatFeed();
-  state.room.chatFeed = [];
-  renderFeed();
-});
+ui.clearFeedBtn.addEventListener("click", async () => { const api = backend(); if (api) { await api.ClearChatFeed(); state.room.chatFeed = []; renderFeed(); } });
 
-renderStatus();
-renderPackets();
-renderDetails();
-renderRoomUsers();
-renderFeed();
-renderTrade();
+ui.refreshBansBtn.addEventListener("click", async () => { const api = backend(); if (api) { try { await api.RefreshBannedUsers(); showToast("Requested room ban list"); } catch (e) { showToast(String(e)); } } });
+ui.watchAddBtn.addEventListener("click", async () => { const api = backend(); const name = ui.watchAddInput.value.trim(); if (api && name) { await api.AddWatchlistUser(name); ui.watchAddInput.value = ""; showToast(`Watching ${name}`); } });
+ui.marketSearch.addEventListener("input", renderMarket);
+ui.marketSort.addEventListener("change", renderMarket);
+ui.clearMarketBtn.addEventListener("click", async () => { const api = backend(); if (api) { await api.ClearMarketLog(); state.suite.market = []; state.suite.marketFlips = []; renderMarket(); renderFlips(); } });
+if (ui.flipsKind) ui.flipsKind.addEventListener("change", renderFlips);
+ui.flipsSearch.addEventListener("input", renderFlips);
+ui.msgSearch.addEventListener("input", renderMessenger);
+ui.clearMsgBtn.addEventListener("click", async () => { const api = backend(); if (api) { await api.ClearMessengerLog(); state.suite.messenger = []; renderMessenger(); } });
+
+renderStatus(); renderPackets(); renderDetails(); renderRoomUsers(); renderFeed(); renderTrade();
 refresh();
 setInterval(refresh, 400);

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Origins All-in-One Packet &amp; Room Tool</title>
+  <title>Origins All-in-One Suite</title>
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
 </head>
@@ -13,6 +13,14 @@
       <h1>Origins All-in-One Tool</h1>
       <p id="connection">Waiting for G-Earth…</p>
     </div>
+    <div class="currency-bar" aria-label="Live currencies">
+      <span class="curr-pill">Credits: <strong id="currCredits">—</strong></span>
+      <span class="curr-pill">Habloons: <strong id="currHabloons">—</strong></span>
+      <span class="curr-pill">Stamps: <strong id="currStamps">—</strong></span>
+      <span class="curr-pill">Fish: <strong id="currFish">—</strong></span>
+      <span class="curr-pill">Farm: <strong id="currFarm">—</strong></span>
+      <button id="refreshCurrBtn" type="button" class="small secondary" title="Refresh balances">↻</button>
+    </div>
     <div class="header-right">
       <span id="toast" class="toast" hidden></span>
       <span id="statusBadge" class="badge offline">Disconnected</span>
@@ -21,6 +29,7 @@
 
   <div class="shell">
     <nav class="sidebar" aria-label="Tool sections">
+      <div class="sidebar-section-title">Live Room &amp; Trade</div>
       <button type="button" class="nav-btn active" data-view="packets">
         <span>Packet Watcher</span>
         <span id="navPacketsCount" class="nav-count">0</span>
@@ -29,13 +38,40 @@
         <span>Room &amp; Users</span>
         <span id="navUsersCount" class="nav-count">0</span>
       </button>
+      <button type="button" class="nav-btn" data-view="trade">
+        <span>Trade Monitor</span>
+        <span id="navTradeState" class="nav-count">Idle</span>
+      </button>
+      <button type="button" class="nav-btn" data-view="inventory">
+        <span>Inventory / Hand</span>
+        <span id="navInvCount" class="nav-count">0</span>
+      </button>
+      <button type="button" class="nav-btn" data-view="furni">
+        <span>Room Furni &amp; Dice</span>
+        <span id="navFurniCount" class="nav-count">0</span>
+      </button>
       <button type="button" class="nav-btn" data-view="feed">
         <span>Chat &amp; Dice</span>
         <span id="navFeedCount" class="nav-count">0</span>
       </button>
-      <button type="button" class="nav-btn" data-view="trade">
-        <span>Trade Monitor</span>
-        <span id="navTradeState" class="nav-count">Idle</span>
+
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-section-title">Tools &amp; Trackers</div>
+      <button type="button" class="nav-btn" data-view="moderation">
+        <span>Moderation</span>
+        <span id="navModCount" class="nav-count">0</span>
+      </button>
+      <button type="button" class="nav-btn" data-view="market">
+        <span>Market Watcher</span>
+        <span id="navMarketCount" class="nav-count">0</span>
+      </button>
+      <button type="button" class="nav-btn" data-view="flips">
+        <span>Profit Flips</span>
+        <span id="navFlipsCount" class="nav-count">0</span>
+      </button>
+      <button type="button" class="nav-btn" data-view="messenger">
+        <span>Messenger</span>
+        <span id="navMsgCount" class="nav-count">0</span>
       </button>
 
       <div class="sidebar-divider"></div>
@@ -148,12 +184,15 @@
               <h2>Selected User</h2>
               <span id="selectedUserKind" class="mode-pill" hidden></span>
             </div>
-            <div id="selectedUserMeta" class="detail-meta">Click any user in the room list to view their details, open a trade, or whisper them.</div>
+            <div id="selectedUserMeta" class="detail-meta">Click any user in the room list to view details, trade, whisper, or moderate.</div>
 
             <div class="action-grid">
               <button id="btnTradeUser" type="button" disabled>Open Trade</button>
               <button id="btnCopyUser" type="button" class="secondary" disabled>Copy Name</button>
               <button id="btnCopyUserIDs" type="button" class="secondary" disabled>Copy IDs</button>
+              <button id="btnKickUser" type="button" class="secondary" disabled>Kick</button>
+              <button id="btnBanUser" type="button" class="danger" disabled>Room Ban</button>
+              <button id="btnWatchUser" type="button" class="secondary" disabled>Watchlist</button>
             </div>
 
             <h3>Quick Whisper</h3>
@@ -168,7 +207,91 @@
         </main>
       </section>
 
-      <!-- VIEW 3: CHAT & DICE FEED -->
+      <!-- VIEW 3: TRADE MONITOR -->
+      <section id="view-trade" class="view">
+        <section class="toolbar" aria-label="Trade controls">
+          <div class="trade-banner">
+            <strong>Status:</strong> <span id="tradeStatusText">No active trade</span>
+            <span id="tradeLastEvent" class="muted"></span>
+          </div>
+          <div class="trade-buttons">
+            <button id="btnTradeAccept" type="button">Accept</button>
+            <button id="btnTradeConfirm" type="button">Confirm</button>
+            <button id="btnTradeUnaccept" type="button" class="secondary">Unaccept</button>
+            <button id="btnTradeClose" type="button" class="secondary">Close Trade</button>
+          </div>
+        </section>
+
+        <section class="trade-grid" id="tradeOffers"></section>
+
+        <section class="trade-hand-panel">
+          <div class="trade-hand-head">
+            <h2>Your Hand — Add to Trade</h2>
+            <input id="tradeHandSearch" type="search" placeholder="Search hand items…">
+            <button id="tradeRefreshHandBtn" type="button" class="small secondary">Refresh Hand</button>
+          </div>
+          <div class="table-wrap">
+            <table class="trade-hand-table">
+              <thead>
+                <tr><th>Avail</th><th>Item</th><th>Class</th><th>Add Qty</th></tr>
+              </thead>
+              <tbody id="tradeHandRows"></tbody>
+            </table>
+            <div id="tradeHandEmpty" class="empty">No hand items loaded. Open your hand in-game or click "Refresh Hand".</div>
+          </div>
+        </section>
+      </section>
+
+      <!-- VIEW 4: INVENTORY / HAND -->
+      <section id="view-inventory" class="view">
+        <section class="toolbar" aria-label="Inventory controls">
+          <button id="refreshInvBtn" type="button">Refresh Hand</button>
+          <label class="search">Search inventory
+            <input id="invSearch" type="search" placeholder="Item name or class">
+          </label>
+        </section>
+        <section class="packet-panel feed-panel">
+          <div class="table-wrap">
+            <table class="inv-table">
+              <thead>
+                <tr><th>Qty</th><th>Item</th><th>Class</th><th>Type</th></tr>
+              </thead>
+              <tbody id="invRows"></tbody>
+            </table>
+            <div id="invEmpty" class="empty">No inventory items loaded yet. Open your hand in-game or click "Refresh Hand".</div>
+          </div>
+        </section>
+      </section>
+
+      <!-- VIEW 5: ROOM FURNI & DICE -->
+      <section id="view-furni" class="view">
+        <section class="toolbar" aria-label="Furni controls">
+          <label>Filter
+            <select id="furniFilter">
+              <option value="all">All room furni</option>
+              <option value="dice">Dice only</option>
+              <option value="floor">Floor items</option>
+              <option value="wall">Wall items</option>
+            </select>
+          </label>
+          <label class="search">Search
+            <input id="furniSearch" type="search" placeholder="Item name, class, or ID">
+          </label>
+        </section>
+        <section class="packet-panel feed-panel">
+          <div class="table-wrap">
+            <table class="furni-table">
+              <thead>
+                <tr><th>ID</th><th>Item</th><th>Class</th><th>Pos</th><th>State / Face</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="furniRows"></tbody>
+            </table>
+            <div id="furniEmpty" class="empty">No room furniture captured yet. Enter a room to populate floor/wall items and dice.</div>
+          </div>
+        </section>
+      </section>
+
+      <!-- VIEW 6: CHAT & DICE FEED -->
       <section id="view-feed" class="view">
         <section class="toolbar" aria-label="Chat and dice controls">
           <label>Filter type
@@ -198,26 +321,100 @@
         </section>
       </section>
 
-      <!-- VIEW 4: TRADE MONITOR -->
-      <section id="view-trade" class="view">
-        <section class="toolbar" aria-label="Trade controls">
-          <div class="trade-banner">
-            <strong>Status:</strong> <span id="tradeStatusText">No active trade</span>
-            <span id="tradeLastEvent" class="muted"></span>
+      <!-- VIEW 7: MODERATION & WATCHLIST -->
+      <section id="view-moderation" class="view">
+        <section class="toolbar compact" aria-label="Moderation controls">
+          <button id="refreshBansBtn" type="button">Refresh Room Bans</button>
+          <input id="watchAddInput" class="flex-1" type="text" placeholder="Add username to watchlist (alerts when they enter)…">
+          <button id="watchAddBtn" type="button" class="secondary">Add to Watchlist</button>
+        </section>
+        <section class="two-col">
+          <div class="trade-card">
+            <h2>Banned From Room</h2>
+            <ul id="bannedList" class="trade-items"></ul>
           </div>
-          <div class="trade-buttons">
-            <button id="btnTradeAccept" type="button">Accept</button>
-            <button id="btnTradeConfirm" type="button">Confirm</button>
-            <button id="btnTradeUnaccept" type="button" class="secondary">Unaccept</button>
-            <button id="btnTradeClose" type="button" class="secondary">Close Trade</button>
+          <div class="trade-card">
+            <h2>Watchlist &amp; Alerts</h2>
+            <div id="watchlistChips" class="chip-wrap"></div>
+            <h3>Live Alerts</h3>
+            <pre id="modAlerts" class="payload decoded"></pre>
           </div>
         </section>
+      </section>
 
-        <section class="trade-grid" id="tradeOffers"></section>
+      <!-- VIEW 8: MARKETPLACE WATCHER -->
+      <section id="view-market" class="view">
+        <section class="toolbar" aria-label="Market controls">
+          <label class="search">Search recorded stand items
+            <input id="marketSearch" type="search" placeholder="Item name, price, stand, room, or owner">
+          </label>
+          <label>Sort
+            <select id="marketSort">
+              <option value="newest">Newest seen</option>
+              <option value="price-asc">Lowest price</option>
+              <option value="stock-desc">Highest stock</option>
+            </select>
+          </label>
+          <span id="marketCurrentRoom" class="curr-pill">Room: —</span>
+          <button id="clearMarketBtn" type="button" class="secondary">Clear Recorded</button>
+        </section>
+        <section class="packet-panel feed-panel">
+          <div class="table-wrap">
+            <table class="market-table">
+              <thead>
+                <tr><th>Stock</th><th>Item</th><th>Price</th><th>Stand</th><th>Room &amp; Owner</th><th>Go Back</th></tr>
+              </thead>
+              <tbody id="marketRows"></tbody>
+            </table>
+            <div id="marketEmpty" class="empty">Click any Market Stand in-game to record its items, prices, stock, and room location here.</div>
+          </div>
+        </section>
+      </section>
+
+      <!-- VIEW 9: PROFIT FLIPS / ARBITRAGE -->
+      <section id="view-flips" class="view">
+        <section class="toolbar" aria-label="Flip finder controls">
+          <label class="search">Filter item or room
+            <input id="flipsSearch" type="search" placeholder="Item name, room, or owner">
+          </label>
+          <span class="muted">Real instant flips only: buy from a sell-stand in one room → sell to a buy-stand in another room</span>
+        </section>
+        <section class="packet-panel feed-panel">
+          <div class="table-wrap">
+            <table class="flips-table">
+              <thead>
+                <tr><th>Type</th><th>Profit</th><th>Item</th><th>Buy From (Sell Stand)</th><th>Sell To (Buy Stand)</th><th>Jump</th></tr>
+              </thead>
+              <tbody id="flipsRows"></tbody>
+            </table>
+            <div id="flipsEmpty" class="empty">No instant profit flips found yet. Visit both selling stands and buying stands across different rooms to detect real flips.</div>
+          </div>
+        </section>
+      </section>
+
+      <!-- VIEW 9: MESSENGER & FRIENDS -->
+      <section id="view-messenger" class="view">
+        <section class="toolbar" aria-label="Messenger controls">
+          <label class="search">Search console &amp; friend messages
+            <input id="msgSearch" type="search" placeholder="Sender or message text">
+          </label>
+          <button id="clearMsgBtn" type="button" class="secondary">Clear Log</button>
+        </section>
+        <section class="packet-panel feed-panel">
+          <div class="table-wrap">
+            <table class="feed-table">
+              <thead>
+                <tr><th>Time</th><th>Type</th><th>Sender</th><th>Message</th></tr>
+              </thead>
+              <tbody id="msgRows"></tbody>
+            </table>
+            <div id="msgEmpty" class="empty">No console messages or friend events captured yet.</div>
+          </div>
+        </section>
       </section>
     </div>
   </div>
 
-  <footer>Origins All-in-One Tool • Live Packet Decoder, Room &amp; Users, Chat/Dice Feed, and Trade Monitor</footer>
+  <footer>Origins All-in-One Suite • Packet Decoder, Room &amp; Users, Trade, Inventory, Furni/Dice, Moderation, Market, Fishing, Tasks &amp; Messenger</footer>
 </body>
 </html>

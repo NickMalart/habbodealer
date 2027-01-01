@@ -138,6 +138,7 @@ func (a *App) observeRoomPacket(dir g.Direction, header uint16, data []byte, at 
 		for _, u := range users {
 			a.roomUsers[u.ChatID] = u
 		}
+		a.checkWatchlistOnUsersLocked(users, ts)
 		a.mu.Unlock()
 
 	case 29: // LOGOUT (user left room)
@@ -307,6 +308,8 @@ func (a *App) observeRoomPacket(dir g.Direction, header uint16, data []byte, at 
 		a.tradeState.Status = "Closed"
 		a.tradeState.LastEvent = "Trade closed / cancelled"
 		a.tradeState.UpdatedAt = ts
+		a.tradeState.Offers = nil
+		a.tradeState.RawSnapshot = ""
 		a.mu.Unlock()
 
 	case 112: // TRADE_COMPLETED
@@ -315,6 +318,8 @@ func (a *App) observeRoomPacket(dir g.Direction, header uint16, data []byte, at 
 		a.tradeState.Status = "Completed"
 		a.tradeState.LastEvent = "Trade completed successfully"
 		a.tradeState.UpdatedAt = ts
+		a.tradeState.Offers = nil
+		a.tradeState.RawSnapshot = ""
 		a.appendFeedLocked(ts, "system", "Trade", -1, "Trade completed successfully")
 		a.mu.Unlock()
 
