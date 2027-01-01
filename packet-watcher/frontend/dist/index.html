@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Origins All-in-One Packet &amp; Room Tool</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Origins All-in-One Tool</h1>
+      <p id="connection">Waiting for G-Earth…</p>
+    </div>
+    <div class="header-right">
+      <span id="toast" class="toast" hidden></span>
+      <span id="statusBadge" class="badge offline">Disconnected</span>
+    </div>
+  </header>
+
+  <div class="shell">
+    <nav class="sidebar" aria-label="Tool sections">
+      <button type="button" class="nav-btn active" data-view="packets">
+        <span>Packet Watcher</span>
+        <span id="navPacketsCount" class="nav-count">0</span>
+      </button>
+      <button type="button" class="nav-btn" data-view="room">
+        <span>Room &amp; Users</span>
+        <span id="navUsersCount" class="nav-count">0</span>
+      </button>
+      <button type="button" class="nav-btn" data-view="feed">
+        <span>Chat &amp; Dice</span>
+        <span id="navFeedCount" class="nav-count">0</span>
+      </button>
+      <button type="button" class="nav-btn" data-view="trade">
+        <span>Trade Monitor</span>
+        <span id="navTradeState" class="nav-count">Idle</span>
+      </button>
+
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-section-title">Quick Actions</div>
+      <button id="quickRefreshUsers" type="button" class="side-action secondary">Refresh Room Users</button>
+      <button id="quickWave" type="button" class="side-action secondary">Wave</button>
+      <button id="quickCloseTrade" type="button" class="side-action secondary">Close Trade</button>
+    </nav>
+
+    <div class="main-views">
+      <!-- VIEW 1: PACKET WATCHER -->
+      <section id="view-packets" class="view active">
+        <section class="toolbar" aria-label="Packet controls">
+          <button id="pause" type="button">Pause</button>
+          <button id="clear" type="button" class="secondary">Clear</button>
+          <label>Direction
+            <select id="direction">
+              <option value="all">All packets</option>
+              <option value="in">Incoming</option>
+              <option value="out">Outgoing</option>
+            </select>
+          </label>
+          <label class="search">Filter
+            <input id="filter" type="search" placeholder="Name, header, or payload">
+          </label>
+          <label class="check"><input id="autoScroll" type="checkbox" checked> Auto-scroll</label>
+        </section>
+
+        <section class="stats" aria-label="Capture statistics">
+          <span>Total captured: <strong id="total">0</strong></span>
+          <span>Stored: <strong id="stored">0</strong></span>
+          <span>Shown: <strong id="shown">0</strong></span>
+          <span class="hint">Click a row to inspect its decoded fields</span>
+        </section>
+
+        <main class="workspace">
+          <section class="packet-panel">
+            <div id="tableWrap" class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Time</th><th>Dir</th><th>Seq</th><th>Header</th><th>Name</th><th>Bytes</th><th>Preview</th></tr>
+                </thead>
+                <tbody id="packets"></tbody>
+              </table>
+              <div id="empty" class="empty">No packets captured yet. Connect to G-Earth and use the client.</div>
+            </div>
+          </section>
+
+          <aside class="details">
+            <div class="details-heading">
+              <h2>Packet details</h2>
+              <div class="details-actions">
+                <button id="copyDecoded" type="button" class="small secondary" disabled>Copy decoded</button>
+                <button id="copy" type="button" class="small secondary" disabled>Copy hex</button>
+              </div>
+            </div>
+            <div id="detailMeta" class="detail-meta">Select a packet to view its decoded fields, raw payload, and hex dump.</div>
+            <div class="section-heading">
+              <h3>Decoded</h3>
+              <span id="decodeMode" class="mode-pill" hidden></span>
+            </div>
+            <pre id="decoded" class="payload decoded"></pre>
+            <h3>Raw payload</h3>
+            <pre id="raw" class="payload"></pre>
+            <h3>Hex dump</h3>
+            <pre id="hex" class="payload hex"></pre>
+          </aside>
+        </main>
+      </section>
+
+      <!-- VIEW 2: ROOM & USERS -->
+      <section id="view-room" class="view">
+        <section class="toolbar" aria-label="Room controls">
+          <button id="refreshUsersBtn" type="button">Refresh Users</button>
+          <label class="search">Find user
+            <input id="userFilter" type="search" placeholder="Username, motto, badge, or ID">
+          </label>
+          <label>Show
+            <select id="userKindFilter">
+              <option value="user">Humans only</option>
+              <option value="all">All (Users, Pets, Bots)</option>
+            </select>
+          </label>
+        </section>
+
+        <section class="toolbar compact" aria-label="Quick room chat">
+          <select id="roomChatMode">
+            <option value="chat">Say</option>
+            <option value="shout">Shout</option>
+          </select>
+          <input id="roomChatInput" class="flex-1" type="text" placeholder="Type a room message or shout…">
+          <button id="roomChatSend" type="button">Send</button>
+        </section>
+
+        <main class="workspace room-workspace">
+          <section class="packet-panel">
+            <div class="table-wrap">
+              <table class="users-table">
+                <thead>
+                  <tr><th>Username</th><th>ChatID</th><th>TradeID</th><th>Pos</th><th>Badge / Title</th><th>Motto</th><th>Action</th></tr>
+                </thead>
+                <tbody id="roomUsers"></tbody>
+              </table>
+              <div id="roomUsersEmpty" class="empty">No users tracked yet. Enter a room or click "Refresh Users".</div>
+            </div>
+          </section>
+
+          <aside class="details">
+            <div class="details-heading">
+              <h2>Selected User</h2>
+              <span id="selectedUserKind" class="mode-pill" hidden></span>
+            </div>
+            <div id="selectedUserMeta" class="detail-meta">Click any user in the room list to view their details, open a trade, or whisper them.</div>
+
+            <div class="action-grid">
+              <button id="btnTradeUser" type="button" disabled>Open Trade</button>
+              <button id="btnCopyUser" type="button" class="secondary" disabled>Copy Name</button>
+              <button id="btnCopyUserIDs" type="button" class="secondary" disabled>Copy IDs</button>
+            </div>
+
+            <h3>Quick Whisper</h3>
+            <div class="whisper-row">
+              <input id="whisperInput" type="text" placeholder="Whisper message…" disabled>
+              <button id="btnWhisperSend" type="button" disabled>Send</button>
+            </div>
+
+            <h3>User Details</h3>
+            <pre id="selectedUserDetails" class="payload decoded"></pre>
+          </aside>
+        </main>
+      </section>
+
+      <!-- VIEW 3: CHAT & DICE FEED -->
+      <section id="view-feed" class="view">
+        <section class="toolbar" aria-label="Chat and dice controls">
+          <label>Filter type
+            <select id="feedKind">
+              <option value="all">All events</option>
+              <option value="chat">Chat / Shout / Whisper</option>
+              <option value="dice">Dice rolls only</option>
+              <option value="system">Room &amp; Trade events</option>
+            </select>
+          </label>
+          <label class="search">Search
+            <input id="feedSearch" type="search" placeholder="Speaker or message text">
+          </label>
+          <button id="clearFeedBtn" type="button" class="secondary">Clear Feed</button>
+        </section>
+
+        <section class="packet-panel feed-panel">
+          <div id="feedWrap" class="table-wrap">
+            <table class="feed-table">
+              <thead>
+                <tr><th>Time</th><th>Type</th><th>Speaker</th><th>Message</th></tr>
+              </thead>
+              <tbody id="feedRows"></tbody>
+            </table>
+            <div id="feedEmpty" class="empty">No room chat or dice activity captured yet.</div>
+          </div>
+        </section>
+      </section>
+
+      <!-- VIEW 4: TRADE MONITOR -->
+      <section id="view-trade" class="view">
+        <section class="toolbar" aria-label="Trade controls">
+          <div class="trade-banner">
+            <strong>Status:</strong> <span id="tradeStatusText">No active trade</span>
+            <span id="tradeLastEvent" class="muted"></span>
+          </div>
+          <div class="trade-buttons">
+            <button id="btnTradeAccept" type="button">Accept</button>
+            <button id="btnTradeConfirm" type="button">Confirm</button>
+            <button id="btnTradeUnaccept" type="button" class="secondary">Unaccept</button>
+            <button id="btnTradeClose" type="button" class="secondary">Close Trade</button>
+          </div>
+        </section>
+
+        <section class="trade-grid" id="tradeOffers"></section>
+      </section>
+    </div>
+  </div>
+
+  <footer>Origins All-in-One Tool • Live Packet Decoder, Room &amp; Users, Chat/Dice Feed, and Trade Monitor</footer>
+</body>
+</html>

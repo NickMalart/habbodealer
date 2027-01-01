@@ -790,6 +790,8 @@ func (a *App) startup(ctx context.Context) {
 	a.ext.Headers().Add("TRADE_CONFIRM_ACCEPT_OUT", g.Header{Dir: g.Out, Value: 402})
 
 	a.ext.Intercept(in.USERS, in.SPACENODEUSERS).With(a.handleRoomUsers)
+	a.ext.Intercept(in.LOGOUT).With(a.handleRoomUserLogout)
+	a.ext.Intercept(in.ROOM_READY).With(a.handleRoomReady)
 	a.ext.Intercept(g.In.Id("USER_OBJECT_IN")).With(a.handleUserObject)
 	a.ext.Intercept(g.In.Id("STRIPINFO_IN"), g.In.Id("STRIPINFO_98_IN")).With(a.handleStripInfo)
 	a.ext.Intercept(g.In.Id("TRADE_OPEN_IN")).With(a.handleTradeOpen)
@@ -2256,6 +2258,39 @@ func (a *App) handleRoomUsers(e *g.Intercept) {
 		}
 
 	a.updatePayoutStatuses()
+}
+
+func (a *App) handleRoomReady(e *g.Intercept) {
+	a.roomUsersMu.Lock()
+	clear(a.roomUsers)
+	a.roomUsersMu.Unlock()
+	a.updatePayoutStatuses()
+}
+
+func (a *App) handleRoomUserLogout(e *g.Intercept) {
+	raw := strings.TrimSpace(string(e.Packet.Data))
+	if raw == "" {
+		return
+	}
+	chatID, err := strconv.Atoi(raw)
+	if err != nil {
+		return
+	}
+
+	var removed []string
+	a.roomUsersMu.Lock()
+	for k, u := range a.roomUsers {
+		if u.ChatID == chatID {
+			removed = append(removed, u.Username)
+			delete(a.roomUsers, k)
+		}
+	}
+	a.roomUsersMu.Unlock()
+
+	if len(removed) > 0 {
+		a.AddLog(fmt.Sprintf("[ROOM] User left: %s (chat_id=%d)", strings.Join(removed, ", "), chatID))
+		a.updatePayoutStatuses()
+	}
 }
 
 func (a *App) updatePayoutStatuses() {

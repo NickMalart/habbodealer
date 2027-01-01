@@ -6,6 +6,7 @@ A simple desktop launcher that lets you pick and open your tool apps from one me
 
 - roll-origins executable (preferred path: `build/bin/roll-origins.exe`)
 - wave timer executable (preferred path: `wave-timer-app/wave-timer-app.exe`)
+- packet watcher executable (preferred path: `packet-watcher/build/bin/packet-watcher.exe`)
 - trade tracker executable (preferred path: `trade-tracker/build/bin/trade-tracker.exe`)
 - any other `.exe` found in:
   - workspace root

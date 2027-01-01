@@ -240,7 +240,8 @@ func (r *users28Reader) readString() (string, bool) {
 	return "", false
 }
 
-// parseUsers28Keystone parses the sequential Keystone USERS[28] wire layout:
+// parseUsers28Keystone parses the exact Habbo Origins Keystone USERS[28] wire
+// layout verified from hh_room/Room Handler Class::handle_users in scripts.bin:
 //
 //	count (VL64)
 //	for each entity:
@@ -249,10 +250,20 @@ func (r *users28Reader) readString() (string, bool) {
 //	  username, figure, sex, motto (0x02-terminated strings)
 //	  x (VL64), y (VL64), z (0x02-terminated string)
 //	  poolFigure, badge (0x02-terminated strings)
-//	  entityType (VL64), std1, std2 (0x02-terminated strings)
-//	  v1, v2, v3 (VL64)
-//	  hasTitle (VL64) -> if != 0: titleKey, titleDisplay (0x02-terminated strings)
-//	  hasExtra (VL64) -> if != 0: extra (0x02-terminated string)
+//	  entityType (VL64):
+//	    1 (user/pelle):
+//	      expression, action (0x02-terminated strings)
+//	      direction, furni, plate (VL64)
+//	      hasTitle (VL64) -> if != 0:
+//	        code, displayText (0x02-terminated strings)
+//	        isPrefix (VL64)
+//	        joinText (0x02-terminated string)
+//	    2 (pet): no extra fields
+//	    3 or 4 (bot): interactionID (VL64)
+//	    other: no extra fields
+//	trailing:
+//	  petLinks: count (VL64), count * (id VL64, ownerId VL64)
+//	  clientSurfaces: count (VL64), count * (id VL64, surface VL64)
 func parseUsers28Keystone(packet []byte) ([]ParsedUsers28User, bool) {
 	data := packet
 	if len(data) >= 2 && data[0] == '@' && data[1] == '\\' {
@@ -306,7 +317,7 @@ func parseUsers28Keystone(packet []byte) ([]ParsedUsers28User, bool) {
 		if _, _, ok := r.readVL64(); !ok { // y
 			return nil, false
 		}
-		if _, ok := r.readString(); !ok { // z
+		if _, ok := r.readString(); !ok { // z (height)
 			return nil, false
 		}
 		if _, ok := r.readString(); !ok { // poolFigure
@@ -315,44 +326,60 @@ func parseUsers28Keystone(packet []byte) ([]ParsedUsers28User, bool) {
 		if _, ok := r.readString(); !ok { // badge
 			return nil, false
 		}
-		if _, _, ok := r.readVL64(); !ok { // entityType
-			return nil, false
-		}
-		if _, ok := r.readString(); !ok { // std1
-			return nil, false
-		}
-		if _, ok := r.readString(); !ok { // std2
-			return nil, false
-		}
-		if _, _, ok := r.readVL64(); !ok { // v1
-			return nil, false
-		}
-		if _, _, ok := r.readVL64(); !ok { // v2
-			return nil, false
-		}
-		if _, _, ok := r.readVL64(); !ok { // v3
-			return nil, false
-		}
-		hasTitle, _, ok := r.readVL64()
+		entityType, _, ok := r.readVL64()
 		if !ok {
 			return nil, false
 		}
-		if hasTitle != 0 {
-			if _, ok := r.readString(); !ok { // titleKey
+
+		isHuman := true
+		switch entityType {
+		case 1: // human user / pelle
+			if _, ok := r.readString(); !ok { // infostand expression
 				return nil, false
 			}
-			if _, ok := r.readString(); !ok { // titleDisplay
+			if _, ok := r.readString(); !ok { // infostand action
 				return nil, false
 			}
+			if _, _, ok := r.readVL64(); !ok { // infostand direction
+				return nil, false
+			}
+			if _, _, ok := r.readVL64(); !ok { // infostand furni
+				return nil, false
+			}
+			if _, _, ok := r.readVL64(); !ok { // infostand plate
+				return nil, false
+			}
+			hasTitle, _, ok := r.readVL64()
+			if !ok {
+				return nil, false
+			}
+			if hasTitle != 0 {
+				if _, ok := r.readString(); !ok { // title code
+					return nil, false
+				}
+				if _, ok := r.readString(); !ok { // title displayText
+					return nil, false
+				}
+				if _, _, ok := r.readVL64(); !ok { // title isPrefix
+					return nil, false
+				}
+				if _, ok := r.readString(); !ok { // title joinText
+					return nil, false
+				}
+			}
+		case 2: // pet — no extra fields
+			isHuman = false
+		case 3, 4: // bot — 1 VL64 interactionID
+			isHuman = false
+			if _, _, ok := r.readVL64(); !ok {
+				return nil, false
+			}
+		default:
+			// Other entity types carry no extra fields in handle_users.
 		}
-		hasExtra, _, ok := r.readVL64()
-		if !ok {
-			return nil, false
-		}
-		if hasExtra != 0 {
-			if _, ok := r.readString(); !ok { // extra
-				return nil, false
-			}
+
+		if !isHuman {
+			continue
 		}
 
 		cleanName := strings.TrimSpace(username)

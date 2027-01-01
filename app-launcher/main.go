@@ -67,6 +67,17 @@ func knownBuildTargets() []buildTarget {
 			OutExe: filepath.Join("wave-timer-app", "build", "bin", "wave-timer-app.exe"),
 		},
 		{
+			ID:        "packet-watcher",
+			Name:      "Packet Watcher",
+			SrcDir:    "packet-watcher",
+			BuildType: "wails",
+			CleanPaths: []string{
+				filepath.Join("packet-watcher", "build", "bin", "packet-watcher.exe"),
+				filepath.Join("packet-watcher", "packet-watcher.exe"),
+			},
+			OutExe: filepath.Join("packet-watcher", "build", "bin", "packet-watcher.exe"),
+		},
+		{
 			ID:        "trade-tracker",
 			Name:      "Trade Tracker",
 			SrcDir:    "trade-tracker",

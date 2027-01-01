@@ -126,4 +126,121 @@ func TestParseUsers28KeystonePackets(t *testing.T) {
 			t.Errorf("got %+v, want Uniclo chat=49 trade=229260", users[0])
 		}
 	})
+
+	t.Run("Multi-user untitled first, suffix-titled second, plus pet and bot", func(t *testing.T) {
+		vl64 := func(v int) []byte {
+			abs := v
+			if abs < 0 {
+				abs = -abs
+			}
+			n := 1
+			for tmp := abs >> 2; tmp > 0; tmp >>= 6 {
+				n++
+			}
+			b := make([]byte, n)
+			b[0] = byte(64 | ((n & 7) << 3) | (abs & 3))
+			if v < 0 {
+				b[0] |= 4
+			}
+			for i := 1; i < n; i++ {
+				b[i] = byte(64 | ((abs >> (2 + 6*(i-1))) & 0x3f))
+			}
+			return b
+		}
+		str02 := func(s string) []byte { return append([]byte(s), 0x02) }
+
+		var pkt []byte
+		pkt = append(pkt, vl64(4)...) // 4 entities: human(no title), pet, bot, human(suffix title)
+
+		// Entity 1: human without title (previously broke when not last!)
+		pkt = append(pkt, vl64(10)...)
+		pkt = append(pkt, vl64(1001)...)
+		pkt = append(pkt, str02("Alice")...)
+		pkt = append(pkt, str02("hr-100-1")...)
+		pkt = append(pkt, str02("f")...)
+		pkt = append(pkt, str02("hi")...)
+		pkt = append(pkt, vl64(3)...)
+		pkt = append(pkt, vl64(4)...)
+		pkt = append(pkt, str02("0.0")...)
+		pkt = append(pkt, str02("")...)
+		pkt = append(pkt, str02("")...)
+		pkt = append(pkt, vl64(1)...) // entityType = human
+		pkt = append(pkt, str02("std")...)
+		pkt = append(pkt, str02("std")...)
+		pkt = append(pkt, vl64(4)...)
+		pkt = append(pkt, vl64(0)...)
+		pkt = append(pkt, vl64(0)...)
+		pkt = append(pkt, vl64(0)...) // hasTitle = 0
+
+		// Entity 2: pet (entityType = 2, no infostand/title)
+		pkt = append(pkt, vl64(11)...)
+		pkt = append(pkt, vl64(2002)...)
+		pkt = append(pkt, str02("Fluffy")...)
+		pkt = append(pkt, str02("0 0 FFFFFF")...)
+		pkt = append(pkt, str02("m")...)
+		pkt = append(pkt, str02("")...)
+		pkt = append(pkt, vl64(5)...)
+		pkt = append(pkt, vl64(5)...)
+		pkt = append(pkt, str02("0.0")...)
+		pkt = append(pkt, str02("")...)
+		pkt = append(pkt, str02("")...)
+		pkt = append(pkt, vl64(2)...) // entityType = pet
+
+		// Entity 3: bot (entityType = 3, 1 VL64 interactionID)
+		pkt = append(pkt, vl64(12)...)
+		pkt = append(pkt, vl64(3003)...)
+		pkt = append(pkt, str02("Frank")...)
+		pkt = append(pkt, str02("hr-100-2")...)
+		pkt = append(pkt, str02("m")...)
+		pkt = append(pkt, str02("Welcome")...)
+		pkt = append(pkt, vl64(6)...)
+		pkt = append(pkt, vl64(6)...)
+		pkt = append(pkt, str02("0.0")...)
+		pkt = append(pkt, str02("")...)
+		pkt = append(pkt, str02("")...)
+		pkt = append(pkt, vl64(3)...) // entityType = bot
+		pkt = append(pkt, vl64(77)...) // interactionID
+
+		// Entity 4: human with suffix title (hasTitle=1, isPrefix=0, joinText=" ")
+		pkt = append(pkt, vl64(13)...)
+		pkt = append(pkt, vl64(4004)...)
+		pkt = append(pkt, str02("Bob")...)
+		pkt = append(pkt, str02("hr-100-3")...)
+		pkt = append(pkt, str02("m")...)
+		pkt = append(pkt, str02("yo")...)
+		pkt = append(pkt, vl64(7)...)
+		pkt = append(pkt, vl64(8)...)
+		pkt = append(pkt, str02("0.0")...)
+		pkt = append(pkt, str02("")...)
+		pkt = append(pkt, str02("VIP")...)
+		pkt = append(pkt, vl64(1)...) // entityType = human
+		pkt = append(pkt, str02("std")...)
+		pkt = append(pkt, str02("std")...)
+		pkt = append(pkt, vl64(2)...)
+		pkt = append(pkt, vl64(0)...)
+		pkt = append(pkt, vl64(0)...)
+		pkt = append(pkt, vl64(1)...) // hasTitle = 1
+		pkt = append(pkt, str02("vip_tag")...)
+		pkt = append(pkt, str02("VIP")...)
+		pkt = append(pkt, vl64(0)...) // isPrefix = 0 (suffix!)
+		pkt = append(pkt, str02(" ")...) // joinText
+
+		// Trailing petLinks=0, clientSurfaces=0
+		pkt = append(pkt, vl64(0)...)
+		pkt = append(pkt, vl64(0)...)
+
+		users, err := ParseUsers28(pkt)
+		if err != nil {
+			t.Fatalf("ParseUsers28 error: %v", err)
+		}
+		if len(users) != 2 {
+			t.Fatalf("got %d human users, want 2 (Alice and Bob): %+v", len(users), users)
+		}
+		if users[0].Username != "Alice" || users[0].ChatID != 10 || users[0].TradeID != 1001 {
+			t.Errorf("user[0] = %+v, want Alice chat=10 trade=1001", users[0])
+		}
+		if users[1].Username != "Bob" || users[1].ChatID != 13 || users[1].TradeID != 4004 {
+			t.Errorf("user[1] = %+v, want Bob chat=13 trade=4004", users[1])
+		}
+	})
 }

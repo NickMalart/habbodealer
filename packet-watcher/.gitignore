@@ -1,0 +1,5 @@
+# Keep the hand-written UI and reproducible Go module metadata visible.
+# Workspace-wide rules otherwise ignore these paths for every application.
+!frontend/dist/
+!frontend/dist/**
+!go.sum

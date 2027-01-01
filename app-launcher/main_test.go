@@ -22,3 +22,23 @@ func TestReadDatabaseURLFromConfig(t *testing.T) {
 		t.Fatalf("readDatabaseURL returned %q, want %q", got, "postgresql://example/db")
 	}
 }
+
+func TestPacketWatcherBuildTarget(t *testing.T) {
+	for _, target := range knownBuildTargets() {
+		if target.ID != "packet-watcher" {
+			continue
+		}
+		if target.Name != "Packet Watcher" {
+			t.Fatalf("unexpected launcher name: %q", target.Name)
+		}
+		if target.SrcDir != "packet-watcher" {
+			t.Fatalf("unexpected source directory: %q", target.SrcDir)
+		}
+		wantExe := filepath.Join("packet-watcher", "build", "bin", "packet-watcher.exe")
+		if target.OutExe != wantExe {
+			t.Fatalf("executable path = %q, want %q", target.OutExe, wantExe)
+		}
+		return
+	}
+	t.Fatal("Packet Watcher is missing from the app launcher targets")
+}
