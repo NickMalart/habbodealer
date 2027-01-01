@@ -43,6 +43,7 @@ type TourState struct {
 	DiscoveryTotal   int        `json:"discoveryTotal"`
 	DiscoveryFound   int        `json:"discoveryFound"`
 	DiscoveryLabel   string     `json:"discoveryLabel"`
+	IDScanStart      int        `json:"idScanStart"`
 	IDScanCursor     int        `json:"idScanCursor"`
 }
 
@@ -69,10 +70,16 @@ func (a *App) initRoomTour() {
 
 	if b, err := os.ReadFile(cursorPath); err == nil {
 		var cur struct {
-			LastID int `json:"lastId"`
+			StartID int `json:"startId"`
+			LastID  int `json:"lastId"`
 		}
 		if json.Unmarshal(b, &cur) == nil && cur.LastID > 0 {
 			a.mu.Lock()
+			if cur.StartID > 0 {
+				a.idScanStart = cur.StartID
+			} else {
+				a.idScanStart = 1
+			}
 			a.idScanCursor = cur.LastID
 			a.mu.Unlock()
 		}
@@ -470,6 +477,7 @@ func (a *App) GetTourState() TourState {
 		DiscoveryTotal:   a.discoveryTotal,
 		DiscoveryFound:   a.discoveryFound,
 		DiscoveryLabel:   a.discoveryLabel,
+		IDScanStart:      a.idScanStart,
 		IDScanCursor:     a.idScanCursor,
 	}
 }
@@ -508,12 +516,32 @@ func (a *App) SearchMarketRooms(keywords string) error {
 	return nil
 }
 
-// StopRoomDiscovery cancels any in-progress Deep Sweep, Owner Crawl, or Room ID Range scan.
+// resetRoomTransitionStateLocked cancels any pending room-entry fallback or
+// background probe suppression so normal room joining works immediately after Stop.
+func (a *App) resetRoomTransitionStateLocked() {
+	a.pendingGotoGen++
+	a.pendingGotoRoomID = 0
+	a.lastGoRoomID = 0
+	a.tourEntryDenied = false
+	a.probedFlatIDs = make(map[int]time.Time)
+	a.pendingOpenRoomID = 0
+	a.pendingOpenStallID = 0
+}
+
+// StopRoomDiscovery cancels any in-progress Deep Sweep, Owner Crawl, or Room ID Range scan
+// and resets all room-transition/probe suppression state cleanly.
 func (a *App) StopRoomDiscovery() {
 	a.mu.Lock()
 	a.discoveryGen++
 	a.discoveryRunning = false
+	startID := a.idScanStart
+	lastID := a.idScanCursor
+	a.resetRoomTransitionStateLocked()
 	a.mu.Unlock()
+	a.StopStallScan()
+	if lastID > 0 {
+		a.saveIDScanCursorAsync(startID, lastID)
+	}
 }
 
 // DeepSearchRooms runs a comprehensive Navigator sweep (Popular, Favorites, Own, Recommended,
@@ -813,17 +841,21 @@ func (a *App) visitAndScanSingleTourRoom(room TourRoom, isCancelled func() bool,
 	return !isCancelled()
 }
 
-func (a *App) saveIDScanCursorAsync(id int) {
+func (a *App) saveIDScanCursorAsync(startID int, lastID int) {
 	a.mu.RLock()
 	path := a.idScanCursorPath
 	a.mu.RUnlock()
-	if path == "" || id <= 0 {
+	if path == "" || lastID <= 0 {
 		return
+	}
+	if startID <= 0 {
+		startID = 1
 	}
 	go func() {
 		if b, err := json.Marshal(struct {
-			LastID int `json:"lastId"`
-		}{LastID: id}); err == nil {
+			StartID int `json:"startId"`
+			LastID  int `json:"lastId"`
+		}{StartID: startID, LastID: lastID}); err == nil {
 			_ = os.WriteFile(path, b, 0600)
 		}
 	}()
@@ -869,6 +901,7 @@ func (a *App) ScanRoomIDRange(startID int, endID int, visitNew bool) (int, error
 	a.discoveryTotal = total
 	a.discoveryFound = 0
 	a.discoveryLabel = baseLabel
+	a.idScanStart = startID
 	if a.probedFlatIDs == nil {
 		a.probedFlatIDs = make(map[int]time.Time)
 	}
@@ -879,12 +912,13 @@ func (a *App) ScanRoomIDRange(startID int, endID int, visitNew bool) (int, error
 		lastProbed := startID - 1
 		defer func() {
 			if lastProbed > 0 {
-				a.saveIDScanCursorAsync(lastProbed)
+				a.saveIDScanCursorAsync(startID, lastProbed)
 			}
 			a.mu.Lock()
 			if a.discoveryGen == gen {
 				a.discoveryRunning = false
 				a.discoveryLabel = baseLabel
+				a.probedFlatIDs = make(map[int]time.Time)
 			}
 			a.mu.Unlock()
 		}()
@@ -922,7 +956,7 @@ func (a *App) ScanRoomIDRange(startID int, endID int, visitNew bool) (int, error
 			}
 			a.mu.Unlock()
 			if id%10 == 0 {
-				a.saveIDScanCursorAsync(id)
+				a.saveIDScanCursorAsync(startID, id)
 			}
 			time.Sleep(280 * time.Millisecond)
 
@@ -1027,6 +1061,7 @@ func (a *App) StopAutoTour() {
 	a.tourGen++
 	a.tourRunning = false
 	a.tourStatusText = "Tour stopped"
+	a.resetRoomTransitionStateLocked()
 	a.mu.Unlock()
 	a.StopStallScan()
 }

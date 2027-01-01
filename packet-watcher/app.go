@@ -110,6 +110,7 @@ type App struct {
 	tourSavePending        bool
 	furniSavePending       bool
 	idScanCursorPath       string
+	idScanStart            int
 	idScanCursor           int
 	activity               ActivityState
 	tasks                  TasksState

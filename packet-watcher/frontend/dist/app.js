@@ -1884,14 +1884,20 @@ function renderTour() {
   if (ui.tourDiscoveryStatus) {
     if (discRunning) {
       ui.tourDiscoveryStatus.hidden = false;
-      const curNote = t.idScanCursor > 0 ? ` • at #${t.idScanCursor}` : "";
+      const rangeNote = t.idScanStart > 0 && t.idScanCursor > 0
+        ? ` • #${t.idScanStart} → #${t.idScanCursor}`
+        : (t.idScanCursor > 0 ? ` • at #${t.idScanCursor}` : "");
       const prog = t.discoveryTotal > 0 ? `${t.discoveryDone || 0}/${t.discoveryTotal}` : `${t.discoveryDone || 0} checked`;
-      ui.tourDiscoveryStatus.textContent = `${t.discoveryLabel || "Scanning"}: ${prog}${curNote} (+${t.discoveryFound || 0} new)`;
+      ui.tourDiscoveryStatus.textContent = `${t.discoveryLabel || "Scanning"}: ${prog}${rangeNote} (+${t.discoveryFound || 0} new)`;
+    } else if (t.idScanCursor > 0) {
+      ui.tourDiscoveryStatus.hidden = false;
+      const startedAt = t.idScanStart > 0 ? `#${t.idScanStart}` : "#1";
+      const foundTxt = t.discoveryDone > 0 ? ` (+${t.discoveryFound || 0} new)` : "";
+      ui.tourDiscoveryStatus.textContent = `Last ID scan: started ${startedAt} → stopped at #${t.idScanCursor} (next: #${t.idScanCursor + 1})${foundTxt}`;
     } else if (t.discoveryDone > 0) {
       ui.tourDiscoveryStatus.hidden = false;
-      const curNote = t.idScanCursor > 0 ? ` • stopped at #${t.idScanCursor}` : "";
       const prog = t.discoveryTotal > 0 ? `${t.discoveryDone}/${t.discoveryTotal}` : `${t.discoveryDone} checked`;
-      ui.tourDiscoveryStatus.textContent = `${t.discoveryLabel || "Done"}: ${prog}${curNote} (+${t.discoveryFound || 0} new)`;
+      ui.tourDiscoveryStatus.textContent = `${t.discoveryLabel || "Done"}: ${prog} (+${t.discoveryFound || 0} new)`;
     } else {
       ui.tourDiscoveryStatus.hidden = true;
     }

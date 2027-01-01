@@ -2767,6 +2767,9 @@ func (a *App) GoToRoom(roomID int) error {
 		return fmt.Errorf("invalid room ID: %d", roomID)
 	}
 	a.mu.Lock()
+	if a.probedFlatIDs != nil {
+		delete(a.probedFlatIDs, roomID)
+	}
 	a.lastGoRoomID = roomID
 	a.lastGoRoomAt = time.Now()
 	a.pendingGotoRoomID = roomID
