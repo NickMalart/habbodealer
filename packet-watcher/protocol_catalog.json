@@ -1,6 +1,17 @@
 {
-  "source": "tests/unpacked-runtime/scripts.bin (HLSI v1)",
+  "source": "tests/unpacked-runtime/scripts.bin (HLSI v1 AST)",
   "incomingByHeader": {
+    "0": {
+      "header": 0,
+      "name": "HANDLEHELLO",
+      "handler": "handleHello",
+      "scripts": [
+        "hh_entry/Login Handler Class",
+        "hh_entry_init/Login Handler Class"
+      ],
+      "summary": "Handle hello",
+      "reads": []
+    },
     "1": {
       "header": 1,
       "name": "OK",
@@ -13,6 +24,22 @@
       "summary": "Ok",
       "reads": [
         "string"
+      ],
+      "aliases": [
+        {
+          "name": "HANDLESECRETKEY",
+          "handler": "handleSecretKey",
+          "scripts": [
+            "hh_entry/Login Handler Class"
+          ]
+        },
+        {
+          "name": "HANDLESERVERSECRETKEY",
+          "handler": "handleServerSecretKey",
+          "scripts": [
+            "hh_entry_init/Login Handler Class"
+          ]
+        }
       ]
     },
     "2": {
@@ -45,6 +72,42 @@
       "reads": [
         "vl64_int",
         "vl64_int",
+        "vl64_int"
+      ],
+      "aliases": [
+        {
+          "name": "LOGIN_OK",
+          "handler": "handle_login_ok",
+          "scripts": [
+            "hh_registrat/Registration Handler Class"
+          ]
+        },
+        {
+          "name": "HANDLELOGINOK",
+          "handler": "handleLoginOK",
+          "scripts": [
+            "hh_entry/Login Handler Class",
+            "hh_entry_init/Login Handler Class"
+          ]
+        },
+        {
+          "name": "HANDLEOK",
+          "handler": "handleOk",
+          "scripts": [
+            "hh_friend_list/Friend List Handler Class"
+          ]
+        }
+      ]
+    },
+    "4": {
+      "header": 4,
+      "name": "FILM",
+      "handler": "handle_film",
+      "scripts": [
+        "hh_photo/Photo Handler Class"
+      ],
+      "summary": "Film",
+      "reads": [
         "vl64_int"
       ]
     },
@@ -128,6 +191,18 @@
       "summary": "Availablesets",
       "reads": []
     },
+    "10": {
+      "header": 10,
+      "name": "MUS_TICKET",
+      "handler": "handle_mus_ticket",
+      "scripts": [
+        "hh_photo/Photo Handler Class"
+      ],
+      "summary": "Mus ticket",
+      "reads": [
+        "string"
+      ]
+    },
     "11": {
       "header": 11,
       "name": "CORE_CURRENCY_BALANCES",
@@ -160,6 +235,15 @@
         "vl64_int",
         "vl64_int",
         "vl64_int"
+      ],
+      "aliases": [
+        {
+          "name": "HANDLEFRIENDLISTINIT",
+          "handler": "handleFriendListInit",
+          "scripts": [
+            "hh_friend_list/Friend List Handler Class"
+          ]
+        }
       ]
     },
     "13": {
@@ -173,6 +257,15 @@
       "summary": "Console update",
       "reads": [
         "vl64_int"
+      ],
+      "aliases": [
+        {
+          "name": "HANDLEFRIENDLISTUPDATE",
+          "handler": "handleFriendListUpdate",
+          "scripts": [
+            "hh_friend_list/Friend List Handler Class"
+          ]
+        }
       ]
     },
     "16": {
@@ -214,7 +307,16 @@
         "hh_entry_init/Login Handler Class"
       ],
       "summary": "Handle one time password",
-      "reads": []
+      "reads": [],
+      "aliases": [
+        {
+          "name": "HANDLENOLOGINPERMISSION",
+          "handler": "handleNoLoginPermission",
+          "scripts": [
+            "hh_entry_init/Login Handler Class"
+          ]
+        }
+      ]
     },
     "24": {
       "header": 24,
@@ -288,6 +390,16 @@
         "vl64_int",
         "vl64_int",
         "vl64_int"
+      ],
+      "aliases": [
+        {
+          "name": "USERS",
+          "handler": "handle_msgstruct_users",
+          "scripts": [
+            "hh_gamesys/Gamesystem Messagehandler Class",
+            "hh_ig_gamesys/Gamesystem Messagehandler Class"
+          ]
+        }
       ]
     },
     "29": {
@@ -303,26 +415,44 @@
     "30": {
       "header": 30,
       "name": "OBJECTS",
-      "handler": "handle_OBJECTS",
+      "handler": "handle_msgstruct_objects",
       "scripts": [
         "hh_gamesys/Gamesystem Messagehandler Class",
         "hh_ig_gamesys/Gamesystem Messagehandler Class",
         "hh_room/Room Handler Class"
       ],
       "summary": "Objects",
-      "reads": []
+      "reads": [],
+      "aliases": [
+        {
+          "name": "OBJECTS",
+          "handler": "handle_OBJECTS",
+          "scripts": [
+            "hh_room/Room Handler Class"
+          ]
+        }
+      ]
     },
     "31": {
       "header": 31,
       "name": "HEIGHTMAP",
-      "handler": "handle_heightmap",
+      "handler": "handle_msgstruct_heightmap",
       "scripts": [
         "hh_gamesys/Gamesystem Messagehandler Class",
         "hh_ig_gamesys/Gamesystem Messagehandler Class",
         "hh_room/Room Handler Class"
       ],
       "summary": "Heightmap",
-      "reads": []
+      "reads": [],
+      "aliases": [
+        {
+          "name": "HEIGHTMAP",
+          "handler": "handle_heightmap",
+          "scripts": [
+            "hh_room/Room Handler Class"
+          ]
+        }
+      ]
     },
     "32": {
       "header": 32,
@@ -343,12 +473,29 @@
       "scripts": [
         "hh_entry/Login Handler Class",
         "hh_entry_init/Login Handler Class",
+        "hh_kiosk_room/RoomKiosk Handler Class",
         "hh_navigator/Navigator Handler Class",
         "hh_room/Room Handler Class"
       ],
       "summary": "Error",
       "reads": [
         "vl64_int"
+      ],
+      "aliases": [
+        {
+          "name": "HANDLEERROR",
+          "handler": "handleError",
+          "scripts": [
+            "hh_entry_init/Login Handler Class"
+          ]
+        },
+        {
+          "name": "HANDLEERR",
+          "handler": "handleErr",
+          "scripts": [
+            "hh_entry/Login Handler Class"
+          ]
+        }
       ]
     },
     "34": {
@@ -389,12 +536,29 @@
       "name": "NAMEAPPROVED",
       "handler": "handle_nameapproved",
       "scripts": [
+        "hh_cat_code/Catalogue Component Class",
         "hh_cat_code/Catalogue pets Class",
         "hh_registrat/Registration Handler Class"
       ],
       "summary": "Nameapproved",
       "reads": [
         "vl64_int"
+      ],
+      "aliases": [
+        {
+          "name": "APPROVENAMEREPLY",
+          "handler": "handle_approvenamereply",
+          "scripts": [
+            "hh_registrat/Registration Handler Class"
+          ]
+        },
+        {
+          "name": "HANDLEPETNAMEAPPROVED",
+          "handler": "handlePetNameApproved",
+          "scripts": [
+            "hh_cat_code/Catalogue Component Class"
+          ]
+        }
       ]
     },
     "37": {
@@ -511,6 +675,15 @@
         "string",
         "string",
         "string"
+      ],
+      "aliases": [
+        {
+          "name": "HANDLEREGISTRATIONOK",
+          "handler": "handleRegistrationOK",
+          "scripts": [
+            "hh_entry/Login Handler Class"
+          ]
+        }
       ]
     },
     "52": {
@@ -592,6 +765,16 @@
       "summary": "Noflats",
       "reads": []
     },
+    "59": {
+      "header": 59,
+      "name": "FLATCREATED",
+      "handler": "handle_flatcreated",
+      "scripts": [
+        "hh_kiosk_room/RoomKiosk Handler Class"
+      ],
+      "summary": "Flatcreated",
+      "reads": []
+    },
     "61": {
       "header": 61,
       "name": "FAVOURITEROOMRESULTS",
@@ -652,7 +835,16 @@
         "hh_farming/Farming Handler Class"
       ],
       "summary": "Purchase error",
-      "reads": []
+      "reads": [],
+      "aliases": [
+        {
+          "name": "PURCHASE_REFUSED",
+          "handler": "handle_purchase_refused",
+          "scripts": [
+            "hh_farming/Farming Handler Class"
+          ]
+        }
+      ]
     },
     "67": {
       "header": 67,
@@ -674,7 +866,16 @@
         "hh_farming/Farming Handler Class"
       ],
       "summary": "Purchase nobalance",
-      "reads": []
+      "reads": [],
+      "aliases": [
+        {
+          "name": "PURCHASE_REFUSED",
+          "handler": "handle_purchase_refused",
+          "scripts": [
+            "hh_farming/Farming Handler Class"
+          ]
+        }
+      ]
     },
     "69": {
       "header": 69,
@@ -708,27 +909,47 @@
     },
     "72": {
       "header": 72,
-      "name": "TICKETS",
-      "handler": "handle_tickets",
+      "name": "NUMTICKETS",
+      "handler": "handle_msgstruct_numtickets",
       "scripts": [
         "hh_gamesys/Gamesystem Messagehandler Class",
         "hh_ig_gamesys/Gamesystem Messagehandler Class",
         "hh_purse/Purse Handler Class"
       ],
-      "summary": "Tickets",
-      "reads": []
+      "summary": "Numtickets",
+      "reads": [
+        "vl64_int"
+      ],
+      "aliases": [
+        {
+          "name": "TICKETS",
+          "handler": "handle_tickets",
+          "scripts": [
+            "hh_purse/Purse Handler Class"
+          ]
+        }
+      ]
     },
     "73": {
       "header": 73,
       "name": "NOTICKETS",
-      "handler": "handle_notickets",
+      "handler": "handle_msgstruct_notickets",
       "scripts": [
         "hh_gamesys/Gamesystem Messagehandler Class",
         "hh_ig_gamesys/Gamesystem Messagehandler Class",
         "hh_purse/Purse Handler Class"
       ],
       "summary": "Notickets",
-      "reads": []
+      "reads": [],
+      "aliases": [
+        {
+          "name": "NOTICKETS",
+          "handler": "handle_notickets",
+          "scripts": [
+            "hh_purse/Purse Handler Class"
+          ]
+        }
+      ]
     },
     "74": {
       "header": 74,
@@ -926,7 +1147,16 @@
         "hh_room_terrace/Mountain Handler Class"
       ],
       "summary": "Openuimakoppi",
-      "reads": []
+      "reads": [],
+      "aliases": [
+        {
+          "name": "OPEN_UIMAKOPPI",
+          "handler": "handle_open_uimakoppi",
+          "scripts": [
+            "hh_room_terrace/Mountain Handler Class"
+          ]
+        }
+      ]
     },
     "97": {
       "header": 97,
@@ -937,7 +1167,16 @@
         "hh_room_terrace/Mountain Handler Class"
       ],
       "summary": "Closeuimakoppi",
-      "reads": []
+      "reads": [],
+      "aliases": [
+        {
+          "name": "CLOSE_UIMAKOPPI",
+          "handler": "handle_close_uimakoppi",
+          "scripts": [
+            "hh_room_terrace/Mountain Handler Class"
+          ]
+        }
+      ]
     },
     "98": {
       "header": 98,
@@ -1198,15 +1437,26 @@
     },
     "124": {
       "header": 124,
-      "name": "TICKETSBUY",
-      "handler": "handle_ticketsbuy",
+      "name": "NUMTICKETS",
+      "handler": "handle_msgstruct_numtickets",
       "scripts": [
         "hh_gamesys/Gamesystem Messagehandler Class",
         "hh_ig_gamesys/Gamesystem Messagehandler Class",
         "hh_purse/Purse Handler Class"
       ],
-      "summary": "Ticketsbuy",
-      "reads": []
+      "summary": "Numtickets",
+      "reads": [
+        "vl64_int"
+      ],
+      "aliases": [
+        {
+          "name": "TICKETSBUY",
+          "handler": "handle_ticketsbuy",
+          "scripts": [
+            "hh_purse/Purse Handler Class"
+          ]
+        }
+      ]
     },
     "125": {
       "header": 125,
@@ -1244,6 +1494,7 @@
       "handler": "handle_memberinfo",
       "scripts": [
         "hh_cat_code/Holofriend Finder Class",
+        "hh_dev/CPeeloView",
         "hh_messenger/Messenger Handler Class"
       ],
       "summary": "Memberinfo",
@@ -1258,6 +1509,15 @@
         "string",
         "string",
         "string"
+      ],
+      "aliases": [
+        {
+          "name": "SETINFO",
+          "handler": "setInfo",
+          "scripts": [
+            "hh_dev/CPeeloView"
+          ]
+        }
       ]
     },
     "129": {
@@ -1305,7 +1565,16 @@
         "hh_messenger/Messenger Handler Class"
       ],
       "summary": "Buddy request",
-      "reads": []
+      "reads": [],
+      "aliases": [
+        {
+          "name": "HANDLEFRIENDREQUEST",
+          "handler": "handleFriendRequest",
+          "scripts": [
+            "hh_friend_list/Friend List Handler Class"
+          ]
+        }
+      ]
     },
     "133": {
       "header": 133,
@@ -1350,14 +1619,23 @@
     "139": {
       "header": 139,
       "name": "HANDLESYSTEMBROADCAST",
-      "handler": "handleSystembroadcast",
+      "handler": "handleSystemBroadcast",
       "scripts": [
         "hh_entry/Login Handler Class",
         "hh_entry_init/Login Handler Class"
       ],
-      "summary": "Handle systembroadcast",
+      "summary": "Handle system broadcast",
       "reads": [
         "string"
+      ],
+      "aliases": [
+        {
+          "name": "HANDLESYSTEMBROADCAST",
+          "handler": "handleSystembroadcast",
+          "scripts": [
+            "hh_entry/Login Handler Class"
+          ]
+        }
       ]
     },
     "140": {
@@ -1384,7 +1662,16 @@
         "hh_entry_init/Login Handler Class"
       ],
       "summary": "Handle checksum",
-      "reads": []
+      "reads": [],
+      "aliases": [
+        {
+          "name": "HANDLECHECKSUM",
+          "handler": "handleCheckSum",
+          "scripts": [
+            "hh_entry_init/Login Handler Class"
+          ]
+        }
+      ]
     },
     "142": {
       "header": 142,
@@ -1543,6 +1830,16 @@
         "hh_registrat/Registration Handler Class"
       ],
       "summary": "Acr",
+      "reads": []
+    },
+    "166": {
+      "header": 166,
+      "name": "UPDATESTATS",
+      "handler": "updateStats",
+      "scripts": [
+        "hh_shared/Statistics Broker Class"
+      ],
+      "summary": "Update stats",
       "reads": []
     },
     "167": {
@@ -1717,6 +2014,15 @@
       "summary": "Parent email required",
       "reads": [
         "vl64_int"
+      ],
+      "aliases": [
+        {
+          "name": "CUSTOM_FILTER_RESULT",
+          "handler": "handle_custom_filter_result",
+          "scripts": [
+            "hh_room/Room Handler Class"
+          ]
+        }
       ]
     },
     "218": {
@@ -1903,13 +2209,20 @@
     "231": {
       "header": 231,
       "name": "LOUNGEINFO",
-      "handler": "loungeinfo",
+      "handler": "handle_msgstruct_loungeinfo",
       "scripts": [
         "hh_gamesys/Gamesystem Messagehandler Class",
         "hh_ig_gamesys/Gamesystem Messagehandler Class"
       ],
       "summary": "Loungeinfo",
-      "reads": []
+      "reads": [
+        "vl64_int",
+        "string",
+        "string",
+        "string",
+        "vl64_int",
+        "vl64_int"
+      ]
     },
     "232": {
       "header": 232,
@@ -1936,101 +2249,143 @@
     "234": {
       "header": 234,
       "name": "INSTANCENOTAVAILABLE",
-      "handler": "instancenotavailable",
+      "handler": "handle_msgstruct_instancenotavailable",
       "scripts": [
         "hh_gamesys/Gamesystem Messagehandler Class",
         "hh_ig_gamesys/Gamesystem Messagehandler Class"
       ],
       "summary": "Instancenotavailable",
-      "reads": []
+      "reads": [
+        "vl64_int"
+      ]
     },
     "235": {
       "header": 235,
       "name": "GAMEPARAMETERS",
-      "handler": "gameparameters",
+      "handler": "handle_msgstruct_gameparameters",
       "scripts": [
         "hh_gamesys/Gamesystem Messagehandler Class",
         "hh_ig_gamesys/Gamesystem Messagehandler Class"
       ],
       "summary": "Gameparameters",
-      "reads": []
+      "reads": [
+        "vl64_int",
+        "string",
+        "vl64_int",
+        "vl64_int",
+        "vl64_int",
+        "vl64_int",
+        "vl64_int",
+        "vl64_int",
+        "vl64_int",
+        "string",
+        "vl64_int"
+      ]
     },
     "236": {
       "header": 236,
       "name": "CREATEFAILED",
-      "handler": "createfailed",
+      "handler": "handle_msgstruct_createfailed",
       "scripts": [
         "hh_gamesys/Gamesystem Messagehandler Class",
         "hh_ig_gamesys/Gamesystem Messagehandler Class"
       ],
       "summary": "Createfailed",
-      "reads": []
+      "reads": [
+        "vl64_int",
+        "string"
+      ]
     },
     "237": {
       "header": 237,
       "name": "GAMEDELETED",
-      "handler": "gamedeleted",
+      "handler": "handle_msgstruct_gamedeleted",
       "scripts": [
         "hh_gamesys/Gamesystem Messagehandler Class",
         "hh_ig_gamesys/Gamesystem Messagehandler Class"
       ],
       "summary": "Gamedeleted",
-      "reads": []
+      "reads": [
+        "vl64_int"
+      ]
     },
     "238": {
       "header": 238,
       "name": "JOINPARAMETERS",
-      "handler": "joinparameters",
+      "handler": "handle_msgstruct_joinparameters",
       "scripts": [
         "hh_gamesys/Gamesystem Messagehandler Class",
         "hh_ig_gamesys/Gamesystem Messagehandler Class"
       ],
       "summary": "Joinparameters",
-      "reads": []
+      "reads": [
+        "vl64_int",
+        "vl64_int",
+        "string",
+        "vl64_int",
+        "vl64_int",
+        "vl64_int",
+        "vl64_int",
+        "vl64_int",
+        "vl64_int",
+        "string",
+        "vl64_int"
+      ]
     },
     "239": {
       "header": 239,
       "name": "JOINFAILED",
-      "handler": "joinfailed",
+      "handler": "handle_msgstruct_joinfailed",
       "scripts": [
         "hh_gamesys/Gamesystem Messagehandler Class",
         "hh_ig_gamesys/Gamesystem Messagehandler Class"
       ],
       "summary": "Joinfailed",
-      "reads": []
+      "reads": [
+        "vl64_int",
+        "string"
+      ]
     },
     "240": {
       "header": 240,
       "name": "WATCHFAILED",
-      "handler": "watchfailed",
+      "handler": "handle_msgstruct_watchfailed",
       "scripts": [
         "hh_gamesys/Gamesystem Messagehandler Class",
         "hh_ig_gamesys/Gamesystem Messagehandler Class"
       ],
       "summary": "Watchfailed",
-      "reads": []
+      "reads": [
+        "vl64_int",
+        "vl64_int"
+      ]
     },
     "241": {
       "header": 241,
       "name": "GAMELOCATION",
-      "handler": "gamelocation",
+      "handler": "handle_msgstruct_gamelocation",
       "scripts": [
         "hh_gamesys/Gamesystem Messagehandler Class",
         "hh_ig_gamesys/Gamesystem Messagehandler Class"
       ],
       "summary": "Gamelocation",
-      "reads": []
+      "reads": [
+        "vl64_int",
+        "vl64_int"
+      ]
     },
     "242": {
       "header": 242,
       "name": "STARTFAILED",
-      "handler": "startfailed",
+      "handler": "handle_msgstruct_startfailed",
       "scripts": [
         "hh_gamesys/Gamesystem Messagehandler Class",
         "hh_ig_gamesys/Gamesystem Messagehandler Class"
       ],
       "summary": "Startfailed",
-      "reads": []
+      "reads": [
+        "vl64_int"
+      ]
     },
     "243": {
       "header": 243,
@@ -2057,13 +2412,15 @@
     "245": {
       "header": 245,
       "name": "PLAYERREJOINED",
-      "handler": "playerrejoined",
+      "handler": "handle_msgstruct_playerrejoined",
       "scripts": [
         "hh_gamesys/Gamesystem Messagehandler Class",
         "hh_ig_gamesys/Gamesystem Messagehandler Class"
       ],
       "summary": "Playerrejoined",
-      "reads": []
+      "reads": [
+        "vl64_int"
+      ]
     },
     "247": {
       "header": 247,
@@ -2112,7 +2469,7 @@
     "251": {
       "header": 251,
       "name": "IDLEWARNING",
-      "handler": "idlewarning",
+      "handler": "handle_msgstruct_idlewarning",
       "scripts": [
         "hh_gamesys/Gamesystem Messagehandler Class",
         "hh_ig_gamesys/Gamesystem Messagehandler Class"
@@ -2123,24 +2480,35 @@
     "252": {
       "header": 252,
       "name": "SKILLLEVELCHANGED",
-      "handler": "skilllevelchanged",
+      "handler": "handle_msgstruct_skilllevelchanged",
       "scripts": [
         "hh_gamesys/Gamesystem Messagehandler Class",
         "hh_ig_gamesys/Gamesystem Messagehandler Class"
       ],
       "summary": "Skilllevelchanged",
-      "reads": []
+      "reads": [
+        "string"
+      ]
     },
     "253": {
       "header": 253,
       "name": "GAMEQUEUE",
-      "handler": "gamequeue",
+      "handler": "handle_msgstruct_gamequeue",
       "scripts": [
         "hh_gamesys/Gamesystem Messagehandler Class",
         "hh_ig_gamesys/Gamesystem Messagehandler Class"
       ],
       "summary": "Gamequeue",
-      "reads": []
+      "reads": [],
+      "aliases": [
+        {
+          "name": "GAMEINIT",
+          "handler": "gameinit",
+          "scripts": [
+            "hh_ig_gamesys/Gamesystem Messagehandler Class"
+          ]
+        }
+      ]
     },
     "254": {
       "header": 254,
@@ -2161,7 +2529,16 @@
         "hh_room/Room Handler Class"
       ],
       "summary": "Youarenotspectator",
-      "reads": []
+      "reads": [],
+      "aliases": [
+        {
+          "name": "LEVELEDITORNOTIFICATION",
+          "handler": "leveleditornotification",
+          "scripts": [
+            "hh_ig_gamesys/Gamesystem Messagehandler Class"
+          ]
+        }
+      ]
     },
     "257": {
       "header": 257,
@@ -2187,6 +2564,23 @@
         "vl64_int",
         "string",
         "vl64_int"
+      ],
+      "aliases": [
+        {
+          "name": "HANDLESESSIONPARAMETERS",
+          "handler": "handleSessionParameters",
+          "scripts": [
+            "hh_entry/Login Handler Class",
+            "hh_entry_init/Login Handler Class"
+          ]
+        },
+        {
+          "name": "HANDLESESSIONREADY",
+          "handler": "handleSessionReady",
+          "scripts": [
+            "hh_entry/Password Reset Class"
+          ]
+        }
       ]
     },
     "258": {
@@ -2222,15 +2616,46 @@
     },
     "260": {
       "header": 260,
-      "name": "MESSENGER_ERROR",
-      "handler": "handle_messenger_error",
+      "name": "AVAILABLE_EXTERIORS",
+      "handler": "handle_available_exteriors",
       "scripts": [
         "hh_friend_list/Friend List Handler Class",
+        "hh_kiosk_room/RoomKiosk Handler Class",
         "hh_messenger/Messenger Handler Class"
       ],
-      "summary": "Messenger error",
+      "summary": "Available exteriors",
       "reads": [
         "vl64_int",
+        "string"
+      ],
+      "aliases": [
+        {
+          "name": "MESSENGER_ERROR",
+          "handler": "handle_messenger_error",
+          "scripts": [
+            "hh_messenger/Messenger Handler Class"
+          ]
+        },
+        {
+          "name": "HANDLEERROR",
+          "handler": "handleError",
+          "scripts": [
+            "hh_friend_list/Friend List Handler Class"
+          ]
+        }
+      ]
+    },
+    "261": {
+      "header": 261,
+      "name": "SHOP_EXTERIORS",
+      "handler": "handle_shop_exteriors",
+      "scripts": [
+        "hh_kiosk_room/RoomKiosk Handler Class"
+      ],
+      "summary": "Shop exteriors",
+      "reads": [
+        "vl64_int",
+        "string",
         "vl64_int",
         "vl64_int"
       ]
@@ -2428,6 +2853,15 @@
         "string",
         "string",
         "string"
+      ],
+      "aliases": [
+        {
+          "name": "HANDLEHOTELLOGOUT",
+          "handler": "handleHotelLogout",
+          "scripts": [
+            "hh_entry_init/Login Handler Class"
+          ]
+        }
       ]
     },
     "288": {
@@ -2466,6 +2900,15 @@
       "summary": "Age verification result",
       "reads": [
         "vl64_int"
+      ],
+      "aliases": [
+        {
+          "name": "HANDLEAVAILABILITYSTATUS",
+          "handler": "handleAvailabilityStatus",
+          "scripts": [
+            "hh_entry_init/Opening Hours Handler Class"
+          ]
+        }
       ]
     },
     "291": {
@@ -2483,6 +2926,15 @@
         "vl64_int",
         "string",
         "vl64_int"
+      ],
+      "aliases": [
+        {
+          "name": "HANDLEINFOHOTELCLOSING",
+          "handler": "handleInfoHotelClosing",
+          "scripts": [
+            "hh_entry_init/Opening Hours Handler Class"
+          ]
+        }
       ]
     },
     "292": {
@@ -2724,6 +3176,15 @@
         "vl64_int",
         "string",
         "string"
+      ],
+      "aliases": [
+        {
+          "name": "CONFIRM_RECYCLING_RESULT",
+          "handler": "handle_confirm_recycling_result",
+          "scripts": [
+            "hh_recycler/Recycler Handler Class"
+          ]
+        }
       ]
     },
     "308": {
@@ -2737,6 +3198,15 @@
       "summary": "Handle account preferences",
       "reads": [
         "vl64_int"
+      ],
+      "aliases": [
+        {
+          "name": "HANDLESOUNDSETTING",
+          "handler": "handleSoundSetting",
+          "scripts": [
+            "hh_entry_init/Login Handler Class"
+          ]
+        }
       ]
     },
     "311": {
@@ -2754,6 +3224,21 @@
         "string",
         "vl64_int",
         "string",
+        "vl64_int",
+        "vl64_int"
+      ]
+    },
+    "312": {
+      "header": 312,
+      "name": "CHANGESTATUS",
+      "handler": "changeStatus",
+      "scripts": [
+        "hh_room/OneWayDoor Manager Class",
+        "hh_room_utils/OneWayDoor Manager Class"
+      ],
+      "summary": "Change status",
+      "reads": [
+        "vl64_int",
         "vl64_int",
         "vl64_int"
       ]
@@ -2783,6 +3268,15 @@
       "reads": [
         "vl64_int",
         "vl64_int"
+      ],
+      "aliases": [
+        {
+          "name": "HANDLEFRIENDREQUESTLIST",
+          "handler": "handleFriendRequestList",
+          "scripts": [
+            "hh_friend_list/Friend List Handler Class"
+          ]
+        }
       ]
     },
     "315": {
@@ -2798,6 +3292,15 @@
         "vl64_int",
         "string",
         "vl64_int"
+      ],
+      "aliases": [
+        {
+          "name": "HANDLEFRIENDREQUESTRESULT",
+          "handler": "handleFriendRequestResult",
+          "scripts": [
+            "hh_friend_list/Friend List Handler Class"
+          ]
+        }
       ]
     },
     "316": {
@@ -2881,6 +3384,15 @@
       "summary": "Cfh sending response",
       "reads": [
         "vl64_int"
+      ],
+      "aliases": [
+        {
+          "name": "CFH_REPORT_STATUS",
+          "handler": "handle_cfh_report_status",
+          "scripts": [
+            "hh_shared/Hobba Handler Class"
+          ]
+        }
       ]
     },
     "322": {
@@ -3049,6 +3561,15 @@
       "summary": "Follow failed",
       "reads": [
         "vl64_int"
+      ],
+      "aliases": [
+        {
+          "name": "HANDLEFOLLOWFAILED",
+          "handler": "handleFollowFailed",
+          "scripts": [
+            "hh_friend_list/Friend List Handler Class"
+          ]
+        }
       ]
     },
     "351": {
@@ -3167,6 +3688,15 @@
       "summary": "Mypersistentmessage",
       "reads": [
         "string"
+      ],
+      "aliases": [
+        {
+          "name": "HANDLEMAILNOTIFICATION",
+          "handler": "handleMailNotification",
+          "scripts": [
+            "hh_friend_list/Friend List Handler Class"
+          ]
+        }
       ]
     },
     "364": {
@@ -3463,6 +3993,15 @@
         "vl64_int",
         "string",
         "vl64_int"
+      ],
+      "aliases": [
+        {
+          "name": "HANDLEGAMEENDING",
+          "handler": "handleGameEnding",
+          "scripts": [
+            "hh_ig/IG SnowCup Stands Class"
+          ]
+        }
       ]
     },
     "407": {
@@ -3641,6 +4180,15 @@
         "string",
         "vl64_int",
         "vl64_int"
+      ],
+      "aliases": [
+        {
+          "name": "HANDLEPOSSIBLEACHIEVEMENTS",
+          "handler": "handlePossibleAchievements",
+          "scripts": [
+            "hh_entry_init/Login Handler Class"
+          ]
+        }
       ]
     },
     "437": {
@@ -8834,6 +9382,214 @@
         "string"
       ]
     },
+    "3900": {
+      "header": 3900,
+      "name": "HANDLELIST",
+      "handler": "handleList",
+      "scripts": [
+        "hh_room/Npc Quest Handler Class"
+      ],
+      "summary": "Handle list",
+      "reads": [
+        "vl64_int",
+        "vl64_int",
+        "vl64_int",
+        "string",
+        "string",
+        "string",
+        "string",
+        "string",
+        "string",
+        "string",
+        "string"
+      ]
+    },
+    "3901": {
+      "header": 3901,
+      "name": "HANDLEDETAIL",
+      "handler": "handleDetail",
+      "scripts": [
+        "hh_room/Npc Quest Handler Class"
+      ],
+      "summary": "Handle detail",
+      "reads": [
+        "vl64_int",
+        "string",
+        "string",
+        "string",
+        "string",
+        "string",
+        "string",
+        "string",
+        "string",
+        "string",
+        "vl64_int",
+        "vl64_int",
+        "vl64_int",
+        "string",
+        "string",
+        "string",
+        "string",
+        "vl64_int",
+        "string",
+        "string"
+      ]
+    },
+    "3902": {
+      "header": 3902,
+      "name": "HANDLEMARKERS",
+      "handler": "handleMarkers",
+      "scripts": [
+        "hh_room/Npc Quest Handler Class"
+      ],
+      "summary": "Handle markers",
+      "reads": [
+        "vl64_int",
+        "string",
+        "string",
+        "vl64_int",
+        "vl64_int"
+      ]
+    },
+    "3903": {
+      "header": 3903,
+      "name": "HANDLEDIALOGUE",
+      "handler": "handleDialogue",
+      "scripts": [
+        "hh_room/Npc Quest Handler Class"
+      ],
+      "summary": "Handle dialogue",
+      "reads": [
+        "vl64_int",
+        "string",
+        "string",
+        "string",
+        "string",
+        "string",
+        "vl64_int",
+        "string",
+        "string",
+        "string",
+        "string",
+        "string",
+        "string",
+        "vl64_int",
+        "string"
+      ]
+    },
+    "3904": {
+      "header": 3904,
+      "name": "HANDLENOTICE",
+      "handler": "handleNotice",
+      "scripts": [
+        "hh_room/Npc Quest Handler Class"
+      ],
+      "summary": "Handle notice",
+      "reads": [
+        "vl64_int",
+        "string",
+        "string",
+        "string",
+        "vl64_int"
+      ]
+    },
+    "3905": {
+      "header": 3905,
+      "name": "HANDLEMETADATA",
+      "handler": "handleMetadata",
+      "scripts": [
+        "hh_room/Npc Quest Handler Class"
+      ],
+      "summary": "Handle metadata",
+      "reads": [
+        "vl64_int",
+        "string",
+        "string",
+        "string",
+        "string",
+        "vl64_int",
+        "string"
+      ]
+    },
+    "3906": {
+      "header": 3906,
+      "name": "HANDLESTAGE",
+      "handler": "handleStage",
+      "scripts": [
+        "hh_room/Npc Quest Handler Class"
+      ],
+      "summary": "Handle stage",
+      "reads": [
+        "string",
+        "string",
+        "vl64_int",
+        "string",
+        "string"
+      ]
+    },
+    "3910": {
+      "header": 3910,
+      "name": "HANDLETRACKING",
+      "handler": "handleTracking",
+      "scripts": [
+        "hh_room/Npc Quest Handler Class"
+      ],
+      "summary": "Handle tracking",
+      "reads": [
+        "vl64_int",
+        "string",
+        "string",
+        "string",
+        "string",
+        "string",
+        "string",
+        "string",
+        "vl64_int",
+        "vl64_int",
+        "vl64_int"
+      ]
+    },
+    "3912": {
+      "header": 3912,
+      "name": "HANDLEREQUIREMENTS",
+      "handler": "handleRequirements",
+      "scripts": [
+        "hh_room/Npc Quest Handler Class"
+      ],
+      "summary": "Handle requirements",
+      "reads": [
+        "vl64_int",
+        "string",
+        "string",
+        "string",
+        "vl64_int",
+        "string",
+        "string",
+        "vl64_int",
+        "string"
+      ]
+    },
+    "3913": {
+      "header": 3913,
+      "name": "HANDLEPREFERENCES",
+      "handler": "handlePreferences",
+      "scripts": [
+        "hh_room/Shared Progress Handler Class"
+      ],
+      "summary": "Handle preferences",
+      "reads": [
+        "vl64_int",
+        "string",
+        "vl64_int",
+        "vl64_int",
+        "vl64_int",
+        "vl64_int",
+        "string",
+        "vl64_int",
+        "string",
+        "vl64_int"
+      ]
+    },
     "3916": {
       "header": 3916,
       "name": "HANDLESHOW",
@@ -9495,6 +10251,19 @@
         "string"
       ]
     },
+    "3994": {
+      "header": 3994,
+      "name": "ROOM_MODEL_SAVED",
+      "handler": "handle_room_model_saved",
+      "scripts": [
+        "hh_kiosk_room/RoomKiosk Handler Class"
+      ],
+      "summary": "Room model saved",
+      "reads": [
+        "vl64_int",
+        "vl64_int"
+      ]
+    },
     "3995": {
       "header": 3995,
       "name": "CUSTOM_ROOM_MODEL",
@@ -9535,6 +10304,14 @@
     }
   },
   "outgoingByHeader": {
+    "2": {
+      "header": 2,
+      "name": "room_directory",
+      "scripts": [
+        "hh_room/Room Handler Class"
+      ],
+      "summary": "Room directory"
+    },
     "4": {
       "header": 4,
       "name": "TRY_LOGIN",
@@ -9567,7 +10344,15 @@
         "hh_entry_init/Login Handler Class",
         "hh_registrat/Registration Handler Class"
       ],
-      "summary": "Get info"
+      "summary": "Get info",
+      "aliases": [
+        {
+          "name": "INFORETRIEVE",
+          "scripts": [
+            "hh_registrat/Registration Handler Class"
+          ]
+        }
+      ]
     },
     "8": {
       "header": 8,
@@ -9612,7 +10397,15 @@
         "hh_friend_list/Friend List Handler Class",
         "hh_messenger/Messenger Handler Class"
       ],
-      "summary": "Friendlist init"
+      "summary": "Friendlist init",
+      "aliases": [
+        {
+          "name": "MESSENGERINIT",
+          "scripts": [
+            "hh_messenger/Messenger Handler Class"
+          ]
+        }
+      ]
     },
     "13": {
       "header": 13,
@@ -9629,7 +10422,15 @@
         "hh_friend_list/Friend List Handler Class",
         "hh_messenger/Messenger Handler Class"
       ],
-      "summary": "Friendlist update"
+      "summary": "Friendlist update",
+      "aliases": [
+        {
+          "name": "MESSENGER_UPDATE",
+          "scripts": [
+            "hh_messenger/Messenger Handler Class"
+          ]
+        }
+      ]
     },
     "16": {
       "header": 16,
@@ -9719,6 +10520,14 @@
       ],
       "summary": "Getdoorflat"
     },
+    "29": {
+      "header": 29,
+      "name": "CREATEFLAT",
+      "scripts": [
+        "hh_kiosk_room/RoomKiosk Handler Class"
+      ],
+      "summary": "Createflat"
+    },
     "30": {
       "header": 30,
       "name": "MESSENGER_C_CLICK",
@@ -9742,7 +10551,15 @@
         "hh_friend_list/Friend List Handler Class",
         "hh_messenger/Messenger Handler Class"
       ],
-      "summary": "Friendlist getofflinefriends"
+      "summary": "Friendlist getofflinefriends",
+      "aliases": [
+        {
+          "name": "MESSENGER_MARKREAD",
+          "scripts": [
+            "hh_messenger/Messenger Handler Class"
+          ]
+        }
+      ]
     },
     "33": {
       "header": 33,
@@ -9767,7 +10584,15 @@
         "hh_friend_list/Friend List Handler Class",
         "hh_messenger/Messenger Handler Class"
       ],
-      "summary": "Friendlist acceptfriend"
+      "summary": "Friendlist acceptfriend",
+      "aliases": [
+        {
+          "name": "MESSENGER_ACCEPTBUDDY",
+          "scripts": [
+            "hh_messenger/Messenger Handler Class"
+          ]
+        }
+      ]
     },
     "38": {
       "header": 38,
@@ -9776,7 +10601,15 @@
         "hh_friend_list/Friend List Handler Class",
         "hh_messenger/Messenger Handler Class"
       ],
-      "summary": "Friendlist declinefriend"
+      "summary": "Friendlist declinefriend",
+      "aliases": [
+        {
+          "name": "MESSENGER_DECLINEBUDDY",
+          "scripts": [
+            "hh_messenger/Messenger Handler Class"
+          ]
+        }
+      ]
     },
     "39": {
       "header": 39,
@@ -9785,7 +10618,15 @@
         "hh_friend_list/Friend List Handler Class",
         "hh_messenger/Messenger Handler Class"
       ],
-      "summary": "Friendlist friendrequest"
+      "summary": "Friendlist friendrequest",
+      "aliases": [
+        {
+          "name": "MESSENGER_REQUESTBUDDY",
+          "scripts": [
+            "hh_messenger/Messenger Handler Class"
+          ]
+        }
+      ]
     },
     "40": {
       "header": 40,
@@ -9794,23 +10635,41 @@
         "hh_friend_list/Friend List Handler Class",
         "hh_messenger/Messenger Handler Class"
       ],
-      "summary": "Friendlist removefriend"
+      "summary": "Friendlist removefriend",
+      "aliases": [
+        {
+          "name": "MESSENGER_REMOVEBUDDY",
+          "scripts": [
+            "hh_messenger/Messenger Handler Class"
+          ]
+        }
+      ]
     },
     "41": {
       "header": 41,
       "name": "FINDUSER",
       "scripts": [
         "hh_cat_code/Holofriend Finder Class",
+        "hh_dev/CPeeloView",
         "hh_friend_list/Friend List Handler Class",
         "hh_messenger/Messenger Handler Class",
         "hh_registrat/Registration Handler Class"
       ],
-      "summary": "Finduser"
+      "summary": "Finduser",
+      "aliases": [
+        {
+          "name": "MESSENGER_HABBOSEARCH",
+          "scripts": [
+            "hh_friend_list/Friend List Handler Class"
+          ]
+        }
+      ]
     },
     "42": {
       "header": 42,
       "name": "APPROVENAME",
       "scripts": [
+        "hh_cat_code/Catalogue Component Class",
         "hh_cat_code/Catalogue pets Class",
         "hh_registrat/Registration Handler Class"
       ],
@@ -10344,7 +11203,15 @@
         "hh_cat_code/Catalogue Handler Class",
         "hh_room_terrace/Mountain Handler Class"
       ],
-      "summary": "Buy cart items"
+      "summary": "Buy cart items",
+      "aliases": [
+        {
+          "name": "CHANGESHRT",
+          "scripts": [
+            "hh_room_terrace/Mountain Handler Class"
+          ]
+        }
+      ]
     },
     "110": {
       "header": 110,
@@ -10353,7 +11220,15 @@
         "hh_cat_code/Catalogue Handler Class",
         "hh_room_terrace/Mountain Handler Class"
       ],
-      "summary": "Buy with stamps"
+      "summary": "Buy with stamps",
+      "aliases": [
+        {
+          "name": "REFRESHFIGURE",
+          "scripts": [
+            "hh_room_terrace/Mountain Handler Class"
+          ]
+        }
+      ]
     },
     "111": {
       "header": 111,
@@ -10362,7 +11237,15 @@
         "hh_cat_code/Catalogue Handler Class",
         "hh_room_park/Hubu Handler Class"
       ],
-      "summary": "Buy skill cart items"
+      "summary": "Buy skill cart items",
+      "aliases": [
+        {
+          "name": "CHANGEWORLD",
+          "scripts": [
+            "hh_room_park/Hubu Handler Class"
+          ]
+        }
+      ]
     },
     "112": {
       "header": 112,
@@ -10492,7 +11375,15 @@
         "hh_registrat/Registration Handler Class",
         "hh_room/Room Handler Class"
       ],
-      "summary": "Validate parent email"
+      "summary": "Validate parent email",
+      "aliases": [
+        {
+          "name": "GET_INFOSTAND_SHOP_ITEMS",
+          "scripts": [
+            "hh_room/Room Handler Class"
+          ]
+        }
+      ]
     },
     "148": {
       "header": 148,
@@ -10591,7 +11482,16 @@
         "hh_gamesys/Gamesystem Messagehandler Class",
         "hh_ig_gamesys/Gamesystem Messagehandler Class"
       ],
-      "summary": "Getselectedbadges"
+      "summary": "Getselectedbadges",
+      "aliases": [
+        {
+          "name": "GETINSTANCELIST",
+          "scripts": [
+            "hh_gamesys/Gamesystem Messagehandler Class",
+            "hh_ig_gamesys/Gamesystem Messagehandler Class"
+          ]
+        }
+      ]
     },
     "160": {
       "header": 160,
@@ -10714,9 +11614,18 @@
       "header": 173,
       "name": "REQUESTFULLSTATUSUPDATE",
       "scripts": [
-        "hh_gamesys/Gamesystem Messagehandler Class"
+        "hh_gamesys/Gamesystem Messagehandler Class",
+        "hh_ig_game_expedition/EXP World Class"
       ],
-      "summary": "Requestfullstatusupdate"
+      "summary": "Requestfullstatusupdate",
+      "aliases": [
+        {
+          "name": "EXP_REQUESTFULLSTATUSUPDATE",
+          "scripts": [
+            "hh_ig_game_expedition/EXP World Class"
+          ]
+        }
+      ]
     },
     "174": {
       "header": 174,
@@ -10848,13 +11757,38 @@
       ],
       "summary": "Secretkey"
     },
+    "210": {
+      "header": 210,
+      "name": "GET_AVAILABLE_EXTERIORS",
+      "scripts": [
+        "hh_kiosk_room/RoomKiosk Handler Class"
+      ],
+      "summary": "Get available exteriors"
+    },
+    "211": {
+      "header": 211,
+      "name": "GET_SHOP_EXTERIORS",
+      "scripts": [
+        "hh_kiosk_room/RoomKiosk Handler Class"
+      ],
+      "summary": "Get shop exteriors"
+    },
     "212": {
       "header": 212,
       "name": "GET_AVAILABILITY_TIME",
       "scripts": [
-        "hh_entry_init/Opening Hours Handler Class"
+        "hh_entry_init/Opening Hours Handler Class",
+        "hh_kiosk_room/RoomKiosk Handler Class"
       ],
-      "summary": "Get availability time"
+      "summary": "Get availability time",
+      "aliases": [
+        {
+          "name": "PURCHASE_EXTERIOR",
+          "scripts": [
+            "hh_kiosk_room/RoomKiosk Handler Class"
+          ]
+        }
+      ]
     },
     "213": {
       "header": 213,
@@ -10975,7 +11909,15 @@
         "hh_entry/Login Handler Class",
         "hh_entry_init/Login Handler Class"
       ],
-      "summary": "Get account preferences"
+      "summary": "Get account preferences",
+      "aliases": [
+        {
+          "name": "GET_SOUND_SETTING",
+          "scripts": [
+            "hh_entry_init/Login Handler Class"
+          ]
+        }
+      ]
     },
     "229": {
       "header": 229,
@@ -10994,6 +11936,15 @@
       ],
       "summary": "Get faction details"
     },
+    "232": {
+      "header": 232,
+      "name": "ENTER_ONEWAY_DOOR",
+      "scripts": [
+        "hh_room/OneWayDoor Manager Class",
+        "hh_room_utils/OneWayDoor Manager Class"
+      ],
+      "summary": "Enter oneway door"
+    },
     "233": {
       "header": 233,
       "name": "FRIENDLIST_GETFRIENDREQUESTS",
@@ -11001,7 +11952,15 @@
         "hh_friend_list/Friend List Handler Class",
         "hh_messenger/Messenger Handler Class"
       ],
-      "summary": "Friendlist getfriendrequests"
+      "summary": "Friendlist getfriendrequests",
+      "aliases": [
+        {
+          "name": "GET_BUDDY_REQUESTS",
+          "scripts": [
+            "hh_messenger/Messenger Handler Class"
+          ]
+        }
+      ]
     },
     "234": {
       "header": 234,
@@ -11010,7 +11969,15 @@
         "hh_poll/Poll Handler Class",
         "hh_room/Room Handler Class"
       ],
-      "summary": "Poll start"
+      "summary": "Poll start",
+      "aliases": [
+        {
+          "name": "JOIN_FACTION",
+          "scripts": [
+            "hh_room/Room Handler Class"
+          ]
+        }
+      ]
     },
     "235": {
       "header": 235,
@@ -11019,7 +11986,15 @@
         "hh_poll/Poll Handler Class",
         "hh_room/Room Handler Class"
       ],
-      "summary": "Poll reject"
+      "summary": "Poll reject",
+      "aliases": [
+        {
+          "name": "LEAVE_FACTION",
+          "scripts": [
+            "hh_room/Room Handler Class"
+          ]
+        }
+      ]
     },
     "236": {
       "header": 236,
@@ -11280,7 +12255,15 @@
         "hh_ig/IG Handler Class",
         "hh_ig_gamesys/Gamesystem Messagehandler Class"
       ],
-      "summary": "Origins ig player input"
+      "summary": "Origins ig player input",
+      "aliases": [
+        {
+          "name": "MSG_PLAYER_INPUT",
+          "scripts": [
+            "hh_ig_gamesys/Gamesystem Messagehandler Class"
+          ]
+        }
+      ]
     },
     "297": {
       "header": 297,
@@ -11297,7 +12280,15 @@
         "hh_ig/IG Handler Class",
         "hh_ig_gamesys/Gamesystem Messagehandler Class"
       ],
-      "summary": "Origins ig game chat"
+      "summary": "Origins ig game chat",
+      "aliases": [
+        {
+          "name": "GAME_CHAT",
+          "scripts": [
+            "hh_ig_gamesys/Gamesystem Messagehandler Class"
+          ]
+        }
+      ]
     },
     "299": {
       "header": 299,
@@ -11506,7 +12497,15 @@
         "hh_entry_init/Login Handler Class",
         "hh_room/Room Handler Class"
       ],
-      "summary": "Get possible achievements"
+      "summary": "Get possible achievements",
+      "aliases": [
+        {
+          "name": "GET_ACHIEVEMENTS",
+          "scripts": [
+            "hh_room/Room Handler Class"
+          ]
+        }
+      ]
     },
     "371": {
       "header": 371,
@@ -14358,6 +15357,78 @@
       ],
       "summary": "Keystone get rewind"
     },
+    "3900": {
+      "header": 3900,
+      "name": "QUEST_HELLO",
+      "scripts": [
+        "hh_room/Npc Quest Handler Class"
+      ],
+      "summary": "Quest hello"
+    },
+    "3901": {
+      "header": 3901,
+      "name": "QUEST_LIST",
+      "scripts": [
+        "hh_room/Npc Quest Handler Class"
+      ],
+      "summary": "Quest list"
+    },
+    "3902": {
+      "header": 3902,
+      "name": "QUEST_DETAIL",
+      "scripts": [
+        "hh_room/Npc Quest Handler Class"
+      ],
+      "summary": "Quest detail"
+    },
+    "3903": {
+      "header": 3903,
+      "name": "QUEST_TALK",
+      "scripts": [
+        "hh_room/Npc Quest Handler Class"
+      ],
+      "summary": "Quest talk"
+    },
+    "3904": {
+      "header": 3904,
+      "name": "QUEST_CHOOSE",
+      "scripts": [
+        "hh_room/Npc Quest Handler Class"
+      ],
+      "summary": "Quest choose"
+    },
+    "3905": {
+      "header": 3905,
+      "name": "QUEST_TRACK",
+      "scripts": [
+        "hh_room/Npc Quest Handler Class"
+      ],
+      "summary": "Quest track"
+    },
+    "3906": {
+      "header": 3906,
+      "name": "QUEST_LOCATE",
+      "scripts": [
+        "hh_room/Npc Quest Handler Class"
+      ],
+      "summary": "Quest locate"
+    },
+    "3907": {
+      "header": 3907,
+      "name": "QUEST_MARKERS",
+      "scripts": [
+        "hh_room/Npc Quest Handler Class"
+      ],
+      "summary": "Quest markers"
+    },
+    "3910": {
+      "header": 3910,
+      "name": "QUEST_TRACK_V2",
+      "scripts": [
+        "hh_room/Npc Quest Handler Class"
+      ],
+      "summary": "Quest track v2"
+    },
     "3913": {
       "header": 3913,
       "name": "SHARED_PROGRESS_PREFERENCES_GET_V2",
@@ -14365,6 +15436,14 @@
         "hh_room/Shared Progress Handler Class"
       ],
       "summary": "Shared progress preferences get v2"
+    },
+    "3914": {
+      "header": 3914,
+      "name": "SHARED_PROGRESS_PREFERENCES_SET_V2",
+      "scripts": [
+        "hh_room/Shared Progress Handler Class"
+      ],
+      "summary": "Shared progress preferences set v2"
     },
     "3920": {
       "header": 3920,
@@ -14806,6 +15885,14 @@
       ],
       "summary": "Recovery revoke"
     },
+    "3994": {
+      "header": 3994,
+      "name": "ORIGINS_ROOM_MODEL_SAVE",
+      "scripts": [
+        "hh_kiosk_room/RoomKiosk Handler Class"
+      ],
+      "summary": "Origins room model save"
+    },
     "3997": {
       "header": 3997,
       "name": "ORIGINS_CLIENT_AWAY",
@@ -14825,6 +15912,7 @@
   },
   "outgoingByName": {
     "AC": {
+      "header": 46,
       "name": "AC",
       "scripts": [
         "hh_registrat/Registration Handler Class"
@@ -14832,6 +15920,7 @@
       "summary": "Ac"
     },
     "ACCEPT_WING_INVITE": {
+      "header": 3660,
       "name": "ACCEPT_WING_INVITE",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -14839,6 +15928,7 @@
       "summary": "Accept wing invite"
     },
     "ACCOUNT_EMAIL_CODE": {
+      "header": 781,
       "name": "ACCOUNT_EMAIL_CODE",
       "scripts": [
         "hh_entry/Sign In Methods Class"
@@ -14846,6 +15936,7 @@
       "summary": "Account email code"
     },
     "ACCOUNT_EMAIL_SET": {
+      "header": 782,
       "name": "ACCOUNT_EMAIL_SET",
       "scripts": [
         "hh_entry/Sign In Methods Class"
@@ -14853,6 +15944,7 @@
       "summary": "Account email set"
     },
     "ACCOUNT_REAUTH": {
+      "header": 780,
       "name": "ACCOUNT_REAUTH",
       "scripts": [
         "hh_entry/Sign In Methods Class"
@@ -14860,6 +15952,7 @@
       "summary": "Account reauth"
     },
     "ACTIVATE_AVATAR_EFFECT": {
+      "header": 373,
       "name": "ACTIVATE_AVATAR_EFFECT",
       "scripts": [
         "hh_room_ui/Effect Inventory Class"
@@ -14867,6 +15960,7 @@
       "summary": "Activate avatar effect"
     },
     "ADDSTRIPITEM": {
+      "header": 67,
       "name": "ADDSTRIPITEM",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -14874,6 +15968,7 @@
       "summary": "Addstripitem"
     },
     "ADD_FAVORITE_ROOM": {
+      "header": 19,
       "name": "ADD_FAVORITE_ROOM",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -14881,6 +15976,7 @@
       "summary": "Add favorite room"
     },
     "ADD_JUKEBOX_DISC": {
+      "header": 255,
       "name": "ADD_JUKEBOX_DISC",
       "scripts": [
         "hh_soundmachine/SoundMachine Handler Class"
@@ -14888,6 +15984,7 @@
       "summary": "Add jukebox disc"
     },
     "ADD_TO_CUSTOM_FILTER": {
+      "header": 217,
       "name": "ADD_TO_CUSTOM_FILTER",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -14895,6 +15992,7 @@
       "summary": "Add to custom filter"
     },
     "ADD_WING_GUEST": {
+      "header": 3656,
       "name": "ADD_WING_GUEST",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -14902,6 +16000,7 @@
       "summary": "Add wing guest"
     },
     "APPEAL_CFH": {
+      "header": 1001,
       "name": "APPEAL_CFH",
       "scripts": [
         "hh_shared/Hobba Handler Class"
@@ -14909,6 +16008,7 @@
       "summary": "Appeal cfh"
     },
     "APPLE_GET_PRODUCTS": {
+      "header": 775,
       "name": "APPLE_GET_PRODUCTS",
       "scripts": [
         "hh_purse/Purse Handler Class"
@@ -14916,6 +16016,7 @@
       "summary": "Apple get products"
     },
     "APPLE_LOGIN": {
+      "header": 774,
       "name": "APPLE_LOGIN",
       "scripts": [
         "hh_entry/Login Handler Class"
@@ -14923,6 +16024,7 @@
       "summary": "Apple login"
     },
     "APPLE_PURCHASE": {
+      "header": 776,
       "name": "APPLE_PURCHASE",
       "scripts": [
         "hh_purse/Purse Handler Class"
@@ -14930,6 +16032,7 @@
       "summary": "Apple purchase"
     },
     "APPROVEEMAIL": {
+      "header": 197,
       "name": "APPROVEEMAIL",
       "scripts": [
         "hh_registrat/Registration Handler Class"
@@ -14937,14 +16040,17 @@
       "summary": "Approveemail"
     },
     "APPROVENAME": {
+      "header": 42,
       "name": "APPROVENAME",
       "scripts": [
+        "hh_cat_code/Catalogue Component Class",
         "hh_cat_code/Catalogue pets Class",
         "hh_registrat/Registration Handler Class"
       ],
       "summary": "Approvename"
     },
     "APPROVE_COVER": {
+      "header": 3523,
       "name": "APPROVE_COVER",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -14952,6 +16058,7 @@
       "summary": "Approve cover"
     },
     "APPROVE_PASSWORD": {
+      "header": 203,
       "name": "APPROVE_PASSWORD",
       "scripts": [
         "hh_registrat/Registration Handler Class"
@@ -14959,6 +16066,7 @@
       "summary": "Approve password"
     },
     "APPROVE_RECYCLED_FURNI": {
+      "header": 224,
       "name": "APPROVE_RECYCLED_FURNI",
       "scripts": [
         "hh_recycler/Recycler Handler Class"
@@ -14966,6 +16074,7 @@
       "summary": "Approve recycled furni"
     },
     "ASSIGNRIGHTS": {
+      "header": 96,
       "name": "ASSIGNRIGHTS",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -14973,6 +16082,7 @@
       "summary": "Assignrights"
     },
     "ATTEMPT_TO_REGISTER_FOR_DERBY": {
+      "header": 1108,
       "name": "ATTEMPT_TO_REGISTER_FOR_DERBY",
       "scripts": [
         "hh_fishing/Fishing Handler Class"
@@ -14980,6 +16090,7 @@
       "summary": "Attempt to register for derby"
     },
     "AVATAR_GESTURE": {
+      "header": 1180,
       "name": "AVATAR_GESTURE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -14987,6 +16098,7 @@
       "summary": "Avatar gesture"
     },
     "BACKPACK_DISCARD_ITEM": {
+      "header": 1244,
       "name": "BACKPACK_DISCARD_ITEM",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -14994,6 +16106,7 @@
       "summary": "Backpack discard item"
     },
     "BACKPACK_USE_ITEM": {
+      "header": 1243,
       "name": "BACKPACK_USE_ITEM",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -15001,6 +16114,7 @@
       "summary": "Backpack use item"
     },
     "BEGIN_CURRENCY_CONVERSION": {
+      "header": 1248,
       "name": "BEGIN_CURRENCY_CONVERSION",
       "scripts": [
         "hh_purse/Purse Handler Class"
@@ -15008,6 +16122,7 @@
       "summary": "Begin currency conversion"
     },
     "BLUEPRINT_BUY_MISSING": {
+      "header": 1300,
       "name": "BLUEPRINT_BUY_MISSING",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -15015,6 +16130,7 @@
       "summary": "Blueprint buy missing"
     },
     "BLUEPRINT_CAPTURE_QUOTE": {
+      "header": 3631,
       "name": "BLUEPRINT_CAPTURE_QUOTE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -15022,6 +16138,7 @@
       "summary": "Blueprint capture quote"
     },
     "BLUEPRINT_CREATE": {
+      "header": 3632,
       "name": "BLUEPRINT_CREATE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -15029,6 +16146,7 @@
       "summary": "Blueprint create"
     },
     "BLUEPRINT_DELETE": {
+      "header": 3636,
       "name": "BLUEPRINT_DELETE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -15036,6 +16154,7 @@
       "summary": "Blueprint delete"
     },
     "BLUEPRINT_MARKET_BUY": {
+      "header": 3638,
       "name": "BLUEPRINT_MARKET_BUY",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -15043,6 +16162,7 @@
       "summary": "Blueprint market buy"
     },
     "BLUEPRINT_MARKET_SEARCH": {
+      "header": 3637,
       "name": "BLUEPRINT_MARKET_SEARCH",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -15050,6 +16170,7 @@
       "summary": "Blueprint market search"
     },
     "BLUEPRINT_PLACE_CONFIRM": {
+      "header": 3634,
       "name": "BLUEPRINT_PLACE_CONFIRM",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -15057,6 +16178,7 @@
       "summary": "Blueprint place confirm"
     },
     "BLUEPRINT_PLACE_QUOTE": {
+      "header": 3633,
       "name": "BLUEPRINT_PLACE_QUOTE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -15064,6 +16186,7 @@
       "summary": "Blueprint place quote"
     },
     "BLUEPRINT_PLACE_QUOTE_ADVANCED": {
+      "header": 3641,
       "name": "BLUEPRINT_PLACE_QUOTE_ADVANCED",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -15071,6 +16194,7 @@
       "summary": "Blueprint place quote advanced"
     },
     "BLUEPRINT_PUBLISH": {
+      "header": 3639,
       "name": "BLUEPRINT_PUBLISH",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -15078,6 +16202,7 @@
       "summary": "Blueprint publish"
     },
     "BLUEPRINT_RENAME": {
+      "header": 3635,
       "name": "BLUEPRINT_RENAME",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -15085,6 +16210,7 @@
       "summary": "Blueprint rename"
     },
     "BLUEPRINT_REQUIREMENTS_REQUEST": {
+      "header": 1299,
       "name": "BLUEPRINT_REQUIREMENTS_REQUEST",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -15092,6 +16218,7 @@
       "summary": "Blueprint requirements request"
     },
     "BLUEPRINT_UNPUBLISH": {
+      "header": 3640,
       "name": "BLUEPRINT_UNPUBLISH",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -15099,6 +16226,7 @@
       "summary": "Blueprint unpublish"
     },
     "BOOK_GET_PAGES": {
+      "header": 3741,
       "name": "BOOK_GET_PAGES",
       "scripts": [
         "hh_room/Writable Book Class"
@@ -15106,6 +16234,7 @@
       "summary": "Book get pages"
     },
     "BOOK_OPEN": {
+      "header": 3740,
       "name": "BOOK_OPEN",
       "scripts": [
         "hh_room/Writable Book Class"
@@ -15113,6 +16242,7 @@
       "summary": "Book open"
     },
     "BOOK_SAVE": {
+      "header": 3742,
       "name": "BOOK_SAVE",
       "scripts": [
         "hh_room/Writable Book Class"
@@ -15120,6 +16250,7 @@
       "summary": "Book save"
     },
     "BTCKS": {
+      "header": 105,
       "name": "BTCKS",
       "scripts": [
         "hh_entry/Login Handler Class",
@@ -15128,6 +16259,7 @@
       "summary": "Btcks"
     },
     "BURN_SONG": {
+      "header": 254,
       "name": "BURN_SONG",
       "scripts": [
         "hh_soundmachine/SoundMachine Handler Class"
@@ -15135,6 +16267,7 @@
       "summary": "Burn song"
     },
     "BUY_CART_ITEMS": {
+      "header": 109,
       "name": "BUY_CART_ITEMS",
       "scripts": [
         "hh_cat_code/Catalogue Handler Class"
@@ -15142,6 +16275,7 @@
       "summary": "Buy cart items"
     },
     "BUY_SKILL_CART_ITEMS": {
+      "header": 111,
       "name": "BUY_SKILL_CART_ITEMS",
       "scripts": [
         "hh_cat_code/Catalogue Handler Class"
@@ -15149,6 +16283,7 @@
       "summary": "Buy skill cart items"
     },
     "BUY_WITH_STAMPS": {
+      "header": 110,
       "name": "BUY_WITH_STAMPS",
       "scripts": [
         "hh_cat_code/Catalogue Handler Class"
@@ -15156,6 +16291,7 @@
       "summary": "Buy with stamps"
     },
     "CALENDAR_GET": {
+      "header": 3001,
       "name": "CALENDAR_GET",
       "scripts": [
         "hh_room/Christmas Calendar Class"
@@ -15163,6 +16299,7 @@
       "summary": "Calendar get"
     },
     "CALENDAR_OPEN_DOOR": {
+      "header": 3002,
       "name": "CALENDAR_OPEN_DOOR",
       "scripts": [
         "hh_room/Christmas Calendar Class"
@@ -15170,6 +16307,7 @@
       "summary": "Calendar open door"
     },
     "CARRYDRINK": {
+      "header": 80,
       "name": "CARRYDRINK",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -15177,6 +16315,7 @@
       "summary": "Carrydrink"
     },
     "CARRYITEM": {
+      "header": 87,
       "name": "CARRYITEM",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -15184,6 +16323,7 @@
       "summary": "Carryitem"
     },
     "CCK": {
+      "header": 1133,
       "name": "CCK",
       "scripts": [
         "hh_cooking/Cooking Handler Class"
@@ -15191,6 +16331,7 @@
       "summary": "Cck"
     },
     "CCP": {
+      "header": 1145,
       "name": "CCP",
       "scripts": [
         "hh_cooking/Cooking Handler Class"
@@ -15198,6 +16339,7 @@
       "summary": "Ccp"
     },
     "CFP": {
+      "header": 1151,
       "name": "CFP",
       "scripts": [
         "hh_cooking/Cooking Handler Class"
@@ -15205,6 +16347,7 @@
       "summary": "Cfp"
     },
     "CHANGESHRT": {
+      "header": 109,
       "name": "CHANGESHRT",
       "scripts": [
         "hh_room_terrace/Mountain Handler Class"
@@ -15212,6 +16355,7 @@
       "summary": "Changeshrt"
     },
     "CHANGEWORLD": {
+      "header": 111,
       "name": "CHANGEWORLD",
       "scripts": [
         "hh_room_park/Hubu Handler Class"
@@ -15219,6 +16363,7 @@
       "summary": "Changeworld"
     },
     "CHAT": {
+      "header": 52,
       "name": "CHAT",
       "scripts": [
         "hh_room/Room Handler Class",
@@ -15227,6 +16372,7 @@
       "summary": "Chat"
     },
     "CHAT_TYPING": {
+      "header": 3221,
       "name": "CHAT_TYPING",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -15234,6 +16380,7 @@
       "summary": "Chat typing"
     },
     "CKR": {
+      "header": 1132,
       "name": "CKR",
       "scripts": [
         "hh_cooking/Cooking Handler Class"
@@ -15241,6 +16388,7 @@
       "summary": "Ckr"
     },
     "CLAIM_COMMUNITY_GOAL_REWARD": {
+      "header": 521,
       "name": "CLAIM_COMMUNITY_GOAL_REWARD",
       "scripts": [
         "hh_entry/Login Handler Class"
@@ -15248,6 +16396,7 @@
       "summary": "Claim community goal reward"
     },
     "CLAIM_DAILY_TASK": {
+      "header": 1201,
       "name": "CLAIM_DAILY_TASK",
       "scripts": [
         "hh_entry/Login Handler Class"
@@ -15255,6 +16404,7 @@
       "summary": "Claim daily task"
     },
     "CLAIM_REWARD_TRACK_PRIZE": {
+      "header": 3643,
       "name": "CLAIM_REWARD_TRACK_PRIZE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -15262,6 +16412,7 @@
       "summary": "Claim reward track prize"
     },
     "CLOSE_CALL": {
+      "header": 198,
       "name": "CLOSE_CALL",
       "scripts": [
         "hh_shared/Hobba Handler Class"
@@ -15269,6 +16420,7 @@
       "summary": "Close call"
     },
     "CLOSE_UIMAKOPPI": {
+      "header": 108,
       "name": "CLOSE_UIMAKOPPI",
       "scripts": [
         "hh_room_pool/Pellehyppy Handler Class",
@@ -15277,6 +16429,7 @@
       "summary": "Close uimakoppi"
     },
     "CLUB_GIFTS_GET": {
+      "header": 789,
       "name": "CLUB_GIFTS_GET",
       "scripts": [
         "hh_purse/Purse Handler Class"
@@ -15284,6 +16437,7 @@
       "summary": "Club gifts get"
     },
     "CMG": {
+      "header": 1130,
       "name": "CMG",
       "scripts": [
         "hh_cooking/Cooking Handler Class"
@@ -15291,6 +16445,7 @@
       "summary": "Cmg"
     },
     "COMBINATION_TELEPORT_OPEN": {
+      "header": 3981,
       "name": "COMBINATION_TELEPORT_OPEN",
       "scripts": [
         "hh_room/Combination Lock Class"
@@ -15298,6 +16453,7 @@
       "summary": "Combination teleport open"
     },
     "COMBINATION_TELEPORT_SET_CODE": {
+      "header": 3983,
       "name": "COMBINATION_TELEPORT_SET_CODE",
       "scripts": [
         "hh_room/Combination Lock Class"
@@ -15305,6 +16461,7 @@
       "summary": "Combination teleport set code"
     },
     "COMBINATION_TELEPORT_UNLOCK": {
+      "header": 3982,
       "name": "COMBINATION_TELEPORT_UNLOCK",
       "scripts": [
         "hh_room/Combination Lock Class"
@@ -15312,6 +16469,7 @@
       "summary": "Combination teleport unlock"
     },
     "CONFIRM_FURNI_RECYCLING": {
+      "header": 226,
       "name": "CONFIRM_FURNI_RECYCLING",
       "scripts": [
         "hh_recycler/Recycler Handler Class"
@@ -15319,6 +16477,7 @@
       "summary": "Confirm furni recycling"
     },
     "CONSTRUCTION_CREW": {
+      "header": 3783,
       "name": "CONSTRUCTION_CREW",
       "scripts": [
         "hh_construction/Construction Handler Class"
@@ -15326,6 +16485,7 @@
       "summary": "Construction crew"
     },
     "CONSTRUCTION_GET_BOARD": {
+      "header": 3781,
       "name": "CONSTRUCTION_GET_BOARD",
       "scripts": [
         "hh_construction/Construction Handler Class"
@@ -15333,6 +16493,7 @@
       "summary": "Construction get board"
     },
     "CONSTRUCTION_REPAIR": {
+      "header": 3784,
       "name": "CONSTRUCTION_REPAIR",
       "scripts": [
         "hh_construction/Construction Handler Class"
@@ -15340,6 +16501,7 @@
       "summary": "Construction repair"
     },
     "CONSTRUCTION_WORKSHOP_CANCEL": {
+      "header": 3793,
       "name": "CONSTRUCTION_WORKSHOP_CANCEL",
       "scripts": [
         "hh_construction/Construction Handler Class"
@@ -15347,6 +16509,7 @@
       "summary": "Construction workshop cancel"
     },
     "CONSTRUCTION_WORKSHOP_COLLECT": {
+      "header": 3792,
       "name": "CONSTRUCTION_WORKSHOP_COLLECT",
       "scripts": [
         "hh_construction/Construction Handler Class"
@@ -15354,6 +16517,7 @@
       "summary": "Construction workshop collect"
     },
     "CONSTRUCTION_WORKSHOP_GET": {
+      "header": 3790,
       "name": "CONSTRUCTION_WORKSHOP_GET",
       "scripts": [
         "hh_construction/Construction Handler Class"
@@ -15361,6 +16525,7 @@
       "summary": "Construction workshop get"
     },
     "CONSTRUCTION_WORKSHOP_START": {
+      "header": 3791,
       "name": "CONSTRUCTION_WORKSHOP_START",
       "scripts": [
         "hh_construction/Construction Handler Class"
@@ -15368,6 +16533,7 @@
       "summary": "Construction workshop start"
     },
     "CONVERT_FURNI_TO_HABLOONS": {
+      "header": 1245,
       "name": "CONVERT_FURNI_TO_HABLOONS",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -15375,6 +16541,7 @@
       "summary": "Convert furni to habloons"
     },
     "COOKING_LIST": {
+      "header": 1191,
       "name": "COOKING_LIST",
       "scripts": [
         "hh_cooking/Cooking Handler Class"
@@ -15382,6 +16549,7 @@
       "summary": "Cooking list"
     },
     "COOKING_OBJECTIVE": {
+      "header": 1192,
       "name": "COOKING_OBJECTIVE",
       "scripts": [
         "hh_cooking/Cooking Handler Class"
@@ -15389,6 +16557,7 @@
       "summary": "Cooking objective"
     },
     "COOK_BREAKFAST": {
+      "header": 1162,
       "name": "COOK_BREAKFAST",
       "scripts": [
         "hh_cooking/Cooking Handler Class"
@@ -15396,6 +16565,7 @@
       "summary": "Cook breakfast"
     },
     "COPPA_REG_CHECKTIME": {
+      "header": 130,
       "name": "COPPA_REG_CHECKTIME",
       "scripts": [
         "hh_registrat/Registration Handler Class"
@@ -15403,6 +16573,7 @@
       "summary": "Coppa reg checktime"
     },
     "COPPA_REG_GETREALTIME": {
+      "header": 131,
       "name": "COPPA_REG_GETREALTIME",
       "scripts": [
         "hh_registrat/Registration Handler Class"
@@ -15410,13 +16581,23 @@
       "summary": "Coppa reg getrealtime"
     },
     "CREATECALLWITHREPORTING": {
+      "header": 453,
       "name": "CREATECALLWITHREPORTING",
       "scripts": [
         "hh_shared/Hobba Handler Class"
       ],
       "summary": "Createcallwithreporting"
     },
+    "CREATEFLAT": {
+      "header": 29,
+      "name": "CREATEFLAT",
+      "scripts": [
+        "hh_kiosk_room/RoomKiosk Handler Class"
+      ],
+      "summary": "Createflat"
+    },
     "CREATE_WING": {
+      "header": 3650,
       "name": "CREATE_WING",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -15424,6 +16605,7 @@
       "summary": "Create wing"
     },
     "CRYFORHELP": {
+      "header": 86,
       "name": "CRYFORHELP",
       "scripts": [
         "hh_shared/Hobba Handler Class"
@@ -15431,6 +16613,7 @@
       "summary": "Cryforhelp"
     },
     "DAEDALUS_RECUT": {
+      "header": 3842,
       "name": "DAEDALUS_RECUT",
       "scripts": [
         "hh_room/Daedalus Recut Class"
@@ -15438,6 +16621,7 @@
       "summary": "Daedalus recut"
     },
     "DANCE": {
+      "header": 93,
       "name": "DANCE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -15445,6 +16629,7 @@
       "summary": "Dance"
     },
     "DECLINE_COVER": {
+      "header": 3524,
       "name": "DECLINE_COVER",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -15452,6 +16637,7 @@
       "summary": "Decline cover"
     },
     "DECLINE_WING_INVITE": {
+      "header": 3661,
       "name": "DECLINE_WING_INVITE",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -15459,6 +16645,7 @@
       "summary": "Decline wing invite"
     },
     "DELETEFLAT": {
+      "header": 23,
       "name": "DELETEFLAT",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -15466,6 +16653,7 @@
       "summary": "Deleteflat"
     },
     "DELETEGAME": {
+      "header": 164,
       "name": "DELETEGAME",
       "scripts": [
         "hh_gamesys/Gamesystem Messagehandler Class",
@@ -15474,6 +16662,7 @@
       "summary": "Deletegame"
     },
     "DELETE_PENDING_CALLS_FOR_HELP": {
+      "header": 238,
       "name": "DELETE_PENDING_CALLS_FOR_HELP",
       "scripts": [
         "hh_interface/Dialog Handler Class",
@@ -15482,6 +16671,7 @@
       "summary": "Delete pending calls for help"
     },
     "DELETE_SONG": {
+      "header": 248,
       "name": "DELETE_SONG",
       "scripts": [
         "hh_soundmachine/SoundMachine Handler Class"
@@ -15489,6 +16679,7 @@
       "summary": "Delete song"
     },
     "DELETE_WING": {
+      "header": 3652,
       "name": "DELETE_WING",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -15496,6 +16687,7 @@
       "summary": "Delete wing"
     },
     "DEL_FAVORITE_ROOM": {
+      "header": 20,
       "name": "DEL_FAVORITE_ROOM",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -15503,6 +16695,7 @@
       "summary": "Del favorite room"
     },
     "DICE_OFF": {
+      "header": 77,
       "name": "DICE_OFF",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -15510,6 +16703,7 @@
       "summary": "Dice off"
     },
     "DONATE_ITEMS": {
+      "header": 1252,
       "name": "DONATE_ITEMS",
       "scripts": [
         "hh_challenges/Challenges Handler Class"
@@ -15517,6 +16711,7 @@
       "summary": "Donate items"
     },
     "DOORGOIN": {
+      "header": 82,
       "name": "DOORGOIN",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -15524,6 +16719,7 @@
       "summary": "Doorgoin"
     },
     "EDIT_SONG": {
+      "header": 241,
       "name": "EDIT_SONG",
       "scripts": [
         "hh_soundmachine/SoundMachine Handler Class"
@@ -15531,13 +16727,24 @@
       "summary": "Edit song"
     },
     "EJECT_SOUND_PACKAGE": {
+      "header": 220,
       "name": "EJECT_SOUND_PACKAGE",
       "scripts": [
         "hh_soundmachine/SoundMachine Handler Class"
       ],
       "summary": "Eject sound package"
     },
+    "ENTER_ONEWAY_DOOR": {
+      "header": 232,
+      "name": "ENTER_ONEWAY_DOOR",
+      "scripts": [
+        "hh_room/OneWayDoor Manager Class",
+        "hh_room_utils/OneWayDoor Manager Class"
+      ],
+      "summary": "Enter oneway door"
+    },
     "EXCHANGE_CREDITS_TO_HABLOONS": {
+      "header": 1247,
       "name": "EXCHANGE_CREDITS_TO_HABLOONS",
       "scripts": [
         "hh_purse/Purse Handler Class"
@@ -15545,13 +16752,23 @@
       "summary": "Exchange credits to habloons"
     },
     "EXCHANGE_HABLOONS_TO_CREDITS": {
+      "header": 1246,
       "name": "EXCHANGE_HABLOONS_TO_CREDITS",
       "scripts": [
         "hh_purse/Purse Handler Class"
       ],
       "summary": "Exchange habloons to credits"
     },
+    "EXP_REQUESTFULLSTATUSUPDATE": {
+      "header": 173,
+      "name": "EXP_REQUESTFULLSTATUSUPDATE",
+      "scripts": [
+        "hh_ig_game_expedition/EXP World Class"
+      ],
+      "summary": "Exp requestfullstatusupdate"
+    },
     "FHM": {
+      "header": 1101,
       "name": "FHM",
       "scripts": [
         "hh_fishing/Fishing Handler Class"
@@ -15559,15 +16776,18 @@
       "summary": "Fhm"
     },
     "FINDUSER": {
+      "header": 41,
       "name": "FINDUSER",
       "scripts": [
         "hh_cat_code/Holofriend Finder Class",
+        "hh_dev/CPeeloView",
         "hh_messenger/Messenger Handler Class",
         "hh_registrat/Registration Handler Class"
       ],
       "summary": "Finduser"
     },
     "FLATPROPBYITEM": {
+      "header": 66,
       "name": "FLATPROPBYITEM",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -15575,6 +16795,7 @@
       "summary": "Flatpropbyitem"
     },
     "FOLLOW_FRIEND": {
+      "header": 262,
       "name": "FOLLOW_FRIEND",
       "scripts": [
         "hh_friend_list/Friend List Handler Class",
@@ -15583,6 +16804,7 @@
       "summary": "Follow friend"
     },
     "FORGET_ME": {
+      "header": 786,
       "name": "FORGET_ME",
       "scripts": [
         "hh_entry/Login Handler Class"
@@ -15590,6 +16812,7 @@
       "summary": "Forget me"
     },
     "FRIENDLIST_ACCEPTFRIEND": {
+      "header": 37,
       "name": "FRIENDLIST_ACCEPTFRIEND",
       "scripts": [
         "hh_friend_list/Friend List Handler Class"
@@ -15597,6 +16820,7 @@
       "summary": "Friendlist acceptfriend"
     },
     "FRIENDLIST_DECLINEFRIEND": {
+      "header": 38,
       "name": "FRIENDLIST_DECLINEFRIEND",
       "scripts": [
         "hh_friend_list/Friend List Handler Class"
@@ -15604,6 +16828,7 @@
       "summary": "Friendlist declinefriend"
     },
     "FRIENDLIST_FRIENDREQUEST": {
+      "header": 39,
       "name": "FRIENDLIST_FRIENDREQUEST",
       "scripts": [
         "hh_friend_list/Friend List Handler Class"
@@ -15611,6 +16836,7 @@
       "summary": "Friendlist friendrequest"
     },
     "FRIENDLIST_GETFRIENDREQUESTS": {
+      "header": 233,
       "name": "FRIENDLIST_GETFRIENDREQUESTS",
       "scripts": [
         "hh_friend_list/Friend List Handler Class"
@@ -15618,6 +16844,7 @@
       "summary": "Friendlist getfriendrequests"
     },
     "FRIENDLIST_GETOFFLINEFRIENDS": {
+      "header": 32,
       "name": "FRIENDLIST_GETOFFLINEFRIENDS",
       "scripts": [
         "hh_friend_list/Friend List Handler Class"
@@ -15625,6 +16852,7 @@
       "summary": "Friendlist getofflinefriends"
     },
     "FRIENDLIST_INIT": {
+      "header": 12,
       "name": "FRIENDLIST_INIT",
       "scripts": [
         "hh_friend_list/Friend List Handler Class"
@@ -15632,6 +16860,7 @@
       "summary": "Friendlist init"
     },
     "FRIENDLIST_REMOVEFRIEND": {
+      "header": 40,
       "name": "FRIENDLIST_REMOVEFRIEND",
       "scripts": [
         "hh_friend_list/Friend List Handler Class"
@@ -15639,6 +16868,7 @@
       "summary": "Friendlist removefriend"
     },
     "FRIENDLIST_UPDATE": {
+      "header": 15,
       "name": "FRIENDLIST_UPDATE",
       "scripts": [
         "hh_friend_list/Friend List Handler Class"
@@ -15646,6 +16876,7 @@
       "summary": "Friendlist update"
     },
     "FRIENDS_CHAT_DELETE": {
+      "header": 3212,
       "name": "FRIENDS_CHAT_DELETE",
       "scripts": [
         "hh_room/Friends Chat Class"
@@ -15653,6 +16884,7 @@
       "summary": "Friends chat delete"
     },
     "FRIENDS_CHAT_GET": {
+      "header": 3210,
       "name": "FRIENDS_CHAT_GET",
       "scripts": [
         "hh_room/Friends Chat Class"
@@ -15660,6 +16892,7 @@
       "summary": "Friends chat get"
     },
     "FRIENDS_CHAT_JOIN": {
+      "header": 3213,
       "name": "FRIENDS_CHAT_JOIN",
       "scripts": [
         "hh_room/Friends Chat Class"
@@ -15667,6 +16900,7 @@
       "summary": "Friends chat join"
     },
     "FRIENDS_CHAT_KICK": {
+      "header": 3216,
       "name": "FRIENDS_CHAT_KICK",
       "scripts": [
         "hh_room/Friends Chat Class"
@@ -15674,6 +16908,7 @@
       "summary": "Friends chat kick"
     },
     "FRIENDS_CHAT_LEAVE": {
+      "header": 3214,
       "name": "FRIENDS_CHAT_LEAVE",
       "scripts": [
         "hh_room/Friends Chat Class"
@@ -15681,6 +16916,7 @@
       "summary": "Friends chat leave"
     },
     "FRIENDS_CHAT_LIST": {
+      "header": 3222,
       "name": "FRIENDS_CHAT_LIST",
       "scripts": [
         "hh_room/Friends Chat Class"
@@ -15688,6 +16924,7 @@
       "summary": "Friends chat list"
     },
     "FRIENDS_CHAT_POLL": {
+      "header": 3219,
       "name": "FRIENDS_CHAT_POLL",
       "scripts": [
         "hh_room/Friends Chat Class"
@@ -15695,6 +16932,7 @@
       "summary": "Friends chat poll"
     },
     "FRIENDS_CHAT_SAVE": {
+      "header": 3211,
       "name": "FRIENDS_CHAT_SAVE",
       "scripts": [
         "hh_room/Friends Chat Class"
@@ -15702,6 +16940,7 @@
       "summary": "Friends chat save"
     },
     "FRIENDS_CHAT_SET_ROLE": {
+      "header": 3217,
       "name": "FRIENDS_CHAT_SET_ROLE",
       "scripts": [
         "hh_room/Friends Chat Class"
@@ -15709,6 +16948,7 @@
       "summary": "Friends chat set role"
     },
     "FRIENDS_CHAT_TALK": {
+      "header": 3215,
       "name": "FRIENDS_CHAT_TALK",
       "scripts": [
         "hh_room/Friends Chat Class"
@@ -15716,6 +16956,7 @@
       "summary": "Friends chat talk"
     },
     "FRIENDS_CHAT_TYPING": {
+      "header": 3220,
       "name": "FRIENDS_CHAT_TYPING",
       "scripts": [
         "hh_room/Friends Chat Class"
@@ -15723,6 +16964,7 @@
       "summary": "Friends chat typing"
     },
     "FURNITURE_FINISH": {
+      "header": 1305,
       "name": "FURNITURE_FINISH",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -15730,6 +16972,7 @@
       "summary": "Furniture finish"
     },
     "GAMEEVENT": {
+      "header": 171,
       "name": "GAMEEVENT",
       "scripts": [
         "hh_gamesys/Gamesystem Messagehandler Class",
@@ -15738,6 +16981,7 @@
       "summary": "Gameevent"
     },
     "GAMEPARAMETERVALUES": {
+      "header": 163,
       "name": "GAMEPARAMETERVALUES",
       "scripts": [
         "hh_gamesys/Gamesystem Messagehandler Class",
@@ -15746,6 +16990,7 @@
       "summary": "Gameparametervalues"
     },
     "GAME_BUZZ": {
+      "header": 3745,
       "name": "GAME_BUZZ",
       "scripts": [
         "hh_room/Game Kit Manager Class"
@@ -15753,6 +16998,7 @@
       "summary": "Game buzz"
     },
     "GAME_CHAT": {
+      "header": 298,
       "name": "GAME_CHAT",
       "scripts": [
         "hh_ig_gamesys/Gamesystem Messagehandler Class"
@@ -15760,6 +17006,7 @@
       "summary": "Game chat"
     },
     "GAME_CLEAR_COUNTERS": {
+      "header": 3748,
       "name": "GAME_CLEAR_COUNTERS",
       "scripts": [
         "hh_room/Game Kit Manager Class"
@@ -15767,6 +17014,7 @@
       "summary": "Game clear counters"
     },
     "GAME_CLOCK_PONG": {
+      "header": 3747,
       "name": "GAME_CLOCK_PONG",
       "scripts": [
         "hh_room/Game Kit Manager Class"
@@ -15774,6 +17022,7 @@
       "summary": "Game clock pong"
     },
     "GAME_DICE_NEW_ROUND": {
+      "header": 3751,
       "name": "GAME_DICE_NEW_ROUND",
       "scripts": [
         "hh_room/Game Kit Manager Class"
@@ -15781,6 +17030,7 @@
       "summary": "Game dice new round"
     },
     "GAME_DICE_PICK": {
+      "header": 3749,
       "name": "GAME_DICE_PICK",
       "scripts": [
         "hh_room/Game Kit Manager Class"
@@ -15788,6 +17038,7 @@
       "summary": "Game dice pick"
     },
     "GAME_DICE_REVEAL": {
+      "header": 3750,
       "name": "GAME_DICE_REVEAL",
       "scripts": [
         "hh_room/Game Kit Manager Class"
@@ -15795,6 +17046,7 @@
       "summary": "Game dice reveal"
     },
     "GAME_RUN_SEEN": {
+      "header": 3744,
       "name": "GAME_RUN_SEEN",
       "scripts": [
         "hh_room/Game Kit Manager Class"
@@ -15802,6 +17054,7 @@
       "summary": "Game run seen"
     },
     "GAME_SIGNAL_SEEN": {
+      "header": 3746,
       "name": "GAME_SIGNAL_SEEN",
       "scripts": [
         "hh_room/Game Kit Manager Class"
@@ -15809,6 +17062,7 @@
       "summary": "Game signal seen"
     },
     "GAME_STOP": {
+      "header": 3743,
       "name": "GAME_STOP",
       "scripts": [
         "hh_room/Game Kit Manager Class"
@@ -15816,6 +17070,7 @@
       "summary": "Game stop"
     },
     "GARDENING_COMPOST_PLANT": {
+      "header": 1115,
       "name": "GARDENING_COMPOST_PLANT",
       "scripts": [
         "hh_farming/Farming Handler Class"
@@ -15823,6 +17078,7 @@
       "summary": "Gardening compost plant"
     },
     "GCAP": {
+      "header": 102,
       "name": "GCAP",
       "scripts": [
         "hh_cat_code/Catalogue Handler Class"
@@ -15830,6 +17086,7 @@
       "summary": "Gcap"
     },
     "GCF": {
+      "header": 1157,
       "name": "GCF",
       "scripts": [
         "hh_cooking/Cooking Handler Class"
@@ -15837,6 +17094,7 @@
       "summary": "Gcf"
     },
     "GCIX": {
+      "header": 101,
       "name": "GCIX",
       "scripts": [
         "hh_cat_code/Catalogue Handler Class"
@@ -15844,6 +17102,7 @@
       "summary": "Gcix"
     },
     "GCS": {
+      "header": 1155,
       "name": "GCS",
       "scripts": [
         "hh_cooking/Cooking Handler Class"
@@ -15851,6 +17110,7 @@
       "summary": "Gcs"
     },
     "GCS2": {
+      "header": 1159,
       "name": "GCS2",
       "scripts": [
         "hh_cooking/Cooking Handler Class"
@@ -15858,6 +17118,7 @@
       "summary": "Gcs2"
     },
     "GDATE": {
+      "header": 49,
       "name": "GDATE",
       "scripts": [
         "hh_shared/Server Date Class"
@@ -15865,14 +17126,20 @@
       "summary": "Gdate"
     },
     "GENERATEKEY": {
+      "header": 202,
       "name": "GENERATEKEY",
       "scripts": [
         "hh_entry/Login Handler Class",
         "hh_entry_init/Login Handler Class"
       ],
-      "summary": "Generatekey"
+      "summary": "Generatekey",
+      "headers": [
+        202,
+        2002
+      ]
     },
     "GETAVAILABLEBADGES": {
+      "header": 157,
       "name": "GETAVAILABLEBADGES",
       "scripts": [
         "hh_entry/Login Handler Class",
@@ -15881,6 +17148,7 @@
       "summary": "Getavailablebadges"
     },
     "GETAVAILABLESETS": {
+      "header": 9,
       "name": "GETAVAILABLESETS",
       "scripts": [
         "hh_human/Figure System Class",
@@ -15890,6 +17158,7 @@
       "summary": "Getavailablesets"
     },
     "GETDOORFLAT": {
+      "header": 28,
       "name": "GETDOORFLAT",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -15897,6 +17166,7 @@
       "summary": "Getdoorflat"
     },
     "GETFLATCAT": {
+      "header": 152,
       "name": "GETFLATCAT",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -15904,6 +17174,7 @@
       "summary": "Getflatcat"
     },
     "GETFLATINFO": {
+      "header": 21,
       "name": "GETFLATINFO",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -15911,6 +17182,7 @@
       "summary": "Getflatinfo"
     },
     "GETFVRF": {
+      "header": 18,
       "name": "GETFVRF",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -15918,6 +17190,7 @@
       "summary": "Getfvrf"
     },
     "GETINSTANCELIST": {
+      "header": 159,
       "name": "GETINSTANCELIST",
       "scripts": [
         "hh_gamesys/Gamesystem Messagehandler Class",
@@ -15926,6 +17199,7 @@
       "summary": "Getinstancelist"
     },
     "GETINTERST": {
+      "header": 182,
       "name": "GETINTERST",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -15933,6 +17207,7 @@
       "summary": "Getinterst"
     },
     "GETPARENTCHAIN": {
+      "header": 156,
       "name": "GETPARENTCHAIN",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -15940,6 +17215,7 @@
       "summary": "Getparentchain"
     },
     "GETPETSTAT": {
+      "header": 128,
       "name": "GETPETSTAT",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -15947,6 +17223,7 @@
       "summary": "Getpetstat"
     },
     "GETROOMAD": {
+      "header": 126,
       "name": "GETROOMAD",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -15954,6 +17231,7 @@
       "summary": "Getroomad"
     },
     "GETSELECTEDBADGES": {
+      "header": 159,
       "name": "GETSELECTEDBADGES",
       "scripts": [
         "hh_entry_init/Login Handler Class"
@@ -15961,6 +17239,7 @@
       "summary": "Getselectedbadges"
     },
     "GETSPACENODEUSERS": {
+      "header": 154,
       "name": "GETSPACENODEUSERS",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -15968,6 +17247,7 @@
       "summary": "Getspacenodeusers"
     },
     "GETSTRIP": {
+      "header": 65,
       "name": "GETSTRIP",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -15975,6 +17255,7 @@
       "summary": "Getstrip"
     },
     "GETUSERCREDITLOG": {
+      "header": 127,
       "name": "GETUSERCREDITLOG",
       "scripts": [
         "hh_purse/Purse Handler Class"
@@ -15982,6 +17263,7 @@
       "summary": "Getusercreditlog"
     },
     "GETUSERFLATCATS": {
+      "header": 151,
       "name": "GETUSERFLATCATS",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -15989,6 +17271,7 @@
       "summary": "Getuserflatcats"
     },
     "GET_ACCOUNT_PREFERENCES": {
+      "header": 228,
       "name": "GET_ACCOUNT_PREFERENCES",
       "scripts": [
         "hh_entry/Login Handler Class"
@@ -15996,6 +17279,7 @@
       "summary": "Get account preferences"
     },
     "GET_ACCOUNT_STANDING": {
+      "header": 1253,
       "name": "GET_ACCOUNT_STANDING",
       "scripts": [
         "hh_entry/Login Handler Class"
@@ -16003,6 +17287,7 @@
       "summary": "Get account standing"
     },
     "GET_ACHIEVEMENTS": {
+      "header": 370,
       "name": "GET_ACHIEVEMENTS",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -16010,6 +17295,7 @@
       "summary": "Get achievements"
     },
     "GET_ACTIVE_EFFECTS": {
+      "header": 1241,
       "name": "GET_ACTIVE_EFFECTS",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -16017,6 +17303,7 @@
       "summary": "Get active effects"
     },
     "GET_ALIAS_LIST": {
+      "header": 215,
       "name": "GET_ALIAS_LIST",
       "scripts": [
         "hh_dynamic_downloader/Dynamic Downloader Handler Class"
@@ -16024,6 +17311,7 @@
       "summary": "Get alias list"
     },
     "GET_ARTICLE": {
+      "header": 681,
       "name": "GET_ARTICLE",
       "scripts": [
         "hh_bulletin/Bulletin Handler Class"
@@ -16031,13 +17319,23 @@
       "summary": "Get article"
     },
     "GET_AVAILABILITY_TIME": {
+      "header": 212,
       "name": "GET_AVAILABILITY_TIME",
       "scripts": [
         "hh_entry_init/Opening Hours Handler Class"
       ],
       "summary": "Get availability time"
     },
+    "GET_AVAILABLE_EXTERIORS": {
+      "header": 210,
+      "name": "GET_AVAILABLE_EXTERIORS",
+      "scripts": [
+        "hh_kiosk_room/RoomKiosk Handler Class"
+      ],
+      "summary": "Get available exteriors"
+    },
     "GET_BACKPACK_DATA": {
+      "header": 1240,
       "name": "GET_BACKPACK_DATA",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -16045,6 +17343,7 @@
       "summary": "Get backpack data"
     },
     "GET_BANNED_ROOM_USERS": {
+      "header": 3293,
       "name": "GET_BANNED_ROOM_USERS",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -16052,6 +17351,7 @@
       "summary": "Get banned room users"
     },
     "GET_BLUEPRINT_LIBRARY": {
+      "header": 3630,
       "name": "GET_BLUEPRINT_LIBRARY",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -16059,6 +17359,7 @@
       "summary": "Get blueprint library"
     },
     "GET_BUDDY_REQUESTS": {
+      "header": 233,
       "name": "GET_BUDDY_REQUESTS",
       "scripts": [
         "hh_messenger/Messenger Handler Class"
@@ -16066,6 +17367,7 @@
       "summary": "Get buddy requests"
     },
     "GET_CALENDAR_EVENTS": {
+      "header": 682,
       "name": "GET_CALENDAR_EVENTS",
       "scripts": [
         "hh_bulletin/Bulletin Handler Class"
@@ -16073,6 +17375,7 @@
       "summary": "Get calendar events"
     },
     "GET_CFH_CATEGORIES": {
+      "header": 550,
       "name": "GET_CFH_CATEGORIES",
       "scripts": [
         "hh_entry/Login Handler Class"
@@ -16080,6 +17383,7 @@
       "summary": "Get cfh categories"
     },
     "GET_CFH_MY_REPORT_STATUS": {
+      "header": 1002,
       "name": "GET_CFH_MY_REPORT_STATUS",
       "scripts": [
         "hh_shared/Hobba Handler Class"
@@ -16087,6 +17391,7 @@
       "summary": "Get cfh my report status"
     },
     "GET_COMMUNITY_CHALLENGE_PROGRESS": {
+      "header": 520,
       "name": "GET_COMMUNITY_CHALLENGE_PROGRESS",
       "scripts": [
         "hh_entry/Login Handler Class"
@@ -16094,6 +17399,7 @@
       "summary": "Get community challenge progress"
     },
     "GET_CORE_BALANCES": {
+      "header": 11,
       "name": "GET_CORE_BALANCES",
       "scripts": [
         "hh_purse/Purse Handler Class"
@@ -16101,6 +17407,7 @@
       "summary": "Get core balances"
     },
     "GET_COVER_QUEUE": {
+      "header": 3522,
       "name": "GET_COVER_QUEUE",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -16108,6 +17415,7 @@
       "summary": "Get cover queue"
     },
     "GET_CREDITS": {
+      "header": 8,
       "name": "GET_CREDITS",
       "scripts": [
         "hh_entry/Login Handler Class",
@@ -16117,6 +17425,7 @@
       "summary": "Get credits"
     },
     "GET_CUSTOM_FILTER_LIST": {
+      "header": 216,
       "name": "GET_CUSTOM_FILTER_LIST",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -16124,6 +17433,7 @@
       "summary": "Get custom filter list"
     },
     "GET_DAILY_TASKS": {
+      "header": 1200,
       "name": "GET_DAILY_TASKS",
       "scripts": [
         "hh_entry/Login Handler Class"
@@ -16131,6 +17441,7 @@
       "summary": "Get daily tasks"
     },
     "GET_DERBY_LEADERBOARD": {
+      "header": 1121,
       "name": "GET_DERBY_LEADERBOARD",
       "scripts": [
         "hh_fishing/Fishing Handler Class"
@@ -16138,6 +17449,7 @@
       "summary": "Get derby leaderboard"
     },
     "GET_DERBY_REGISTRATION_STATE": {
+      "header": 1117,
       "name": "GET_DERBY_REGISTRATION_STATE",
       "scripts": [
         "hh_fishing/Fishing Handler Class"
@@ -16145,6 +17457,7 @@
       "summary": "Get derby registration state"
     },
     "GET_DISCOVERY": {
+      "header": 3506,
       "name": "GET_DISCOVERY",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -16152,6 +17465,7 @@
       "summary": "Get discovery"
     },
     "GET_FACTION_DETAILS": {
+      "header": 231,
       "name": "GET_FACTION_DETAILS",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -16159,6 +17473,7 @@
       "summary": "Get faction details"
     },
     "GET_FARMING_LEVEL": {
+      "header": 1112,
       "name": "GET_FARMING_LEVEL",
       "scripts": [
         "hh_farming/Farming Handler Class"
@@ -16166,6 +17481,7 @@
       "summary": "Get farming level"
     },
     "GET_FARMING_PRODUCTS": {
+      "header": 1113,
       "name": "GET_FARMING_PRODUCTS",
       "scripts": [
         "hh_farming/Farming Handler Class"
@@ -16173,6 +17489,7 @@
       "summary": "Get farming products"
     },
     "GET_FARMING_STATS": {
+      "header": 1111,
       "name": "GET_FARMING_STATS",
       "scripts": [
         "hh_farming/Farming Handler Class"
@@ -16180,6 +17497,7 @@
       "summary": "Get farming stats"
     },
     "GET_FARMING_TOKENS": {
+      "header": 1110,
       "name": "GET_FARMING_TOKENS",
       "scripts": [
         "hh_farming/Farming Handler Class"
@@ -16187,6 +17505,7 @@
       "summary": "Get farming tokens"
     },
     "GET_FISHING_PRODUCTS": {
+      "header": 1103,
       "name": "GET_FISHING_PRODUCTS",
       "scripts": [
         "hh_fishing/Fishing Handler Class"
@@ -16194,6 +17513,7 @@
       "summary": "Get fishing products"
     },
     "GET_FISHING_ROD_LEVEL": {
+      "header": 1105,
       "name": "GET_FISHING_ROD_LEVEL",
       "scripts": [
         "hh_fishing/Fishing Handler Class"
@@ -16201,6 +17521,7 @@
       "summary": "Get fishing rod level"
     },
     "GET_FISHING_STATS": {
+      "header": 1106,
       "name": "GET_FISHING_STATS",
       "scripts": [
         "hh_fishing/Fishing Handler Class"
@@ -16208,6 +17529,7 @@
       "summary": "Get fishing stats"
     },
     "GET_FISHPEDIA_FISHES": {
+      "header": 1107,
       "name": "GET_FISHPEDIA_FISHES",
       "scripts": [
         "hh_fishing/Fishing Handler Class"
@@ -16215,6 +17537,7 @@
       "summary": "Get fishpedia fishes"
     },
     "GET_FISH_TOKENS": {
+      "header": 1102,
       "name": "GET_FISH_TOKENS",
       "scripts": [
         "hh_fishing/Fishing Handler Class"
@@ -16222,6 +17545,7 @@
       "summary": "Get fish tokens"
     },
     "GET_FRENZY_DERBY_STATE": {
+      "header": 1122,
       "name": "GET_FRENZY_DERBY_STATE",
       "scripts": [
         "hh_fishing/Fishing Handler Class"
@@ -16229,6 +17553,7 @@
       "summary": "Get frenzy derby state"
     },
     "GET_FURNI_RECYCLER_CONFIGURATION": {
+      "header": 222,
       "name": "GET_FURNI_RECYCLER_CONFIGURATION",
       "scripts": [
         "hh_recycler/Recycler Handler Class"
@@ -16236,6 +17561,7 @@
       "summary": "Get furni recycler configuration"
     },
     "GET_FURNI_RECYCLER_STATUS": {
+      "header": 223,
       "name": "GET_FURNI_RECYCLER_STATUS",
       "scripts": [
         "hh_recycler/Recycler Handler Class"
@@ -16243,6 +17569,7 @@
       "summary": "Get furni recycler status"
     },
     "GET_FURNI_REVISIONS": {
+      "header": 213,
       "name": "GET_FURNI_REVISIONS",
       "scripts": [
         "hh_dynamic_downloader/Dynamic Downloader Handler Class"
@@ -16250,6 +17577,7 @@
       "summary": "Get furni revisions"
     },
     "GET_HOBBA_ACTIONS": {
+      "header": 3946,
       "name": "GET_HOBBA_ACTIONS",
       "scripts": [
         "hh_shared/Hobba Handler Class"
@@ -16257,6 +17585,7 @@
       "summary": "Get hobba actions"
     },
     "GET_HOBBA_BAN_EVIDENCE": {
+      "header": 3952,
       "name": "GET_HOBBA_BAN_EVIDENCE",
       "scripts": [
         "hh_shared/Hobba Handler Class"
@@ -16264,6 +17593,7 @@
       "summary": "Get hobba ban evidence"
     },
     "GET_IGNORE_LIST": {
+      "header": 321,
       "name": "GET_IGNORE_LIST",
       "scripts": [
         "hh_registrat/Registration Handler Class"
@@ -16271,6 +17601,7 @@
       "summary": "Get ignore list"
     },
     "GET_INFO": {
+      "header": 7,
       "name": "GET_INFO",
       "scripts": [
         "hh_entry/Login Handler Class",
@@ -16279,6 +17610,7 @@
       "summary": "Get info"
     },
     "GET_INFOSTAND_SHOP_ITEMS": {
+      "header": 147,
       "name": "GET_INFOSTAND_SHOP_ITEMS",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -16286,6 +17618,7 @@
       "summary": "Get infostand shop items"
     },
     "GET_INSCRIPTIONS": {
+      "header": 1304,
       "name": "GET_INSCRIPTIONS",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -16293,6 +17626,7 @@
       "summary": "Get inscriptions"
     },
     "GET_JUKEBOX_DISCS": {
+      "header": 258,
       "name": "GET_JUKEBOX_DISCS",
       "scripts": [
         "hh_soundmachine/SoundMachine Handler Class"
@@ -16300,6 +17634,7 @@
       "summary": "Get jukebox discs"
     },
     "GET_MY_SANCTION_STATUS": {
+      "header": 1003,
       "name": "GET_MY_SANCTION_STATUS",
       "scripts": [
         "hh_shared/Hobba Handler Class"
@@ -16307,6 +17642,7 @@
       "summary": "Get my sanction status"
     },
     "GET_NEOPIA_PRODUCTS": {
+      "header": 1211,
       "name": "GET_NEOPIA_PRODUCTS",
       "scripts": [
         "hh_room_neopia/Neopia Handler Class"
@@ -16314,6 +17650,7 @@
       "summary": "Get neopia products"
     },
     "GET_NEOPIA_TOKENS": {
+      "header": 1210,
       "name": "GET_NEOPIA_TOKENS",
       "scripts": [
         "hh_room_neopia/Neopia Handler Class"
@@ -16321,6 +17658,7 @@
       "summary": "Get neopia tokens"
     },
     "GET_OWN_WING_FLATS": {
+      "header": 3645,
       "name": "GET_OWN_WING_FLATS",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -16328,6 +17666,7 @@
       "summary": "Get own wing flats"
     },
     "GET_PAGE_ARTICLES": {
+      "header": 680,
       "name": "GET_PAGE_ARTICLES",
       "scripts": [
         "hh_bulletin/Bulletin Handler Class"
@@ -16335,6 +17674,7 @@
       "summary": "Get page articles"
     },
     "GET_PASSWORD": {
+      "header": 47,
       "name": "GET_PASSWORD",
       "scripts": [
         "hh_entry/Login Handler Class",
@@ -16343,6 +17683,7 @@
       "summary": "Get password"
     },
     "GET_PENDING_CALLS_FOR_HELP": {
+      "header": 237,
       "name": "GET_PENDING_CALLS_FOR_HELP",
       "scripts": [
         "hh_interface/Dialog Handler Class",
@@ -16351,6 +17692,7 @@
       "summary": "Get pending calls for help"
     },
     "GET_PLAY_LIST": {
+      "header": 245,
       "name": "GET_PLAY_LIST",
       "scripts": [
         "hh_soundmachine/SoundMachine Handler Class"
@@ -16358,6 +17700,7 @@
       "summary": "Get play list"
     },
     "GET_POSSIBLE_ACHIEVEMENTS": {
+      "header": 370,
       "name": "GET_POSSIBLE_ACHIEVEMENTS",
       "scripts": [
         "hh_entry_init/Login Handler Class"
@@ -16365,6 +17708,7 @@
       "summary": "Get possible achievements"
     },
     "GET_PROFILE_BACKGROUNDS": {
+      "header": 3431,
       "name": "GET_PROFILE_BACKGROUNDS",
       "scripts": [
         "hh_shared/Hobba Handler Class"
@@ -16372,6 +17716,7 @@
       "summary": "Get profile backgrounds"
     },
     "GET_PROFILE_TABLE": {
+      "header": 3433,
       "name": "GET_PROFILE_TABLE",
       "scripts": [
         "hh_shared/Hobba Handler Class"
@@ -16379,6 +17724,7 @@
       "summary": "Get profile table"
     },
     "GET_RECOMMENDED_ROOMS": {
+      "header": 264,
       "name": "GET_RECOMMENDED_ROOMS",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -16386,6 +17732,7 @@
       "summary": "Get recommended rooms"
     },
     "GET_ROOM_COVER": {
+      "header": 3527,
       "name": "GET_ROOM_COVER",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -16393,6 +17740,7 @@
       "summary": "Get room cover"
     },
     "GET_ROOM_NUMBERS": {
+      "header": 3503,
       "name": "GET_ROOM_NUMBERS",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -16400,6 +17748,7 @@
       "summary": "Get room numbers"
     },
     "GET_ROOM_OWNER_STATS": {
+      "header": 3504,
       "name": "GET_ROOM_OWNER_STATS",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -16407,14 +17756,28 @@
       "summary": "Get room owner stats"
     },
     "GET_SESSION_PARAMETERS": {
+      "header": 181,
       "name": "GET_SESSION_PARAMETERS",
       "scripts": [
         "hh_entry/Login Handler Class",
         "hh_entry_init/Login Handler Class"
       ],
-      "summary": "Get session parameters"
+      "summary": "Get session parameters",
+      "headers": [
+        181,
+        1817
+      ]
+    },
+    "GET_SHOP_EXTERIORS": {
+      "header": 211,
+      "name": "GET_SHOP_EXTERIORS",
+      "scripts": [
+        "hh_kiosk_room/RoomKiosk Handler Class"
+      ],
+      "summary": "Get shop exteriors"
     },
     "GET_SNAP_CHALLENGE": {
+      "header": 532,
       "name": "GET_SNAP_CHALLENGE",
       "scripts": [
         "hh_shutter_showdown/TheSnap Handler Class"
@@ -16422,6 +17785,7 @@
       "summary": "Get snap challenge"
     },
     "GET_SNAP_NOTICE": {
+      "header": 538,
       "name": "GET_SNAP_NOTICE",
       "scripts": [
         "hh_bulletin/Bulletin Handler Class"
@@ -16429,6 +17793,7 @@
       "summary": "Get snap notice"
     },
     "GET_SNAP_PARTICIPATION": {
+      "header": 535,
       "name": "GET_SNAP_PARTICIPATION",
       "scripts": [
         "hh_shutter_showdown/TheSnap Handler Class"
@@ -16436,6 +17801,7 @@
       "summary": "Get snap participation"
     },
     "GET_SNAP_SHOWCASE": {
+      "header": 534,
       "name": "GET_SNAP_SHOWCASE",
       "scripts": [
         "hh_shutter_showdown/TheSnap Handler Class"
@@ -16443,6 +17809,7 @@
       "summary": "Get snap showcase"
     },
     "GET_SNAP_VOTING": {
+      "header": 533,
       "name": "GET_SNAP_VOTING",
       "scripts": [
         "hh_shutter_showdown/TheSnap Handler Class"
@@ -16450,6 +17817,7 @@
       "summary": "Get snap voting"
     },
     "GET_SONG_INFO": {
+      "header": 221,
       "name": "GET_SONG_INFO",
       "scripts": [
         "hh_soundmachine/SoundMachine Handler Class"
@@ -16457,6 +17825,7 @@
       "summary": "Get song info"
     },
     "GET_SONG_LIST": {
+      "header": 244,
       "name": "GET_SONG_LIST",
       "scripts": [
         "hh_soundmachine/SoundMachine Handler Class"
@@ -16464,6 +17833,7 @@
       "summary": "Get song list"
     },
     "GET_SOUND_SETTING": {
+      "header": 228,
       "name": "GET_SOUND_SETTING",
       "scripts": [
         "hh_entry_init/Login Handler Class"
@@ -16471,6 +17841,7 @@
       "summary": "Get sound setting"
     },
     "GET_STANDARD_DERBY_STATE": {
+      "header": 1119,
       "name": "GET_STANDARD_DERBY_STATE",
       "scripts": [
         "hh_fishing/Fishing Handler Class"
@@ -16478,6 +17849,7 @@
       "summary": "Get standard derby state"
     },
     "GET_TREASURE_MAP_FRAGMENTS": {
+      "header": 3400,
       "name": "GET_TREASURE_MAP_FRAGMENTS",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -16485,6 +17857,7 @@
       "summary": "Get treasure map fragments"
     },
     "GET_USER_PROFILE": {
+      "header": 3430,
       "name": "GET_USER_PROFILE",
       "scripts": [
         "hh_shared/Hobba Handler Class"
@@ -16492,6 +17865,7 @@
       "summary": "Get user profile"
     },
     "GET_USER_SONG_DISCS": {
+      "header": 259,
       "name": "GET_USER_SONG_DISCS",
       "scripts": [
         "hh_soundmachine/SoundMachine Handler Class"
@@ -16499,6 +17873,7 @@
       "summary": "Get user song discs"
     },
     "GET_WING_CONTENTS": {
+      "header": 3647,
       "name": "GET_WING_CONTENTS",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -16506,6 +17881,7 @@
       "summary": "Get wing contents"
     },
     "GET_WING_INFO": {
+      "header": 3649,
       "name": "GET_WING_INFO",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -16513,6 +17889,7 @@
       "summary": "Get wing info"
     },
     "GET_WING_INVITES": {
+      "header": 3659,
       "name": "GET_WING_INVITES",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -16520,6 +17897,7 @@
       "summary": "Get wing invites"
     },
     "GET_WING_LIST": {
+      "header": 3648,
       "name": "GET_WING_LIST",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -16527,6 +17905,7 @@
       "summary": "Get wing list"
     },
     "GFD": {
+      "header": 1142,
       "name": "GFD",
       "scripts": [
         "hh_cooking/Cooking Handler Class"
@@ -16534,6 +17913,7 @@
       "summary": "Gfd"
     },
     "GOAWAY": {
+      "header": 115,
       "name": "GOAWAY",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -16541,6 +17921,7 @@
       "summary": "Goaway"
     },
     "GOOGLE_LOGIN": {
+      "header": 783,
       "name": "GOOGLE_LOGIN",
       "scripts": [
         "hh_entry/Login Handler Class"
@@ -16548,6 +17929,7 @@
       "summary": "Google login"
     },
     "GOTOFLAT": {
+      "header": 59,
       "name": "GOTOFLAT",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -16555,6 +17937,7 @@
       "summary": "Gotoflat"
     },
     "GOVIADOOR": {
+      "header": 54,
       "name": "GOVIADOOR",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -16562,6 +17945,7 @@
       "summary": "Goviadoor"
     },
     "GO_TO_FACTION_HOME": {
+      "header": 670,
       "name": "GO_TO_FACTION_HOME",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -16569,6 +17953,7 @@
       "summary": "Go to faction home"
     },
     "GPRC": {
+      "header": 100,
       "name": "GPRC",
       "scripts": [
         "hh_cat_code/Catalogue Handler Class"
@@ -16576,6 +17961,7 @@
       "summary": "Gprc"
     },
     "G_HMAP": {
+      "header": 60,
       "name": "G_HMAP",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -16583,6 +17969,7 @@
       "summary": "G hmap"
     },
     "G_IDATA": {
+      "header": 83,
       "name": "G_IDATA",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -16590,6 +17977,7 @@
       "summary": "G idata"
     },
     "G_ITEMS": {
+      "header": 63,
       "name": "G_ITEMS",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -16597,6 +17985,7 @@
       "summary": "G items"
     },
     "G_OBJS": {
+      "header": 62,
       "name": "G_OBJS",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -16604,6 +17993,7 @@
       "summary": "G objs"
     },
     "G_STAT": {
+      "header": 64,
       "name": "G_STAT",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -16611,6 +18001,7 @@
       "summary": "G stat"
     },
     "G_USRS": {
+      "header": 61,
       "name": "G_USRS",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -16618,6 +18009,7 @@
       "summary": "G usrs"
     },
     "IGNOREUSER": {
+      "header": 319,
       "name": "IGNOREUSER",
       "scripts": [
         "hh_registrat/Registration Handler Class"
@@ -16625,6 +18017,7 @@
       "summary": "Ignoreuser"
     },
     "IIM": {
+      "header": 117,
       "name": "IIM",
       "scripts": [
         "hh_games/Games Handler Class"
@@ -16632,6 +18025,7 @@
       "summary": "Iim"
     },
     "INFORETRIEVE": {
+      "header": 7,
       "name": "INFORETRIEVE",
       "scripts": [
         "hh_registrat/Registration Handler Class"
@@ -16639,6 +18033,7 @@
       "summary": "Inforetrieve"
     },
     "INITIATECREATEGAME": {
+      "header": 162,
       "name": "INITIATECREATEGAME",
       "scripts": [
         "hh_gamesys/Gamesystem Messagehandler Class",
@@ -16647,6 +18042,7 @@
       "summary": "Initiatecreategame"
     },
     "INITIATEJOINGAME": {
+      "header": 165,
       "name": "INITIATEJOINGAME",
       "scripts": [
         "hh_gamesys/Gamesystem Messagehandler Class",
@@ -16655,6 +18051,7 @@
       "summary": "Initiatejoingame"
     },
     "INIT_CRYPTO": {
+      "header": 206,
       "name": "INIT_CRYPTO",
       "scripts": [
         "hh_entry/Login Handler Class",
@@ -16663,6 +18060,7 @@
       "summary": "Init crypto"
     },
     "INSERT_SOUND_PACKAGE": {
+      "header": 219,
       "name": "INSERT_SOUND_PACKAGE",
       "scripts": [
         "hh_soundmachine/SoundMachine Handler Class"
@@ -16670,6 +18068,7 @@
       "summary": "Insert sound package"
     },
     "INTODOOR": {
+      "header": 81,
       "name": "INTODOOR",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -16677,6 +18076,7 @@
       "summary": "Intodoor"
     },
     "ISLAND_WORK": {
+      "header": 3785,
       "name": "ISLAND_WORK",
       "scripts": [
         "hh_construction/Construction Handler Class"
@@ -16684,6 +18084,7 @@
       "summary": "Island work"
     },
     "JOINPARAMETERVALUES": {
+      "header": 166,
       "name": "JOINPARAMETERVALUES",
       "scripts": [
         "hh_gamesys/Gamesystem Messagehandler Class",
@@ -16692,6 +18093,7 @@
       "summary": "Joinparametervalues"
     },
     "JOIN_FACTION": {
+      "header": 234,
       "name": "JOIN_FACTION",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -16699,6 +18101,7 @@
       "summary": "Join faction"
     },
     "JUKEBOX_PLAYLIST_ADD": {
+      "header": 257,
       "name": "JUKEBOX_PLAYLIST_ADD",
       "scripts": [
         "hh_soundmachine/SoundMachine Handler Class"
@@ -16706,6 +18109,7 @@
       "summary": "Jukebox playlist add"
     },
     "JUMPPERF": {
+      "header": 106,
       "name": "JUMPPERF",
       "scripts": [
         "hh_room_pool/Pellehyppy Handler Class"
@@ -16713,6 +18117,7 @@
       "summary": "Jumpperf"
     },
     "JUMPSTART": {
+      "header": 103,
       "name": "JUMPSTART",
       "scripts": [
         "hh_room_pool/Pellehyppy Handler Class"
@@ -16720,6 +18125,7 @@
       "summary": "Jumpstart"
     },
     "KEYSTONE_CLIENT_SURFACE": {
+      "header": 3897,
       "name": "KEYSTONE_CLIENT_SURFACE",
       "scripts": [
         "hh_entry/Login Handler Class"
@@ -16727,6 +18133,7 @@
       "summary": "Keystone client surface"
     },
     "KEYSTONE_CLOSE_ROOM_ROLE_HOLDERS": {
+      "header": 3442,
       "name": "KEYSTONE_CLOSE_ROOM_ROLE_HOLDERS",
       "scripts": [
         "hh_room/Room Roles Manager Class"
@@ -16734,6 +18141,7 @@
       "summary": "Keystone close room role holders"
     },
     "KEYSTONE_COPY_ROOM_ROLES": {
+      "header": 3448,
       "name": "KEYSTONE_COPY_ROOM_ROLES",
       "scripts": [
         "hh_room/Room Roles Manager Class"
@@ -16741,6 +18149,7 @@
       "summary": "Keystone copy room roles"
     },
     "KEYSTONE_DECLINE_GAME_INVITE": {
+      "header": 3933,
       "name": "KEYSTONE_DECLINE_GAME_INVITE",
       "scripts": [
         "hh_messenger/Messenger Handler Class"
@@ -16748,6 +18157,7 @@
       "summary": "Keystone decline game invite"
     },
     "KEYSTONE_DECLINE_ROOM_INVITE": {
+      "header": 3969,
       "name": "KEYSTONE_DECLINE_ROOM_INVITE",
       "scripts": [
         "hh_messenger/Messenger Handler Class"
@@ -16755,6 +18165,7 @@
       "summary": "Keystone decline room invite"
     },
     "KEYSTONE_DELETE_ROOM_ROLE": {
+      "header": 3444,
       "name": "KEYSTONE_DELETE_ROOM_ROLE",
       "scripts": [
         "hh_room/Room Roles Manager Class"
@@ -16762,6 +18173,7 @@
       "summary": "Keystone delete room role"
     },
     "KEYSTONE_FIND_HABBOS": {
+      "header": 3764,
       "name": "KEYSTONE_FIND_HABBOS",
       "scripts": [
         "hh_messenger/Messenger Handler Class"
@@ -16769,6 +18181,7 @@
       "summary": "Keystone find habbos"
     },
     "KEYSTONE_GET_FRIENDS_IN_GAMES": {
+      "header": 3950,
       "name": "KEYSTONE_GET_FRIENDS_IN_GAMES",
       "scripts": [
         "hh_messenger/Messenger Handler Class"
@@ -16776,6 +18189,7 @@
       "summary": "Keystone get friends in games"
     },
     "KEYSTONE_GET_FRIEND_ROOM_TIMES": {
+      "header": 3972,
       "name": "KEYSTONE_GET_FRIEND_ROOM_TIMES",
       "scripts": [
         "hh_messenger/Messenger Handler Class"
@@ -16783,6 +18197,7 @@
       "summary": "Keystone get friend room times"
     },
     "KEYSTONE_GET_MUTUAL_FRIENDS": {
+      "header": 3980,
       "name": "KEYSTONE_GET_MUTUAL_FRIENDS",
       "scripts": [
         "hh_messenger/Messenger Handler Class"
@@ -16790,6 +18205,7 @@
       "summary": "Keystone get mutual friends"
     },
     "KEYSTONE_GET_RECENT_PLAYERS": {
+      "header": 3934,
       "name": "KEYSTONE_GET_RECENT_PLAYERS",
       "scripts": [
         "hh_messenger/Messenger Handler Class"
@@ -16797,6 +18213,7 @@
       "summary": "Keystone get recent players"
     },
     "KEYSTONE_GET_REWIND": {
+      "header": 3899,
       "name": "KEYSTONE_GET_REWIND",
       "scripts": [
         "hh_room/Rewind Manager Class"
@@ -16804,6 +18221,7 @@
       "summary": "Keystone get rewind"
     },
     "KEYSTONE_GET_ROOM_INVITE_STATE": {
+      "header": 3971,
       "name": "KEYSTONE_GET_ROOM_INVITE_STATE",
       "scripts": [
         "hh_messenger/Messenger Handler Class"
@@ -16811,6 +18229,7 @@
       "summary": "Keystone get room invite state"
     },
     "KEYSTONE_GET_ROOM_ROLES": {
+      "header": 3440,
       "name": "KEYSTONE_GET_ROOM_ROLES",
       "scripts": [
         "hh_room/Room Roles Manager Class"
@@ -16818,6 +18237,7 @@
       "summary": "Keystone get room roles"
     },
     "KEYSTONE_GET_ROOM_ROLE_HOLDER": {
+      "header": 3449,
       "name": "KEYSTONE_GET_ROOM_ROLE_HOLDER",
       "scripts": [
         "hh_room/Room Roles Manager Class"
@@ -16825,6 +18245,7 @@
       "summary": "Keystone get room role holder"
     },
     "KEYSTONE_GET_ROOM_ROLE_HOLDERS": {
+      "header": 3441,
       "name": "KEYSTONE_GET_ROOM_ROLE_HOLDERS",
       "scripts": [
         "hh_room/Room Roles Manager Class"
@@ -16832,6 +18253,7 @@
       "summary": "Keystone get room role holders"
     },
     "KEYSTONE_GET_SOCIAL_FEATURES": {
+      "header": 3931,
       "name": "KEYSTONE_GET_SOCIAL_FEATURES",
       "scripts": [
         "hh_messenger/Messenger Handler Class"
@@ -16839,6 +18261,7 @@
       "summary": "Keystone get social features"
     },
     "KEYSTONE_GET_WELCOME_CREW": {
+      "header": 3890,
       "name": "KEYSTONE_GET_WELCOME_CREW",
       "scripts": [
         "hh_room/Welcome Crew Class"
@@ -16846,6 +18269,7 @@
       "summary": "Keystone get welcome crew"
     },
     "KEYSTONE_INVITE_TO_GAME": {
+      "header": 3932,
       "name": "KEYSTONE_INVITE_TO_GAME",
       "scripts": [
         "hh_messenger/Messenger Handler Class"
@@ -16853,6 +18277,7 @@
       "summary": "Keystone invite to game"
     },
     "KEYSTONE_INVITE_TO_ROOM": {
+      "header": 3968,
       "name": "KEYSTONE_INVITE_TO_ROOM",
       "scripts": [
         "hh_messenger/Messenger Handler Class"
@@ -16860,6 +18285,7 @@
       "summary": "Keystone invite to room"
     },
     "KEYSTONE_PICK_WELCOME_CALL": {
+      "header": 3892,
       "name": "KEYSTONE_PICK_WELCOME_CALL",
       "scripts": [
         "hh_room/Welcome Crew Class"
@@ -16867,6 +18293,7 @@
       "summary": "Keystone pick welcome call"
     },
     "KEYSTONE_REMOVE_ROOM_ROLE_HOLDERS": {
+      "header": 3447,
       "name": "KEYSTONE_REMOVE_ROOM_ROLE_HOLDERS",
       "scripts": [
         "hh_room/Room Roles Manager Class"
@@ -16874,6 +18301,7 @@
       "summary": "Keystone remove room role holders"
     },
     "KEYSTONE_SAVE_ROOM_ROLE": {
+      "header": 3443,
       "name": "KEYSTONE_SAVE_ROOM_ROLE",
       "scripts": [
         "hh_room/Room Roles Manager Class"
@@ -16881,6 +18309,7 @@
       "summary": "Keystone save room role"
     },
     "KEYSTONE_SET_ALLOW_GAME_INVITES": {
+      "header": 3935,
       "name": "KEYSTONE_SET_ALLOW_GAME_INVITES",
       "scripts": [
         "hh_messenger/Messenger Handler Class"
@@ -16888,6 +18317,7 @@
       "summary": "Keystone set allow game invites"
     },
     "KEYSTONE_SET_ALLOW_ROOM_INVITES": {
+      "header": 3970,
       "name": "KEYSTONE_SET_ALLOW_ROOM_INVITES",
       "scripts": [
         "hh_messenger/Messenger Handler Class"
@@ -16895,6 +18325,7 @@
       "summary": "Keystone set allow room invites"
     },
     "KEYSTONE_SET_AUDIENCE": {
+      "header": 3978,
       "name": "KEYSTONE_SET_AUDIENCE",
       "scripts": [
         "hh_messenger/Messenger Handler Class"
@@ -16902,6 +18333,7 @@
       "summary": "Keystone set audience"
     },
     "KEYSTONE_SET_ROOM_ROLE_EVERYONE": {
+      "header": 3446,
       "name": "KEYSTONE_SET_ROOM_ROLE_EVERYONE",
       "scripts": [
         "hh_room/Room Roles Manager Class"
@@ -16909,6 +18341,7 @@
       "summary": "Keystone set room role everyone"
     },
     "KEYSTONE_SET_ROOM_ROLE_HOLDER": {
+      "header": 3445,
       "name": "KEYSTONE_SET_ROOM_ROLE_HOLDER",
       "scripts": [
         "hh_room/Room Roles Manager Class"
@@ -16916,6 +18349,7 @@
       "summary": "Keystone set room role holder"
     },
     "KEYSTONE_SET_SHOW_CREW_ROOM": {
+      "header": 3895,
       "name": "KEYSTONE_SET_SHOW_CREW_ROOM",
       "scripts": [
         "hh_room/Welcome Crew Class"
@@ -16923,6 +18357,7 @@
       "summary": "Keystone set show crew room"
     },
     "KEYSTONE_SET_SHOW_MUTUAL_FRIENDS": {
+      "header": 3949,
       "name": "KEYSTONE_SET_SHOW_MUTUAL_FRIENDS",
       "scripts": [
         "hh_messenger/Messenger Handler Class"
@@ -16930,6 +18365,7 @@
       "summary": "Keystone set show mutual friends"
     },
     "KEYSTONE_SET_SHOW_ROOM_TIME": {
+      "header": 3973,
       "name": "KEYSTONE_SET_SHOW_ROOM_TIME",
       "scripts": [
         "hh_messenger/Messenger Handler Class"
@@ -16937,6 +18373,7 @@
       "summary": "Keystone set show room time"
     },
     "KEYSTONE_SET_WELCOME_CREW": {
+      "header": 3891,
       "name": "KEYSTONE_SET_WELCOME_CREW",
       "scripts": [
         "hh_room/Welcome Crew Class"
@@ -16944,6 +18381,7 @@
       "summary": "Keystone set welcome crew"
     },
     "KEYSTONE_WELCOME_BRING_ALONG": {
+      "header": 3893,
       "name": "KEYSTONE_WELCOME_BRING_ALONG",
       "scripts": [
         "hh_room/Welcome Crew Class"
@@ -16951,6 +18389,7 @@
       "summary": "Keystone welcome bring along"
     },
     "KICKPLAYER": {
+      "header": 168,
       "name": "KICKPLAYER",
       "scripts": [
         "hh_gamesys/Gamesystem Messagehandler Class",
@@ -16959,6 +18398,7 @@
       "summary": "Kickplayer"
     },
     "KICKUSER": {
+      "header": 95,
       "name": "KICKUSER",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -16966,6 +18406,7 @@
       "summary": "Kickuser"
     },
     "KITCHEN_BUFFET": {
+      "header": 1187,
       "name": "KITCHEN_BUFFET",
       "scripts": [
         "hh_cooking/Cooking Handler Class"
@@ -16973,6 +18414,7 @@
       "summary": "Kitchen buffet"
     },
     "KITCHEN_COLLECTION": {
+      "header": 1174,
       "name": "KITCHEN_COLLECTION",
       "scripts": [
         "hh_cooking/Cooking Handler Class"
@@ -16980,6 +18422,7 @@
       "summary": "Kitchen collection"
     },
     "KITCHEN_SERVICE": {
+      "header": 1177,
       "name": "KITCHEN_SERVICE",
       "scripts": [
         "hh_cooking/Cooking Handler Class"
@@ -16987,6 +18430,7 @@
       "summary": "Kitchen service"
     },
     "KRAKEN_HARPOON": {
+      "header": 3838,
       "name": "KRAKEN_HARPOON",
       "scripts": [
         "hh_fishing/Kraken Manager Class"
@@ -16994,6 +18438,7 @@
       "summary": "Kraken harpoon"
     },
     "KRAKEN_HORN": {
+      "header": 3836,
       "name": "KRAKEN_HORN",
       "scripts": [
         "hh_fishing/Kraken Manager Class"
@@ -17001,6 +18446,7 @@
       "summary": "Kraken horn"
     },
     "KRAKEN_JOIN": {
+      "header": 3837,
       "name": "KRAKEN_JOIN",
       "scripts": [
         "hh_fishing/Kraken Manager Class"
@@ -17008,6 +18454,7 @@
       "summary": "Kraken join"
     },
     "KRAKEN_LAMP": {
+      "header": 3841,
       "name": "KRAKEN_LAMP",
       "scripts": [
         "hh_fishing/Kraken Manager Class"
@@ -17015,6 +18462,7 @@
       "summary": "Kraken lamp"
     },
     "KRAKEN_REEL_INPUT": {
+      "header": 3839,
       "name": "KRAKEN_REEL_INPUT",
       "scripts": [
         "hh_fishing/Kraken Manager Class"
@@ -17022,6 +18470,7 @@
       "summary": "Kraken reel input"
     },
     "KRAKEN_TRADE": {
+      "header": 3840,
       "name": "KRAKEN_TRADE",
       "scripts": [
         "hh_fishing/Kraken Manager Class"
@@ -17029,6 +18478,7 @@
       "summary": "Kraken trade"
     },
     "KRB": {
+      "header": 1160,
       "name": "KRB",
       "scripts": [
         "hh_cooking/Cooking Handler Class"
@@ -17036,6 +18486,7 @@
       "summary": "Krb"
     },
     "KRC": {
+      "header": 1154,
       "name": "KRC",
       "scripts": [
         "hh_cooking/Cooking Handler Class"
@@ -17043,6 +18494,7 @@
       "summary": "Krc"
     },
     "KRS": {
+      "header": 1153,
       "name": "KRS",
       "scripts": [
         "hh_cooking/Cooking Handler Class"
@@ -17050,6 +18502,7 @@
       "summary": "Krs"
     },
     "LANGCHECK": {
+      "header": 58,
       "name": "LANGCHECK",
       "scripts": [
         "hh_entry/Login Handler Class",
@@ -17058,6 +18511,7 @@
       "summary": "Langcheck"
     },
     "LEAVEGAME": {
+      "header": 167,
       "name": "LEAVEGAME",
       "scripts": [
         "hh_gamesys/Gamesystem Messagehandler Class",
@@ -17066,6 +18520,7 @@
       "summary": "Leavegame"
     },
     "LEAVE_FACTION": {
+      "header": 235,
       "name": "LEAVE_FACTION",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17073,6 +18528,7 @@
       "summary": "Leave faction"
     },
     "LEAVE_WING": {
+      "header": 3662,
       "name": "LEAVE_WING",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -17080,6 +18536,7 @@
       "summary": "Leave wing"
     },
     "LEGACY_DELETE_LOOK": {
+      "header": 3514,
       "name": "LEGACY_DELETE_LOOK",
       "scripts": [
         "hh_registrat/My Looks Class"
@@ -17087,6 +18544,7 @@
       "summary": "Legacy delete look"
     },
     "LEGACY_GET_LOOKS": {
+      "header": 3512,
       "name": "LEGACY_GET_LOOKS",
       "scripts": [
         "hh_registrat/My Looks Class"
@@ -17094,6 +18552,7 @@
       "summary": "Legacy get looks"
     },
     "LEGACY_SAVE_LOOK": {
+      "header": 3513,
       "name": "LEGACY_SAVE_LOOK",
       "scripts": [
         "hh_registrat/My Looks Class"
@@ -17101,6 +18560,7 @@
       "summary": "Legacy save look"
     },
     "LETUSERIN": {
+      "header": 98,
       "name": "LETUSERIN",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17108,6 +18568,7 @@
       "summary": "Letuserin"
     },
     "LEVELEDITORCOMMAND": {
+      "header": 174,
       "name": "LEVELEDITORCOMMAND",
       "scripts": [
         "hh_ig_gamesys/Gamesystem Messagehandler Class"
@@ -17115,6 +18576,7 @@
       "summary": "Leveleditorcommand"
     },
     "LIKE_ROOM": {
+      "header": 3501,
       "name": "LIKE_ROOM",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -17122,6 +18584,7 @@
       "summary": "Like room"
     },
     "LOOKTO": {
+      "header": 79,
       "name": "LOOKTO",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17129,6 +18592,7 @@
       "summary": "Lookto"
     },
     "MARKET_STALL_CLOSE": {
+      "header": 3411,
       "name": "MARKET_STALL_CLOSE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17136,6 +18600,7 @@
       "summary": "Market stall close"
     },
     "MARKET_STALL_DELETE_OFFER": {
+      "header": 3413,
       "name": "MARKET_STALL_DELETE_OFFER",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17143,6 +18608,7 @@
       "summary": "Market stall delete offer"
     },
     "MARKET_STALL_HISTORY": {
+      "header": 3421,
       "name": "MARKET_STALL_HISTORY",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17150,6 +18616,7 @@
       "summary": "Market stall history"
     },
     "MARKET_STALL_OPEN": {
+      "header": 3410,
       "name": "MARKET_STALL_OPEN",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17157,6 +18624,7 @@
       "summary": "Market stall open"
     },
     "MARKET_STALL_PURCHASE_SLOT": {
+      "header": 3417,
       "name": "MARKET_STALL_PURCHASE_SLOT",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17164,6 +18632,7 @@
       "summary": "Market stall purchase slot"
     },
     "MARKET_STALL_SAVE_OFFER": {
+      "header": 3412,
       "name": "MARKET_STALL_SAVE_OFFER",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17171,6 +18640,7 @@
       "summary": "Market stall save offer"
     },
     "MARKET_STALL_SEARCH": {
+      "header": 3416,
       "name": "MARKET_STALL_SEARCH",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17178,6 +18648,7 @@
       "summary": "Market stall search"
     },
     "MARKET_STALL_SET_SIGN_TEXT": {
+      "header": 3415,
       "name": "MARKET_STALL_SET_SIGN_TEXT",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17185,6 +18656,7 @@
       "summary": "Market stall set sign text"
     },
     "MARKET_STALL_SHOWCASE_OFFER": {
+      "header": 3414,
       "name": "MARKET_STALL_SHOWCASE_OFFER",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17192,6 +18664,7 @@
       "summary": "Market stall showcase offer"
     },
     "MARKET_STALL_TRADE": {
+      "header": 3418,
       "name": "MARKET_STALL_TRADE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17199,6 +18672,7 @@
       "summary": "Market stall trade"
     },
     "MARKET_TRADE": {
+      "header": 801,
       "name": "MARKET_TRADE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17206,6 +18680,7 @@
       "summary": "Market trade"
     },
     "MESSAGETOCALLER": {
+      "header": 199,
       "name": "MESSAGETOCALLER",
       "scripts": [
         "hh_shared/Hobba Handler Class"
@@ -17213,6 +18688,7 @@
       "summary": "Messagetocaller"
     },
     "MESSENGERINIT": {
+      "header": 12,
       "name": "MESSENGERINIT",
       "scripts": [
         "hh_messenger/Messenger Handler Class"
@@ -17220,6 +18696,7 @@
       "summary": "Messengerinit"
     },
     "MESSENGER_ACCEPTBUDDY": {
+      "header": 37,
       "name": "MESSENGER_ACCEPTBUDDY",
       "scripts": [
         "hh_messenger/Messenger Handler Class"
@@ -17227,6 +18704,7 @@
       "summary": "Messenger acceptbuddy"
     },
     "MESSENGER_ASSIGNPERSMSG": {
+      "header": 36,
       "name": "MESSENGER_ASSIGNPERSMSG",
       "scripts": [
         "hh_messenger/Messenger Handler Class"
@@ -17234,6 +18712,7 @@
       "summary": "Messenger assignpersmsg"
     },
     "MESSENGER_C_CLICK": {
+      "header": 30,
       "name": "MESSENGER_C_CLICK",
       "scripts": [
         "hh_messenger/Messenger Handler Class"
@@ -17241,6 +18720,7 @@
       "summary": "Messenger c click"
     },
     "MESSENGER_C_READ": {
+      "header": 31,
       "name": "MESSENGER_C_READ",
       "scripts": [
         "hh_messenger/Messenger Handler Class"
@@ -17248,6 +18728,7 @@
       "summary": "Messenger c read"
     },
     "MESSENGER_DECLINEBUDDY": {
+      "header": 38,
       "name": "MESSENGER_DECLINEBUDDY",
       "scripts": [
         "hh_messenger/Messenger Handler Class"
@@ -17255,6 +18736,7 @@
       "summary": "Messenger declinebuddy"
     },
     "MESSENGER_GETMESSAGES": {
+      "header": 191,
       "name": "MESSENGER_GETMESSAGES",
       "scripts": [
         "hh_messenger/Messenger Handler Class"
@@ -17262,6 +18744,7 @@
       "summary": "Messenger getmessages"
     },
     "MESSENGER_HABBOSEARCH": {
+      "header": 41,
       "name": "MESSENGER_HABBOSEARCH",
       "scripts": [
         "hh_friend_list/Friend List Handler Class"
@@ -17269,6 +18752,7 @@
       "summary": "Messenger habbosearch"
     },
     "MESSENGER_MARKREAD": {
+      "header": 32,
       "name": "MESSENGER_MARKREAD",
       "scripts": [
         "hh_messenger/Messenger Handler Class"
@@ -17276,6 +18760,7 @@
       "summary": "Messenger markread"
     },
     "MESSENGER_REMOVEBUDDY": {
+      "header": 40,
       "name": "MESSENGER_REMOVEBUDDY",
       "scripts": [
         "hh_messenger/Messenger Handler Class"
@@ -17283,6 +18768,7 @@
       "summary": "Messenger removebuddy"
     },
     "MESSENGER_REPORTMESSAGE": {
+      "header": 201,
       "name": "MESSENGER_REPORTMESSAGE",
       "scripts": [
         "hh_messenger/Messenger Handler Class"
@@ -17290,6 +18776,7 @@
       "summary": "Messenger reportmessage"
     },
     "MESSENGER_REQUESTBUDDY": {
+      "header": 39,
       "name": "MESSENGER_REQUESTBUDDY",
       "scripts": [
         "hh_messenger/Messenger Handler Class"
@@ -17297,6 +18784,7 @@
       "summary": "Messenger requestbuddy"
     },
     "MESSENGER_SENDMSG": {
+      "header": 33,
       "name": "MESSENGER_SENDMSG",
       "scripts": [
         "hh_messenger/Messenger Handler Class"
@@ -17304,6 +18792,7 @@
       "summary": "Messenger sendmsg"
     },
     "MESSENGER_SETFAVOURITE": {
+      "header": 3963,
       "name": "MESSENGER_SETFAVOURITE",
       "scripts": [
         "hh_messenger/Messenger Handler Class"
@@ -17311,6 +18800,7 @@
       "summary": "Messenger setfavourite"
     },
     "MESSENGER_UPDATE": {
+      "header": 15,
       "name": "MESSENGER_UPDATE",
       "scripts": [
         "hh_messenger/Messenger Handler Class"
@@ -17318,6 +18808,7 @@
       "summary": "Messenger update"
     },
     "MINIGAME_EVENT": {
+      "header": 1250,
       "name": "MINIGAME_EVENT",
       "scripts": [
         "hh_challenges/Challenges Handler Class"
@@ -17325,6 +18816,7 @@
       "summary": "Minigame event"
     },
     "MODERATIONACTION": {
+      "header": 200,
       "name": "MODERATIONACTION",
       "scripts": [
         "hh_shared/Hobba Handler Class"
@@ -17332,6 +18824,7 @@
       "summary": "Moderationaction"
     },
     "MOVE": {
+      "header": 75,
       "name": "MOVE",
       "scripts": [
         "hh_gamesys/Gamesystem Messagehandler Class",
@@ -17341,6 +18834,7 @@
       "summary": "Move"
     },
     "MOVEITEM": {
+      "header": 91,
       "name": "MOVEITEM",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17348,6 +18842,7 @@
       "summary": "Moveitem"
     },
     "MOVESTUFF": {
+      "header": 73,
       "name": "MOVESTUFF",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17355,6 +18850,7 @@
       "summary": "Movestuff"
     },
     "MOVESTUFF3D": {
+      "header": 1270,
       "name": "MOVESTUFF3D",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17362,6 +18858,7 @@
       "summary": "Movestuff3 d"
     },
     "MSG_ACCEPT_TUTOR_INVITATION": {
+      "header": 357,
       "name": "MSG_ACCEPT_TUTOR_INVITATION",
       "scripts": [
         "hh_messenger/Messenger Handler Class"
@@ -17369,6 +18866,7 @@
       "summary": "Msg accept tutor invitation"
     },
     "MSG_PLAYER_INPUT": {
+      "header": 296,
       "name": "MSG_PLAYER_INPUT",
       "scripts": [
         "hh_ig_gamesys/Gamesystem Messagehandler Class"
@@ -17376,6 +18874,7 @@
       "summary": "Msg player input"
     },
     "MSG_REJECT_TUTOR_INVITATION": {
+      "header": 358,
       "name": "MSG_REJECT_TUTOR_INVITATION",
       "scripts": [
         "hh_messenger/Messenger Handler Class"
@@ -17383,6 +18882,7 @@
       "summary": "Msg reject tutor invitation"
     },
     "MSG_ROOMDIMMER_CHANGE_STATE": {
+      "header": 343,
       "name": "MSG_ROOMDIMMER_CHANGE_STATE",
       "scripts": [
         "hh_roomdimmer/Roomdimmer Handler Class"
@@ -17390,6 +18890,7 @@
       "summary": "Msg roomdimmer change state"
     },
     "MSG_ROOMDIMMER_GET_PRESETS": {
+      "header": 341,
       "name": "MSG_ROOMDIMMER_GET_PRESETS",
       "scripts": [
         "hh_roomdimmer/Roomdimmer Handler Class"
@@ -17397,6 +18898,7 @@
       "summary": "Msg roomdimmer get presets"
     },
     "MSG_ROOMDIMMER_SET_PRESET": {
+      "header": 342,
       "name": "MSG_ROOMDIMMER_SET_PRESET",
       "scripts": [
         "hh_roomdimmer/Roomdimmer Handler Class"
@@ -17404,6 +18906,7 @@
       "summary": "Msg roomdimmer set preset"
     },
     "NAVIGATE": {
+      "header": 150,
       "name": "NAVIGATE",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -17411,6 +18914,7 @@
       "summary": "Navigate"
     },
     "NEW_SONG": {
+      "header": 239,
       "name": "NEW_SONG",
       "scripts": [
         "hh_soundmachine/SoundMachine Handler Class"
@@ -17418,6 +18922,7 @@
       "summary": "New song"
     },
     "NPC_INTERACTION": {
+      "header": 1251,
       "name": "NPC_INTERACTION",
       "scripts": [
         "hh_challenges/Challenges Handler Class"
@@ -17425,6 +18930,7 @@
       "summary": "Npc interaction"
     },
     "OBSERVEINSTANCE": {
+      "header": 160,
       "name": "OBSERVEINSTANCE",
       "scripts": [
         "hh_gamesys/Gamesystem Messagehandler Class",
@@ -17433,6 +18939,7 @@
       "summary": "Observeinstance"
     },
     "OCH": {
+      "header": 1134,
       "name": "OCH",
       "scripts": [
         "hh_cooking/Cooking Handler Class"
@@ -17440,6 +18947,7 @@
       "summary": "Och"
     },
     "OCJ": {
+      "header": 1161,
       "name": "OCJ",
       "scripts": [
         "hh_cooking/Cooking Handler Class"
@@ -17447,6 +18955,7 @@
       "summary": "Ocj"
     },
     "OCP": {
+      "header": 1143,
       "name": "OCP",
       "scripts": [
         "hh_cooking/Cooking Handler Class"
@@ -17454,6 +18963,7 @@
       "summary": "Ocp"
     },
     "OCS": {
+      "header": 1131,
       "name": "OCS",
       "scripts": [
         "hh_cooking/Cooking Handler Class"
@@ -17461,6 +18971,7 @@
       "summary": "Ocs"
     },
     "OCS2": {
+      "header": 1148,
       "name": "OCS2",
       "scripts": [
         "hh_cooking/Cooking Handler Class"
@@ -17468,6 +18979,7 @@
       "summary": "Ocs2"
     },
     "OFO": {
+      "header": 1135,
       "name": "OFO",
       "scripts": [
         "hh_cooking/Cooking Handler Class"
@@ -17475,6 +18987,7 @@
       "summary": "Ofo"
     },
     "OPEN_MARKET": {
+      "header": 800,
       "name": "OPEN_MARKET",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17482,6 +18995,7 @@
       "summary": "Open market"
     },
     "OPEN_SNAP_CAMERA": {
+      "header": 536,
       "name": "OPEN_SNAP_CAMERA",
       "scripts": [
         "hh_shutter_showdown/TheSnap Handler Class"
@@ -17489,6 +19003,7 @@
       "summary": "Open snap camera"
     },
     "OQC": {
+      "header": 1147,
       "name": "OQC",
       "scripts": [
         "hh_cooking/Cooking Handler Class"
@@ -17496,6 +19011,7 @@
       "summary": "Oqc"
     },
     "ORIGINS_APPLY_BUILD_DRAFT": {
+      "header": 1302,
       "name": "ORIGINS_APPLY_BUILD_DRAFT",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17503,6 +19019,7 @@
       "summary": "Origins apply build draft"
     },
     "ORIGINS_BUILDER_CARRY": {
+      "header": 1298,
       "name": "ORIGINS_BUILDER_CARRY",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17510,6 +19027,7 @@
       "summary": "Origins builder carry"
     },
     "ORIGINS_BUILD_DRAFT_QUOTE": {
+      "header": 1303,
       "name": "ORIGINS_BUILD_DRAFT_QUOTE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17517,6 +19035,7 @@
       "summary": "Origins build draft quote"
     },
     "ORIGINS_BUILD_HISTORY_REQUEST": {
+      "header": 1294,
       "name": "ORIGINS_BUILD_HISTORY_REQUEST",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17524,6 +19043,7 @@
       "summary": "Origins build history request"
     },
     "ORIGINS_BUILD_REDO": {
+      "header": 1293,
       "name": "ORIGINS_BUILD_REDO",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17531,6 +19051,7 @@
       "summary": "Origins build redo"
     },
     "ORIGINS_BUILD_REVERT": {
+      "header": 1295,
       "name": "ORIGINS_BUILD_REVERT",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17538,6 +19059,7 @@
       "summary": "Origins build revert"
     },
     "ORIGINS_BUILD_UNDO": {
+      "header": 1292,
       "name": "ORIGINS_BUILD_UNDO",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17545,6 +19067,7 @@
       "summary": "Origins build undo"
     },
     "ORIGINS_CLIENT_AWAY": {
+      "header": 3997,
       "name": "ORIGINS_CLIENT_AWAY",
       "scripts": [
         "hh_entry/Login Handler Class"
@@ -17552,6 +19075,7 @@
       "summary": "Origins client away"
     },
     "ORIGINS_CLIENT_BACK": {
+      "header": 3998,
       "name": "ORIGINS_CLIENT_BACK",
       "scripts": [
         "hh_entry/Login Handler Class"
@@ -17559,6 +19083,7 @@
       "summary": "Origins client back"
     },
     "ORIGINS_COMPANION_DISMISS": {
+      "header": 3921,
       "name": "ORIGINS_COMPANION_DISMISS",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17566,6 +19091,7 @@
       "summary": "Origins companion dismiss"
     },
     "ORIGINS_COMPANION_SUMMON": {
+      "header": 3920,
       "name": "ORIGINS_COMPANION_SUMMON",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17573,6 +19099,7 @@
       "summary": "Origins companion summon"
     },
     "ORIGINS_FIND_STRIP_ITEM": {
+      "header": 1297,
       "name": "ORIGINS_FIND_STRIP_ITEM",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17580,6 +19107,7 @@
       "summary": "Origins find strip item"
     },
     "ORIGINS_FURNI_PLACEMENT_QUOTE": {
+      "header": 1291,
       "name": "ORIGINS_FURNI_PLACEMENT_QUOTE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17587,6 +19115,7 @@
       "summary": "Origins furni placement quote"
     },
     "ORIGINS_FURNI_SOURCES": {
+      "header": 1306,
       "name": "ORIGINS_FURNI_SOURCES",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17594,6 +19123,7 @@
       "summary": "Origins furni sources"
     },
     "ORIGINS_FURNI_STALLS": {
+      "header": 1307,
       "name": "ORIGINS_FURNI_STALLS",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17601,6 +19131,7 @@
       "summary": "Origins furni stalls"
     },
     "ORIGINS_GET_AVAILABLE_TITLES": {
+      "header": 3436,
       "name": "ORIGINS_GET_AVAILABLE_TITLES",
       "scripts": [
         "hh_registrat/Registration Handler Class"
@@ -17608,6 +19139,7 @@
       "summary": "Origins get available titles"
     },
     "ORIGINS_GET_OWN_TITLE": {
+      "header": 3435,
       "name": "ORIGINS_GET_OWN_TITLE",
       "scripts": [
         "hh_registrat/Registration Handler Class"
@@ -17615,6 +19147,7 @@
       "summary": "Origins get own title"
     },
     "ORIGINS_GET_PUBLIC_ROOM_INFO": {
+      "header": 266,
       "name": "ORIGINS_GET_PUBLIC_ROOM_INFO",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -17622,6 +19155,7 @@
       "summary": "Origins get public room info"
     },
     "ORIGINS_GET_ROOM_COMPETITIONS": {
+      "header": 690,
       "name": "ORIGINS_GET_ROOM_COMPETITIONS",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17629,6 +19163,7 @@
       "summary": "Origins get room competitions"
     },
     "ORIGINS_GET_ROOM_COMPETITION_ARCHIVE": {
+      "header": 700,
       "name": "ORIGINS_GET_ROOM_COMPETITION_ARCHIVE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17636,6 +19171,7 @@
       "summary": "Origins get room competition archive"
     },
     "ORIGINS_GET_ROOM_COMPETITION_JUDGING": {
+      "header": 696,
       "name": "ORIGINS_GET_ROOM_COMPETITION_JUDGING",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17643,6 +19179,7 @@
       "summary": "Origins get room competition judging"
     },
     "ORIGINS_GET_ROOM_COMPETITION_REVIEW": {
+      "header": 695,
       "name": "ORIGINS_GET_ROOM_COMPETITION_REVIEW",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17650,6 +19187,7 @@
       "summary": "Origins get room competition review"
     },
     "ORIGINS_GET_ROOM_COMPETITION_STATUS": {
+      "header": 691,
       "name": "ORIGINS_GET_ROOM_COMPETITION_STATUS",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17657,6 +19195,7 @@
       "summary": "Origins get room competition status"
     },
     "ORIGINS_GET_WRANGLING_STATS": {
+      "header": 3936,
       "name": "ORIGINS_GET_WRANGLING_STATS",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17664,6 +19203,7 @@
       "summary": "Origins get wrangling stats"
     },
     "ORIGINS_IG_ACCEPT_INVITE_REQUEST": {
+      "header": 292,
       "name": "ORIGINS_IG_ACCEPT_INVITE_REQUEST",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -17671,6 +19211,7 @@
       "summary": "Origins ig accept invite request"
     },
     "ORIGINS_IG_CANCEL_GAME": {
+      "header": 308,
       "name": "ORIGINS_IG_CANCEL_GAME",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -17678,6 +19219,7 @@
       "summary": "Origins ig cancel game"
     },
     "ORIGINS_IG_CHANGE_PARAMETERS": {
+      "header": 303,
       "name": "ORIGINS_IG_CHANGE_PARAMETERS",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -17685,6 +19227,7 @@
       "summary": "Origins ig change parameters"
     },
     "ORIGINS_IG_CHECK_DIRECTORY_STATUS": {
+      "header": 288,
       "name": "ORIGINS_IG_CHECK_DIRECTORY_STATUS",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -17692,6 +19235,7 @@
       "summary": "Origins ig check directory status"
     },
     "ORIGINS_IG_CREATE_GAME": {
+      "header": 300,
       "name": "ORIGINS_IG_CREATE_GAME",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -17699,6 +19243,7 @@
       "summary": "Origins ig create game"
     },
     "ORIGINS_IG_DECLINE_INVITE_REQUEST": {
+      "header": 293,
       "name": "ORIGINS_IG_DECLINE_INVITE_REQUEST",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -17706,6 +19251,7 @@
       "summary": "Origins ig decline invite request"
     },
     "ORIGINS_IG_EXIT_GAME": {
+      "header": 299,
       "name": "ORIGINS_IG_EXIT_GAME",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -17713,6 +19259,7 @@
       "summary": "Origins ig exit game"
     },
     "ORIGINS_IG_GAME_CHAT": {
+      "header": 298,
       "name": "ORIGINS_IG_GAME_CHAT",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -17720,6 +19267,7 @@
       "summary": "Origins ig game chat"
     },
     "ORIGINS_IG_GET_CREATE_GAME_INFO": {
+      "header": 302,
       "name": "ORIGINS_IG_GET_CREATE_GAME_INFO",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -17727,6 +19275,7 @@
       "summary": "Origins ig get create game info"
     },
     "ORIGINS_IG_GET_EXPEDITION_JOURNAL": {
+      "header": 3942,
       "name": "ORIGINS_IG_GET_EXPEDITION_JOURNAL",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -17734,6 +19283,7 @@
       "summary": "Origins ig get expedition journal"
     },
     "ORIGINS_IG_GET_GAME_HUB": {
+      "header": 3940,
       "name": "ORIGINS_IG_GET_GAME_HUB",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -17741,6 +19291,7 @@
       "summary": "Origins ig get game hub"
     },
     "ORIGINS_IG_GET_GAME_LIST": {
+      "header": 301,
       "name": "ORIGINS_IG_GET_GAME_LIST",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -17748,6 +19299,7 @@
       "summary": "Origins ig get game list"
     },
     "ORIGINS_IG_GET_LEADERBOARD": {
+      "header": 3941,
       "name": "ORIGINS_IG_GET_LEADERBOARD",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -17755,6 +19307,7 @@
       "summary": "Origins ig get leaderboard"
     },
     "ORIGINS_IG_GET_LEVEL_HALL_OF_FAME": {
+      "header": 291,
       "name": "ORIGINS_IG_GET_LEVEL_HALL_OF_FAME",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -17762,6 +19315,7 @@
       "summary": "Origins ig get level hall of fame"
     },
     "ORIGINS_IG_INVITE_USER": {
+      "header": 305,
       "name": "ORIGINS_IG_INVITE_USER",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -17769,6 +19323,7 @@
       "summary": "Origins ig invite user"
     },
     "ORIGINS_IG_JOIN_GAME": {
+      "header": 309,
       "name": "ORIGINS_IG_JOIN_GAME",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -17776,6 +19331,7 @@
       "summary": "Origins ig join game"
     },
     "ORIGINS_IG_KICK_USER": {
+      "header": 306,
       "name": "ORIGINS_IG_KICK_USER",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -17783,6 +19339,7 @@
       "summary": "Origins ig kick user"
     },
     "ORIGINS_IG_LEAVE_GAME": {
+      "header": 310,
       "name": "ORIGINS_IG_LEAVE_GAME",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -17790,6 +19347,7 @@
       "summary": "Origins ig leave game"
     },
     "ORIGINS_IG_LIST_POSSIBLE_INVITEES": {
+      "header": 304,
       "name": "ORIGINS_IG_LIST_POSSIBLE_INVITEES",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -17797,6 +19355,7 @@
       "summary": "Origins ig list possible invitees"
     },
     "ORIGINS_IG_LOAD_STAGE_READY": {
+      "header": 295,
       "name": "ORIGINS_IG_LOAD_STAGE_READY",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -17804,6 +19363,7 @@
       "summary": "Origins ig load stage ready"
     },
     "ORIGINS_IG_PLAYER_INPUT": {
+      "header": 296,
       "name": "ORIGINS_IG_PLAYER_INPUT",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -17811,6 +19371,7 @@
       "summary": "Origins ig player input"
     },
     "ORIGINS_IG_PLAY_AGAIN": {
+      "header": 290,
       "name": "ORIGINS_IG_PLAY_AGAIN",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -17818,6 +19379,7 @@
       "summary": "Origins ig play again"
     },
     "ORIGINS_IG_PUBLISH_EXPEDITION_JOURNAL": {
+      "header": 3943,
       "name": "ORIGINS_IG_PUBLISH_EXPEDITION_JOURNAL",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -17825,6 +19387,7 @@
       "summary": "Origins ig publish expedition journal"
     },
     "ORIGINS_IG_ROOM_GAME_STATUS": {
+      "header": 289,
       "name": "ORIGINS_IG_ROOM_GAME_STATUS",
       "scripts": [
         "hh_ig/IG Handler Class",
@@ -17833,6 +19396,7 @@
       "summary": "Origins ig room game status"
     },
     "ORIGINS_IG_START_GAME": {
+      "header": 307,
       "name": "ORIGINS_IG_START_GAME",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -17840,6 +19404,7 @@
       "summary": "Origins ig start game"
     },
     "ORIGINS_IG_START_OBSERVING_GAME": {
+      "header": 311,
       "name": "ORIGINS_IG_START_OBSERVING_GAME",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -17847,6 +19412,7 @@
       "summary": "Origins ig start observing game"
     },
     "ORIGINS_IG_STOP_OBSERVING_GAME": {
+      "header": 312,
       "name": "ORIGINS_IG_STOP_OBSERVING_GAME",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -17854,6 +19420,7 @@
       "summary": "Origins ig stop observing game"
     },
     "ORIGINS_JUDGE_ROOM_COMPETITION_SUBMISSION": {
+      "header": 697,
       "name": "ORIGINS_JUDGE_ROOM_COMPETITION_SUBMISSION",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17861,6 +19428,7 @@
       "summary": "Origins judge room competition submission"
     },
     "ORIGINS_MOVE": {
+      "header": 1269,
       "name": "ORIGINS_MOVE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17868,6 +19436,7 @@
       "summary": "Origins move"
     },
     "ORIGINS_MOVE_FURNI_GROUP": {
+      "header": 1258,
       "name": "ORIGINS_MOVE_FURNI_GROUP",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17875,6 +19444,7 @@
       "summary": "Origins move furni group"
     },
     "ORIGINS_MOVE_TO_FURNITURE": {
+      "header": 1272,
       "name": "ORIGINS_MOVE_TO_FURNITURE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17882,6 +19452,7 @@
       "summary": "Origins move to furniture"
     },
     "ORIGINS_MOVE_TO_SURFACE": {
+      "header": 1273,
       "name": "ORIGINS_MOVE_TO_SURFACE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17889,6 +19460,7 @@
       "summary": "Origins move to surface"
     },
     "ORIGINS_MOVE_WALL_ITEM_GROUP": {
+      "header": 1268,
       "name": "ORIGINS_MOVE_WALL_ITEM_GROUP",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17896,6 +19468,7 @@
       "summary": "Origins move wall item group"
     },
     "ORIGINS_ONBOARDING_FIND_AUTOMATED_EVENT": {
+      "header": 3688,
       "name": "ORIGINS_ONBOARDING_FIND_AUTOMATED_EVENT",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17903,6 +19476,7 @@
       "summary": "Origins onboarding find automated event"
     },
     "ORIGINS_ONBOARDING_FIND_EVENT_ROOM": {
+      "header": 3684,
       "name": "ORIGINS_ONBOARDING_FIND_EVENT_ROOM",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17910,6 +19484,7 @@
       "summary": "Origins onboarding find event room"
     },
     "ORIGINS_ONBOARDING_FIND_SOCIAL_ROOM": {
+      "header": 3681,
       "name": "ORIGINS_ONBOARDING_FIND_SOCIAL_ROOM",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17917,6 +19492,7 @@
       "summary": "Origins onboarding find social room"
     },
     "ORIGINS_ONBOARDING_REQUEST_FURNITURE_GUIDANCE": {
+      "header": 3689,
       "name": "ORIGINS_ONBOARDING_REQUEST_FURNITURE_GUIDANCE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17924,6 +19500,7 @@
       "summary": "Origins onboarding request furniture guidance"
     },
     "ORIGINS_ONBOARDING_REQUEST_GARDENING_GUIDANCE": {
+      "header": 3690,
       "name": "ORIGINS_ONBOARDING_REQUEST_GARDENING_GUIDANCE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17931,6 +19508,7 @@
       "summary": "Origins onboarding request gardening guidance"
     },
     "ORIGINS_ONBOARDING_REQUEST_TASK_WINDOW": {
+      "header": 3685,
       "name": "ORIGINS_ONBOARDING_REQUEST_TASK_WINDOW",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17938,6 +19516,7 @@
       "summary": "Origins onboarding request task window"
     },
     "ORIGINS_ONBOARDING_RESTORE_GUIDE": {
+      "header": 3682,
       "name": "ORIGINS_ONBOARDING_RESTORE_GUIDE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17945,6 +19524,7 @@
       "summary": "Origins onboarding restore guide"
     },
     "ORIGINS_ONBOARDING_SELECT_TASK": {
+      "header": 3683,
       "name": "ORIGINS_ONBOARDING_SELECT_TASK",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17952,6 +19532,7 @@
       "summary": "Origins onboarding select task"
     },
     "ORIGINS_ONBOARDING_START_SCENE": {
+      "header": 3677,
       "name": "ORIGINS_ONBOARDING_START_SCENE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17959,6 +19540,7 @@
       "summary": "Origins onboarding start scene"
     },
     "ORIGINS_ONBOARDING_START_WOBBLE_PRACTICE": {
+      "header": 3670,
       "name": "ORIGINS_ONBOARDING_START_WOBBLE_PRACTICE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17966,6 +19548,7 @@
       "summary": "Origins onboarding start wobble practice"
     },
     "ORIGINS_ONBOARDING_TASK_WINDOW_ACTION": {
+      "header": 3686,
       "name": "ORIGINS_ONBOARDING_TASK_WINDOW_ACTION",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17973,6 +19556,7 @@
       "summary": "Origins onboarding task window action"
     },
     "ORIGINS_ONBOARDING_TASK_WINDOW_PREFERENCE": {
+      "header": 3687,
       "name": "ORIGINS_ONBOARDING_TASK_WINDOW_PREFERENCE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -17980,6 +19564,7 @@
       "summary": "Origins onboarding task window preference"
     },
     "ORIGINS_PASSWORD_RESET": {
+      "header": 788,
       "name": "ORIGINS_PASSWORD_RESET",
       "scripts": [
         "hh_entry/Password Reset Class"
@@ -17987,6 +19572,7 @@
       "summary": "Origins password reset"
     },
     "ORIGINS_PASSWORD_RESET_CODE": {
+      "header": 787,
       "name": "ORIGINS_PASSWORD_RESET_CODE",
       "scripts": [
         "hh_entry/Password Reset Class"
@@ -17994,6 +19580,7 @@
       "summary": "Origins password reset code"
     },
     "ORIGINS_PET_ADOPT": {
+      "header": 3929,
       "name": "ORIGINS_PET_ADOPT",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18001,6 +19588,7 @@
       "summary": "Origins pet adopt"
     },
     "ORIGINS_PET_FEED": {
+      "header": 3924,
       "name": "ORIGINS_PET_FEED",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18008,6 +19596,7 @@
       "summary": "Origins pet feed"
     },
     "ORIGINS_PET_PLAY": {
+      "header": 3927,
       "name": "ORIGINS_PET_PLAY",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18015,6 +19604,7 @@
       "summary": "Origins pet play"
     },
     "ORIGINS_PET_PLAYDATE": {
+      "header": 3926,
       "name": "ORIGINS_PET_PLAYDATE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18022,6 +19612,7 @@
       "summary": "Origins pet playdate"
     },
     "ORIGINS_PET_POUNCE": {
+      "header": 3928,
       "name": "ORIGINS_PET_POUNCE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18029,6 +19620,7 @@
       "summary": "Origins pet pounce"
     },
     "ORIGINS_PET_PROGRESS_GET": {
+      "header": 3922,
       "name": "ORIGINS_PET_PROGRESS_GET",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18036,6 +19628,7 @@
       "summary": "Origins pet progress get"
     },
     "ORIGINS_PET_RELEASE": {
+      "header": 3930,
       "name": "ORIGINS_PET_RELEASE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18043,6 +19636,7 @@
       "summary": "Origins pet release"
     },
     "ORIGINS_PET_SEND": {
+      "header": 3937,
       "name": "ORIGINS_PET_SEND",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18050,6 +19644,7 @@
       "summary": "Origins pet send"
     },
     "ORIGINS_PET_STROKE": {
+      "header": 3925,
       "name": "ORIGINS_PET_STROKE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18057,6 +19652,7 @@
       "summary": "Origins pet stroke"
     },
     "ORIGINS_PET_TRICK": {
+      "header": 3923,
       "name": "ORIGINS_PET_TRICK",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18064,6 +19660,7 @@
       "summary": "Origins pet trick"
     },
     "ORIGINS_REMOVE_USER_TITLE": {
+      "header": 3438,
       "name": "ORIGINS_REMOVE_USER_TITLE",
       "scripts": [
         "hh_registrat/Registration Handler Class"
@@ -18071,13 +19668,23 @@
       "summary": "Origins remove user title"
     },
     "ORIGINS_REVIEW_ROOM_COMPETITION_SUBMISSION": {
+      "header": 694,
       "name": "ORIGINS_REVIEW_ROOM_COMPETITION_SUBMISSION",
       "scripts": [
         "hh_room/Room Handler Class"
       ],
       "summary": "Origins review room competition submission"
     },
+    "ORIGINS_ROOM_MODEL_SAVE": {
+      "header": 3994,
+      "name": "ORIGINS_ROOM_MODEL_SAVE",
+      "scripts": [
+        "hh_kiosk_room/RoomKiosk Handler Class"
+      ],
+      "summary": "Origins room model save"
+    },
     "ORIGINS_SANDBOX_PLACE_ROOM_ITEM": {
+      "header": 1254,
       "name": "ORIGINS_SANDBOX_PLACE_ROOM_ITEM",
       "scripts": [
         "hh_cat_code/Catalogue Handler Class",
@@ -18086,6 +19693,7 @@
       "summary": "Origins sandbox place room item"
     },
     "ORIGINS_SANDBOX_PLACE_WALL_ITEM": {
+      "header": 1255,
       "name": "ORIGINS_SANDBOX_PLACE_WALL_ITEM",
       "scripts": [
         "hh_cat_code/Catalogue Handler Class",
@@ -18094,6 +19702,7 @@
       "summary": "Origins sandbox place wall item"
     },
     "ORIGINS_SANDBOX_QUERY_FURNI_COUNT": {
+      "header": 1256,
       "name": "ORIGINS_SANDBOX_QUERY_FURNI_COUNT",
       "scripts": [
         "hh_cat_code/Catalogue Handler Class"
@@ -18101,6 +19710,7 @@
       "summary": "Origins sandbox query furni count"
     },
     "ORIGINS_SET_BUILD_MODE": {
+      "header": 1290,
       "name": "ORIGINS_SET_BUILD_MODE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18108,6 +19718,7 @@
       "summary": "Origins set build mode"
     },
     "ORIGINS_SET_FURNI_LOCATION": {
+      "header": 1257,
       "name": "ORIGINS_SET_FURNI_LOCATION",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18115,6 +19726,7 @@
       "summary": "Origins set furni location"
     },
     "ORIGINS_SET_USER_TITLE": {
+      "header": 3437,
       "name": "ORIGINS_SET_USER_TITLE",
       "scripts": [
         "hh_registrat/Registration Handler Class"
@@ -18122,6 +19734,7 @@
       "summary": "Origins set user title"
     },
     "ORIGINS_SET_WALL_ITEM_LOCATION": {
+      "header": 1259,
       "name": "ORIGINS_SET_WALL_ITEM_LOCATION",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18129,6 +19742,7 @@
       "summary": "Origins set wall item location"
     },
     "ORIGINS_SUBMIT_ROOM_TO_COMPETITION": {
+      "header": 692,
       "name": "ORIGINS_SUBMIT_ROOM_TO_COMPETITION",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18136,6 +19750,7 @@
       "summary": "Origins submit room to competition"
     },
     "ORIGINS_VISIT_MY_ROOM_COMPETITION_SUBMISSION": {
+      "header": 699,
       "name": "ORIGINS_VISIT_MY_ROOM_COMPETITION_SUBMISSION",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18143,6 +19758,7 @@
       "summary": "Origins visit my room competition submission"
     },
     "ORIGINS_VISIT_ROOM_COMPETITION_ARCHIVE": {
+      "header": 701,
       "name": "ORIGINS_VISIT_ROOM_COMPETITION_ARCHIVE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18150,6 +19766,7 @@
       "summary": "Origins visit room competition archive"
     },
     "ORIGINS_VISIT_ROOM_COMPETITION_SUBMISSION": {
+      "header": 698,
       "name": "ORIGINS_VISIT_ROOM_COMPETITION_SUBMISSION",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18157,6 +19774,7 @@
       "summary": "Origins visit room competition submission"
     },
     "ORIGINS_WITHDRAW_ROOM_COMPETITION_SUBMISSION": {
+      "header": 693,
       "name": "ORIGINS_WITHDRAW_ROOM_COMPETITION_SUBMISSION",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18164,6 +19782,7 @@
       "summary": "Origins withdraw room competition submission"
     },
     "PARENT_EMAIL_REQUIRED": {
+      "header": 146,
       "name": "PARENT_EMAIL_REQUIRED",
       "scripts": [
         "hh_registrat/Registration Handler Class"
@@ -18171,6 +19790,7 @@
       "summary": "Parent email required"
     },
     "PCS": {
+      "header": 1149,
       "name": "PCS",
       "scripts": [
         "hh_cooking/Cooking Handler Class"
@@ -18178,6 +19798,7 @@
       "summary": "Pcs"
     },
     "PICK_ALL": {
+      "header": 401,
       "name": "PICK_ALL",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18185,6 +19806,7 @@
       "summary": "Pick all"
     },
     "PICK_CRYFORHELP": {
+      "header": 48,
       "name": "PICK_CRYFORHELP",
       "scripts": [
         "hh_shared/Hobba Handler Class"
@@ -18192,6 +19814,7 @@
       "summary": "Pick cryforhelp"
     },
     "PLACEITEM": {
+      "header": 92,
       "name": "PLACEITEM",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18199,6 +19822,7 @@
       "summary": "Placeitem"
     },
     "PLACESTUFF": {
+      "header": 90,
       "name": "PLACESTUFF",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18206,6 +19830,7 @@
       "summary": "Placestuff"
     },
     "PLACESTUFF3D": {
+      "header": 1271,
       "name": "PLACESTUFF3D",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18213,6 +19838,7 @@
       "summary": "Placestuff3 d"
     },
     "PLANT_HARVEST": {
+      "header": 541,
       "name": "PLANT_HARVEST",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18220,6 +19846,7 @@
       "summary": "Plant harvest"
     },
     "PLANT_WATER": {
+      "header": 540,
       "name": "PLANT_WATER",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18227,6 +19854,7 @@
       "summary": "Plant water"
     },
     "POLL_ANSWER": {
+      "header": 236,
       "name": "POLL_ANSWER",
       "scripts": [
         "hh_poll/Poll Handler Class"
@@ -18234,6 +19862,7 @@
       "summary": "Poll answer"
     },
     "POLL_EVENT_ELIGIBILITY": {
+      "header": 1120,
       "name": "POLL_EVENT_ELIGIBILITY",
       "scripts": [
         "hh_entry/Login Handler Class"
@@ -18241,6 +19870,7 @@
       "summary": "Poll event eligibility"
     },
     "POLL_REJECT": {
+      "header": 235,
       "name": "POLL_REJECT",
       "scripts": [
         "hh_poll/Poll Handler Class"
@@ -18248,6 +19878,7 @@
       "summary": "Poll reject"
     },
     "POLL_START": {
+      "header": 234,
       "name": "POLL_START",
       "scripts": [
         "hh_poll/Poll Handler Class"
@@ -18255,6 +19886,7 @@
       "summary": "Poll start"
     },
     "PONG": {
+      "header": 196,
       "name": "PONG",
       "scripts": [
         "hh_entry/Login Handler Class",
@@ -18263,6 +19895,7 @@
       "summary": "Pong"
     },
     "PPI": {
+      "header": 1136,
       "name": "PPI",
       "scripts": [
         "hh_cooking/Cooking Handler Class"
@@ -18270,6 +19903,7 @@
       "summary": "Ppi"
     },
     "PREP_RUSH": {
+      "header": 1199,
       "name": "PREP_RUSH",
       "scripts": [
         "hh_cooking/Cooking Handler Class"
@@ -18277,6 +19911,7 @@
       "summary": "Prep rush"
     },
     "PRESENTOPEN": {
+      "header": 78,
       "name": "PRESENTOPEN",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18284,6 +19919,7 @@
       "summary": "Presentopen"
     },
     "PTM": {
+      "header": 114,
       "name": "PTM",
       "scripts": [
         "hh_paalu/Paalu Handler Class"
@@ -18291,13 +19927,23 @@
       "summary": "Ptm"
     },
     "PURCHASE_CLOTHING": {
+      "header": 10,
       "name": "PURCHASE_CLOTHING",
       "scripts": [
         "hh_registrat/Registration Handler Class"
       ],
       "summary": "Purchase clothing"
     },
+    "PURCHASE_EXTERIOR": {
+      "header": 212,
+      "name": "PURCHASE_EXTERIOR",
+      "scripts": [
+        "hh_kiosk_room/RoomKiosk Handler Class"
+      ],
+      "summary": "Purchase exterior"
+    },
     "PURCHASE_FARMING_PRODUCT": {
+      "header": 1114,
       "name": "PURCHASE_FARMING_PRODUCT",
       "scripts": [
         "hh_farming/Farming Handler Class"
@@ -18305,6 +19951,7 @@
       "summary": "Purchase farming product"
     },
     "PURCHASE_FISHING_PRODUCT": {
+      "header": 1104,
       "name": "PURCHASE_FISHING_PRODUCT",
       "scripts": [
         "hh_fishing/Fishing Handler Class"
@@ -18312,6 +19959,7 @@
       "summary": "Purchase fishing product"
     },
     "PURCHASE_HISTORY_GET": {
+      "header": 3947,
       "name": "PURCHASE_HISTORY_GET",
       "scripts": [
         "hh_purse/Purse Handler Class"
@@ -18319,6 +19967,7 @@
       "summary": "Purchase history get"
     },
     "PURCHASE_INFOSTAND_CUSTOMIZATION": {
+      "header": 143,
       "name": "PURCHASE_INFOSTAND_CUSTOMIZATION",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18326,6 +19975,7 @@
       "summary": "Purchase infostand customization"
     },
     "PURCHASE_NEOPIA_PRODUCT": {
+      "header": 1212,
       "name": "PURCHASE_NEOPIA_PRODUCT",
       "scripts": [
         "hh_room_neopia/Neopia Handler Class"
@@ -18333,6 +19983,7 @@
       "summary": "Purchase neopia product"
     },
     "PURCHASE_PROFILE_BACKGROUND": {
+      "header": 3432,
       "name": "PURCHASE_PROFILE_BACKGROUND",
       "scripts": [
         "hh_shared/Hobba Handler Class"
@@ -18340,6 +19991,7 @@
       "summary": "Purchase profile background"
     },
     "PURCHASE_REFUND": {
+      "header": 3948,
       "name": "PURCHASE_REFUND",
       "scripts": [
         "hh_purse/Purse Handler Class"
@@ -18347,6 +19999,7 @@
       "summary": "Purchase refund"
     },
     "PURCHASE_REWARD_TRACK_PREMIUM": {
+      "header": 3644,
       "name": "PURCHASE_REWARD_TRACK_PREMIUM",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18354,6 +20007,7 @@
       "summary": "Purchase reward track premium"
     },
     "PURCHASE_WING_SLOT": {
+      "header": 3658,
       "name": "PURCHASE_WING_SLOT",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -18361,6 +20015,7 @@
       "summary": "Purchase wing slot"
     },
     "PUSH_DEVICE_REGISTER": {
+      "header": 3509,
       "name": "PUSH_DEVICE_REGISTER",
       "scripts": [
         "hh_entry/Push Manager Class"
@@ -18368,6 +20023,7 @@
       "summary": "Push device register"
     },
     "PUSH_DEVICE_UNREGISTER": {
+      "header": 3510,
       "name": "PUSH_DEVICE_UNREGISTER",
       "scripts": [
         "hh_entry/Push Manager Class"
@@ -18375,6 +20031,7 @@
       "summary": "Push device unregister"
     },
     "PUSH_OPENED": {
+      "header": 3511,
       "name": "PUSH_OPENED",
       "scripts": [
         "hh_entry/Push Manager Class"
@@ -18382,6 +20039,7 @@
       "summary": "Push opened"
     },
     "PUSH_SETTINGS_GET": {
+      "header": 3507,
       "name": "PUSH_SETTINGS_GET",
       "scripts": [
         "hh_entry/Push Manager Class"
@@ -18389,13 +20047,87 @@
       "summary": "Push settings get"
     },
     "PUSH_SETTINGS_SET": {
+      "header": 3508,
       "name": "PUSH_SETTINGS_SET",
       "scripts": [
         "hh_entry/Push Manager Class"
       ],
       "summary": "Push settings set"
     },
+    "QUEST_CHOOSE": {
+      "header": 3904,
+      "name": "QUEST_CHOOSE",
+      "scripts": [
+        "hh_room/Npc Quest Handler Class"
+      ],
+      "summary": "Quest choose"
+    },
+    "QUEST_DETAIL": {
+      "header": 3902,
+      "name": "QUEST_DETAIL",
+      "scripts": [
+        "hh_room/Npc Quest Handler Class"
+      ],
+      "summary": "Quest detail"
+    },
+    "QUEST_HELLO": {
+      "header": 3900,
+      "name": "QUEST_HELLO",
+      "scripts": [
+        "hh_room/Npc Quest Handler Class"
+      ],
+      "summary": "Quest hello"
+    },
+    "QUEST_LIST": {
+      "header": 3901,
+      "name": "QUEST_LIST",
+      "scripts": [
+        "hh_room/Npc Quest Handler Class"
+      ],
+      "summary": "Quest list"
+    },
+    "QUEST_LOCATE": {
+      "header": 3906,
+      "name": "QUEST_LOCATE",
+      "scripts": [
+        "hh_room/Npc Quest Handler Class"
+      ],
+      "summary": "Quest locate"
+    },
+    "QUEST_MARKERS": {
+      "header": 3907,
+      "name": "QUEST_MARKERS",
+      "scripts": [
+        "hh_room/Npc Quest Handler Class"
+      ],
+      "summary": "Quest markers"
+    },
+    "QUEST_TALK": {
+      "header": 3903,
+      "name": "QUEST_TALK",
+      "scripts": [
+        "hh_room/Npc Quest Handler Class"
+      ],
+      "summary": "Quest talk"
+    },
+    "QUEST_TRACK": {
+      "header": 3905,
+      "name": "QUEST_TRACK",
+      "scripts": [
+        "hh_room/Npc Quest Handler Class"
+      ],
+      "summary": "Quest track"
+    },
+    "QUEST_TRACK_V2": {
+      "header": 3910,
+      "name": "QUEST_TRACK_V2",
+      "scripts": [
+        "hh_room/Npc Quest Handler Class"
+      ],
+      "summary": "Quest track v2"
+    },
     "QUEST_TRADER": {
+      "header": 3843,
       "name": "QUEST_TRADER",
       "scripts": [
         "hh_room/Quest Trader Class"
@@ -18403,6 +20135,7 @@
       "summary": "Quest trader"
     },
     "QUIT": {
+      "header": 53,
       "name": "QUIT",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18410,6 +20143,7 @@
       "summary": "Quit"
     },
     "RECOVERY_CAPABILITY": {
+      "header": 3990,
       "name": "RECOVERY_CAPABILITY",
       "scripts": [
         "hh_entry/Login Handler Class"
@@ -18417,6 +20151,7 @@
       "summary": "Recovery capability"
     },
     "RECOVERY_ISSUE": {
+      "header": 3991,
       "name": "RECOVERY_ISSUE",
       "scripts": [
         "hh_entry/Login Handler Class"
@@ -18424,6 +20159,7 @@
       "summary": "Recovery issue"
     },
     "RECOVERY_RESUME": {
+      "header": 3992,
       "name": "RECOVERY_RESUME",
       "scripts": [
         "hh_entry/Login Handler Class"
@@ -18431,6 +20167,7 @@
       "summary": "Recovery resume"
     },
     "RECOVERY_REVOKE": {
+      "header": 3993,
       "name": "RECOVERY_REVOKE",
       "scripts": [
         "hh_entry/Login Handler Class"
@@ -18438,6 +20175,7 @@
       "summary": "Recovery revoke"
     },
     "REDEEM_VOUCHER": {
+      "header": 129,
       "name": "REDEEM_VOUCHER",
       "scripts": [
         "hh_purse/Purse Handler Class"
@@ -18445,6 +20183,7 @@
       "summary": "Redeem voucher"
     },
     "REFRESHFIGURE": {
+      "header": 110,
       "name": "REFRESHFIGURE",
       "scripts": [
         "hh_room_terrace/Mountain Handler Class"
@@ -18452,6 +20191,7 @@
       "summary": "Refreshfigure"
     },
     "REGISTER": {
+      "header": 43,
       "name": "REGISTER",
       "scripts": [
         "hh_registrat/Registration Handler Class"
@@ -18459,6 +20199,7 @@
       "summary": "Register"
     },
     "REGISTRATION_AGE_VERIFICATION_REQUIRED_CHECK": {
+      "header": 45,
       "name": "REGISTRATION_AGE_VERIFICATION_REQUIRED_CHECK",
       "scripts": [
         "hh_registrat/Registration Handler Class"
@@ -18466,6 +20207,7 @@
       "summary": "Registration age verification required check"
     },
     "REJOINGAME": {
+      "header": 172,
       "name": "REJOINGAME",
       "scripts": [
         "hh_gamesys/Gamesystem Messagehandler Class",
@@ -18474,6 +20216,7 @@
       "summary": "Rejoingame"
     },
     "REMEMBER_ME": {
+      "header": 784,
       "name": "REMEMBER_ME",
       "scripts": [
         "hh_entry/Login Handler Class"
@@ -18481,6 +20224,7 @@
       "summary": "Remember me"
     },
     "REMOVEALLRIGHTS": {
+      "header": 155,
       "name": "REMOVEALLRIGHTS",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -18488,6 +20232,7 @@
       "summary": "Removeallrights"
     },
     "REMOVEITEM": {
+      "header": 85,
       "name": "REMOVEITEM",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18495,6 +20240,7 @@
       "summary": "Removeitem"
     },
     "REMOVERIGHTS": {
+      "header": 97,
       "name": "REMOVERIGHTS",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18502,6 +20248,7 @@
       "summary": "Removerights"
     },
     "REMOVESTUFF": {
+      "header": 99,
       "name": "REMOVESTUFF",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18509,6 +20256,7 @@
       "summary": "Removestuff"
     },
     "REMOVE_FROM_CUSTOM_FILTER": {
+      "header": 218,
       "name": "REMOVE_FROM_CUSTOM_FILTER",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18516,6 +20264,7 @@
       "summary": "Remove from custom filter"
     },
     "REMOVE_JUKEBOX_DISC": {
+      "header": 256,
       "name": "REMOVE_JUKEBOX_DISC",
       "scripts": [
         "hh_soundmachine/SoundMachine Handler Class"
@@ -18523,6 +20272,7 @@
       "summary": "Remove jukebox disc"
     },
     "REMOVE_WING_GUEST": {
+      "header": 3657,
       "name": "REMOVE_WING_GUEST",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -18530,6 +20280,7 @@
       "summary": "Remove wing guest"
     },
     "RENAME_WING": {
+      "header": 3651,
       "name": "RENAME_WING",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -18537,6 +20288,7 @@
       "summary": "Rename wing"
     },
     "RENTABLE_SPACE_RENT": {
+      "header": 3419,
       "name": "RENTABLE_SPACE_RENT",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18544,6 +20296,7 @@
       "summary": "Rentable space rent"
     },
     "RENTABLE_SPACE_UPDATE": {
+      "header": 3420,
       "name": "RENTABLE_SPACE_UPDATE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18551,6 +20304,7 @@
       "summary": "Rentable space update"
     },
     "REORDER_WINGS": {
+      "header": 3654,
       "name": "REORDER_WINGS",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -18558,6 +20312,7 @@
       "summary": "Reorder wings"
     },
     "REPORT_LATENCY": {
+      "header": 316,
       "name": "REPORT_LATENCY",
       "scripts": [
         "hh_entry_init/Login Handler Class"
@@ -18565,14 +20320,20 @@
       "summary": "Report latency"
     },
     "REQUESTFULLSTATUSUPDATE": {
+      "header": 173,
       "name": "REQUESTFULLSTATUSUPDATE",
       "scripts": [
         "hh_gamesys/Gamesystem Messagehandler Class",
         "hh_ig_gamesys/Gamesystem Messagehandler Class"
       ],
-      "summary": "Requestfullstatusupdate"
+      "summary": "Requestfullstatusupdate",
+      "headers": [
+        173,
+        297
+      ]
     },
     "RESET_JUKEBOX": {
+      "header": 260,
       "name": "RESET_JUKEBOX",
       "scripts": [
         "hh_soundmachine/SoundMachine Handler Class"
@@ -18580,6 +20341,7 @@
       "summary": "Reset jukebox"
     },
     "RESPECT_USER": {
+      "header": 371,
       "name": "RESPECT_USER",
       "scripts": [
         "hh_room_utils/Respect Manager Class"
@@ -18587,6 +20349,7 @@
       "summary": "Respect user"
     },
     "RESUME_PREVIOUS_ROOM_SESSION": {
+      "header": 265,
       "name": "RESUME_PREVIOUS_ROOM_SESSION",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -18594,6 +20357,7 @@
       "summary": "Resume previous room session"
     },
     "ROOMBAN": {
+      "header": 330,
       "name": "ROOMBAN",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18601,6 +20365,7 @@
       "summary": "Roomban"
     },
     "SAVE_SONG_EDIT": {
+      "header": 242,
       "name": "SAVE_SONG_EDIT",
       "scripts": [
         "hh_soundmachine/SoundMachine Handler Class"
@@ -18608,6 +20373,7 @@
       "summary": "Save song edit"
     },
     "SAVE_SONG_NEW": {
+      "header": 240,
       "name": "SAVE_SONG_NEW",
       "scripts": [
         "hh_soundmachine/SoundMachine Handler Class"
@@ -18615,6 +20381,7 @@
       "summary": "Save song new"
     },
     "SBUSYF": {
+      "header": 13,
       "name": "SBUSYF",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -18622,6 +20389,7 @@
       "summary": "Sbusyf"
     },
     "SCF": {
+      "header": 1158,
       "name": "SCF",
       "scripts": [
         "hh_cooking/Cooking Handler Class"
@@ -18629,6 +20397,7 @@
       "summary": "Scf"
     },
     "SCP": {
+      "header": 1144,
       "name": "SCP",
       "scripts": [
         "hh_cooking/Cooking Handler Class"
@@ -18636,6 +20405,7 @@
       "summary": "Scp"
     },
     "SCR": {
+      "header": 1152,
       "name": "SCR",
       "scripts": [
         "hh_cooking/Cooking Handler Class"
@@ -18643,6 +20413,7 @@
       "summary": "Scr"
     },
     "SCR2": {
+      "header": 1156,
       "name": "SCR2",
       "scripts": [
         "hh_cooking/Cooking Handler Class"
@@ -18650,6 +20421,7 @@
       "summary": "Scr2"
     },
     "SCR_BUY": {
+      "header": 190,
       "name": "SCR_BUY",
       "scripts": [
         "hh_club/Club Handler Class"
@@ -18657,6 +20429,7 @@
       "summary": "Scr buy"
     },
     "SCR_GET_USER_INFO": {
+      "header": 26,
       "name": "SCR_GET_USER_INFO",
       "scripts": [
         "hh_club/Club Handler Class"
@@ -18664,6 +20437,7 @@
       "summary": "Scr get user info"
     },
     "SEARCH_WING_FLATS": {
+      "header": 3646,
       "name": "SEARCH_WING_FLATS",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -18671,6 +20445,7 @@
       "summary": "Search wing flats"
     },
     "SECRETKEY": {
+      "header": 207,
       "name": "SECRETKEY",
       "scripts": [
         "hh_entry/Login Handler Class"
@@ -18678,6 +20453,7 @@
       "summary": "Secretkey"
     },
     "SEND_PARENT_EMAIL": {
+      "header": 148,
       "name": "SEND_PARENT_EMAIL",
       "scripts": [
         "hh_registrat/Registration Handler Class"
@@ -18685,6 +20461,7 @@
       "summary": "Send parent email"
     },
     "SETBADGE": {
+      "header": 158,
       "name": "SETBADGE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18692,6 +20469,7 @@
       "summary": "Setbadge"
     },
     "SETFLATCAT": {
+      "header": 153,
       "name": "SETFLATCAT",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -18699,6 +20477,7 @@
       "summary": "Setflatcat"
     },
     "SETFLATINFO": {
+      "header": 25,
       "name": "SETFLATINFO",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -18706,6 +20485,7 @@
       "summary": "Setflatinfo"
     },
     "SETITEMDATA": {
+      "header": 84,
       "name": "SETITEMDATA",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18713,6 +20493,7 @@
       "summary": "Setitemdata"
     },
     "SETITEMSTATE": {
+      "header": 214,
       "name": "SETITEMSTATE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18720,6 +20501,7 @@
       "summary": "Setitemstate"
     },
     "SETSTUFFDATA": {
+      "header": 74,
       "name": "SETSTUFFDATA",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -18727,6 +20509,7 @@
       "summary": "Setstuffdata"
     },
     "SET_FLAT_WING": {
+      "header": 3655,
       "name": "SET_FLAT_WING",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -18734,6 +20517,7 @@
       "summary": "Set flat wing"
     },
     "SET_PROFILE_BACKGROUND": {
+      "header": 3434,
       "name": "SET_PROFILE_BACKGROUND",
       "scripts": [
         "hh_shared/Hobba Handler Class"
@@ -18741,6 +20525,7 @@
       "summary": "Set profile background"
     },
     "SET_ROOM_LISTED": {
+      "header": 3505,
       "name": "SET_ROOM_LISTED",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -18748,6 +20533,7 @@
       "summary": "Set room listed"
     },
     "SET_SOUND_SETTING": {
+      "header": 229,
       "name": "SET_SOUND_SETTING",
       "scripts": [
         "hh_entry/Login Handler Class",
@@ -18756,6 +20542,7 @@
       "summary": "Set sound setting"
     },
     "SET_WING_VISIBILITY": {
+      "header": 3653,
       "name": "SET_WING_VISIBILITY",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -18763,13 +20550,23 @@
       "summary": "Set wing visibility"
     },
     "SHARED_PROGRESS_PREFERENCES_GET_V2": {
+      "header": 3913,
       "name": "SHARED_PROGRESS_PREFERENCES_GET_V2",
       "scripts": [
         "hh_room/Shared Progress Handler Class"
       ],
       "summary": "Shared progress preferences get v2"
     },
+    "SHARED_PROGRESS_PREFERENCES_SET_V2": {
+      "header": 3914,
+      "name": "SHARED_PROGRESS_PREFERENCES_SET_V2",
+      "scripts": [
+        "hh_room/Shared Progress Handler Class"
+      ],
+      "summary": "Shared progress preferences set v2"
+    },
     "SHOUT": {
+      "header": 55,
       "name": "SHOUT",
       "scripts": [
         "hh_room/Room Handler Class",
@@ -18778,6 +20575,7 @@
       "summary": "Shout"
     },
     "SIGN": {
+      "header": 104,
       "name": "SIGN",
       "scripts": [
         "hh_room_pool/Pellehyppy Handler Class"
@@ -18785,6 +20583,7 @@
       "summary": "Sign"
     },
     "SIGN_IN_METHODS_GET": {
+      "header": 777,
       "name": "SIGN_IN_METHODS_GET",
       "scripts": [
         "hh_entry/Sign In Methods Class"
@@ -18792,6 +20591,7 @@
       "summary": "Sign in methods get"
     },
     "SIGN_IN_METHOD_LINK": {
+      "header": 778,
       "name": "SIGN_IN_METHOD_LINK",
       "scripts": [
         "hh_entry/Sign In Methods Class"
@@ -18799,6 +20599,7 @@
       "summary": "Sign in method link"
     },
     "SIGN_IN_METHOD_UNLINK": {
+      "header": 779,
       "name": "SIGN_IN_METHOD_UNLINK",
       "scripts": [
         "hh_entry/Sign In Methods Class"
@@ -18806,6 +20607,7 @@
       "summary": "Sign in method unlink"
     },
     "SNAP_REPORT": {
+      "header": 531,
       "name": "SNAP_REPORT",
       "scripts": [
         "hh_shutter_showdown/TheSnap Handler Class"
@@ -18813,6 +20615,7 @@
       "summary": "Snap report"
     },
     "SNAP_SKIP": {
+      "header": 537,
       "name": "SNAP_SKIP",
       "scripts": [
         "hh_shutter_showdown/TheSnap Handler Class"
@@ -18820,6 +20623,7 @@
       "summary": "Snap skip"
     },
     "SNAP_VOTE": {
+      "header": 530,
       "name": "SNAP_VOTE",
       "scripts": [
         "hh_shutter_showdown/TheSnap Handler Class"
@@ -18827,6 +20631,7 @@
       "summary": "Snap vote"
     },
     "SNOWCUP_ANSWER_INVITE": {
+      "header": 3234,
       "name": "SNOWCUP_ANSWER_INVITE",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -18834,6 +20639,7 @@
       "summary": "Snowcup answer invite"
     },
     "SNOWCUP_ANSWER_OFFER": {
+      "header": 3256,
       "name": "SNOWCUP_ANSWER_OFFER",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -18841,6 +20647,7 @@
       "summary": "Snowcup answer offer"
     },
     "SNOWCUP_CHECK_IN": {
+      "header": 3237,
       "name": "SNOWCUP_CHECK_IN",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -18848,6 +20655,7 @@
       "summary": "Snowcup check in"
     },
     "SNOWCUP_CREATE_TEAM": {
+      "header": 3232,
       "name": "SNOWCUP_CREATE_TEAM",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -18855,6 +20663,7 @@
       "summary": "Snowcup create team"
     },
     "SNOWCUP_GET_LIVE": {
+      "header": 3246,
       "name": "SNOWCUP_GET_LIVE",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -18862,6 +20671,7 @@
       "summary": "Snowcup get live"
     },
     "SNOWCUP_GET_MATCH": {
+      "header": 3243,
       "name": "SNOWCUP_GET_MATCH",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -18869,6 +20679,7 @@
       "summary": "Snowcup get match"
     },
     "SNOWCUP_GET_PROFILE": {
+      "header": 3245,
       "name": "SNOWCUP_GET_PROFILE",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -18876,6 +20687,7 @@
       "summary": "Snowcup get profile"
     },
     "SNOWCUP_GET_REPLAY": {
+      "header": 3259,
       "name": "SNOWCUP_GET_REPLAY",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -18883,6 +20695,7 @@
       "summary": "Snowcup get replay"
     },
     "SNOWCUP_GET_REPORTS": {
+      "header": 3274,
       "name": "SNOWCUP_GET_REPORTS",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -18890,6 +20703,7 @@
       "summary": "Snowcup get reports"
     },
     "SNOWCUP_GET_STANDINGS": {
+      "header": 3231,
       "name": "SNOWCUP_GET_STANDINGS",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -18897,6 +20711,7 @@
       "summary": "Snowcup get standings"
     },
     "SNOWCUP_GET_STATE": {
+      "header": 3230,
       "name": "SNOWCUP_GET_STATE",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -18904,6 +20719,7 @@
       "summary": "Snowcup get state"
     },
     "SNOWCUP_GET_TEAM": {
+      "header": 3244,
       "name": "SNOWCUP_GET_TEAM",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -18911,6 +20727,7 @@
       "summary": "Snowcup get team"
     },
     "SNOWCUP_INVITE": {
+      "header": 3233,
       "name": "SNOWCUP_INVITE",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -18918,6 +20735,7 @@
       "summary": "Snowcup invite"
     },
     "SNOWCUP_PING": {
+      "header": 3258,
       "name": "SNOWCUP_PING",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -18925,6 +20743,7 @@
       "summary": "Snowcup ping"
     },
     "SNOWCUP_PLAY_NOW": {
+      "header": 3254,
       "name": "SNOWCUP_PLAY_NOW",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -18932,6 +20751,7 @@
       "summary": "Snowcup play now"
     },
     "SNOWCUP_PROPOSE_TIME": {
+      "header": 3255,
       "name": "SNOWCUP_PROPOSE_TIME",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -18939,6 +20759,7 @@
       "summary": "Snowcup propose time"
     },
     "SNOWCUP_REMOVE_MEMBER": {
+      "header": 3235,
       "name": "SNOWCUP_REMOVE_MEMBER",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -18946,6 +20767,7 @@
       "summary": "Snowcup remove member"
     },
     "SNOWCUP_REPORT_MATCH": {
+      "header": 3272,
       "name": "SNOWCUP_REPORT_MATCH",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -18953,6 +20775,7 @@
       "summary": "Snowcup report match"
     },
     "SNOWCUP_RESOLVE_REPORT": {
+      "header": 3276,
       "name": "SNOWCUP_RESOLVE_REPORT",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -18960,6 +20783,7 @@
       "summary": "Snowcup resolve report"
     },
     "SNOWCUP_SET_AVAILABILITY": {
+      "header": 3236,
       "name": "SNOWCUP_SET_AVAILABILITY",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -18967,6 +20791,7 @@
       "summary": "Snowcup set availability"
     },
     "SNOWCUP_SET_NOTICES": {
+      "header": 3253,
       "name": "SNOWCUP_SET_NOTICES",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -18974,6 +20799,7 @@
       "summary": "Snowcup set notices"
     },
     "SNOWCUP_SPECTATOR_GET": {
+      "header": 3324,
       "name": "SNOWCUP_SPECTATOR_GET",
       "scripts": [
         "hh_ig/IG SnowCup Stands Class"
@@ -18981,6 +20807,7 @@
       "summary": "Snowcup spectator get"
     },
     "SNOWCUP_SPECTATOR_MUTE": {
+      "header": 3323,
       "name": "SNOWCUP_SPECTATOR_MUTE",
       "scripts": [
         "hh_ig/IG SnowCup Stands Class"
@@ -18988,6 +20815,7 @@
       "summary": "Snowcup spectator mute"
     },
     "SNOWCUP_SPECTATOR_SAY": {
+      "header": 3321,
       "name": "SNOWCUP_SPECTATOR_SAY",
       "scripts": [
         "hh_ig/IG SnowCup Stands Class"
@@ -18995,6 +20823,7 @@
       "summary": "Snowcup spectator say"
     },
     "SNOWCUP_WATCH": {
+      "header": 3251,
       "name": "SNOWCUP_WATCH",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -19002,6 +20831,7 @@
       "summary": "Snowcup watch"
     },
     "SNOWCUP_WITHDRAW_OFFER": {
+      "header": 3257,
       "name": "SNOWCUP_WITHDRAW_OFFER",
       "scripts": [
         "hh_ig/IG Handler Class"
@@ -19009,6 +20839,7 @@
       "summary": "Snowcup withdraw offer"
     },
     "SNOWSTORM_TEAM_CALL": {
+      "header": 3329,
       "name": "SNOWSTORM_TEAM_CALL",
       "scripts": [
         "hh_ig_game_snowwar/Snowwar Teamcall Class"
@@ -19016,6 +20847,7 @@
       "summary": "Snowstorm team call"
     },
     "SONG_EDIT_CLOSE": {
+      "header": 246,
       "name": "SONG_EDIT_CLOSE",
       "scripts": [
         "hh_soundmachine/SoundMachine Handler Class"
@@ -19023,6 +20855,7 @@
       "summary": "Song edit close"
     },
     "SOR": {
+      "header": 1141,
       "name": "SOR",
       "scripts": [
         "hh_cooking/Cooking Handler Class"
@@ -19030,6 +20863,7 @@
       "summary": "Sor"
     },
     "SPIN_WHEEL_OF_FORTUNE": {
+      "header": 247,
       "name": "SPIN_WHEEL_OF_FORTUNE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -19037,6 +20871,7 @@
       "summary": "Spin wheel of fortune"
     },
     "SPLASH_POSITION": {
+      "header": 107,
       "name": "SPLASH_POSITION",
       "scripts": [
         "hh_room_pool/Pellehyppy Handler Class"
@@ -19044,6 +20879,7 @@
       "summary": "Splash position"
     },
     "SRCHF": {
+      "header": 17,
       "name": "SRCHF",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -19051,6 +20887,7 @@
       "summary": "Srchf"
     },
     "SSO": {
+      "header": 204,
       "name": "SSO",
       "scripts": [
         "hh_entry_init/Login Handler Class"
@@ -19058,6 +20895,7 @@
       "summary": "Sso"
     },
     "STARTFISHING": {
+      "header": 1100,
       "name": "STARTFISHING",
       "scripts": [
         "hh_fishing/Fishing Handler Class"
@@ -19065,6 +20903,7 @@
       "summary": "Startfishing"
     },
     "STARTGAME": {
+      "header": 170,
       "name": "STARTGAME",
       "scripts": [
         "hh_gamesys/Gamesystem Messagehandler Class",
@@ -19073,6 +20912,7 @@
       "summary": "Startgame"
     },
     "START_FURNI_RECYCLING": {
+      "header": 225,
       "name": "START_FURNI_RECYCLING",
       "scripts": [
         "hh_recycler/Recycler Handler Class"
@@ -19080,6 +20920,7 @@
       "summary": "Start furni recycling"
     },
     "STCKR_USER": {
+      "header": 509,
       "name": "STCKR_USER",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -19087,6 +20928,7 @@
       "summary": "Stckr user"
     },
     "STEAM_FINALIZE_TRANSACTION": {
+      "header": 767,
       "name": "STEAM_FINALIZE_TRANSACTION",
       "scripts": [
         "hh_purse/Purse Handler Class"
@@ -19094,6 +20936,7 @@
       "summary": "Steam finalize transaction"
     },
     "STEAM_GET_CLUB_PRODUCTS": {
+      "header": 768,
       "name": "STEAM_GET_CLUB_PRODUCTS",
       "scripts": [
         "hh_club/Club Handler Class"
@@ -19101,6 +20944,7 @@
       "summary": "Steam get club products"
     },
     "STEAM_GET_CREDIT_PRODUCTS": {
+      "header": 769,
       "name": "STEAM_GET_CREDIT_PRODUCTS",
       "scripts": [
         "hh_purse/Purse Handler Class"
@@ -19108,6 +20952,7 @@
       "summary": "Steam get credit products"
     },
     "STEAM_INIT_TRANSACTION": {
+      "header": 766,
       "name": "STEAM_INIT_TRANSACTION",
       "scripts": [
         "hh_purse/Purse Handler Class"
@@ -19115,6 +20960,7 @@
       "summary": "Steam init transaction"
     },
     "STEAM_LOGIN": {
+      "header": 764,
       "name": "STEAM_LOGIN",
       "scripts": [
         "hh_entry/Login Handler Class"
@@ -19122,6 +20968,7 @@
       "summary": "Steam login"
     },
     "STEAM_OPENID_LINK": {
+      "header": 771,
       "name": "STEAM_OPENID_LINK",
       "scripts": [
         "hh_entry/Login Handler Class"
@@ -19129,6 +20976,7 @@
       "summary": "Steam openid link"
     },
     "STEAM_OPENID_LOGIN": {
+      "header": 770,
       "name": "STEAM_OPENID_LOGIN",
       "scripts": [
         "hh_entry/Login Handler Class"
@@ -19136,6 +20984,7 @@
       "summary": "Steam openid login"
     },
     "STEAM_OPENID_LOGIN_WITH_TOKEN": {
+      "header": 772,
       "name": "STEAM_OPENID_LOGIN_WITH_TOKEN",
       "scripts": [
         "hh_entry/Login Handler Class"
@@ -19143,6 +20992,7 @@
       "summary": "Steam openid login with token"
     },
     "STOP": {
+      "header": 88,
       "name": "STOP",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -19150,6 +21000,7 @@
       "summary": "Stop"
     },
     "STORAGE_BUY_DISK": {
+      "header": 3959,
       "name": "STORAGE_BUY_DISK",
       "scripts": [
         "hh_room/Storage System Class"
@@ -19157,6 +21008,7 @@
       "summary": "Storage buy disk"
     },
     "STORAGE_BUY_DISK_CREDITS": {
+      "header": 3962,
       "name": "STORAGE_BUY_DISK_CREDITS",
       "scripts": [
         "hh_room/Storage System Class"
@@ -19164,6 +21016,7 @@
       "summary": "Storage buy disk credits"
     },
     "STORAGE_CLOSE": {
+      "header": 3954,
       "name": "STORAGE_CLOSE",
       "scripts": [
         "hh_room/Storage System Class"
@@ -19171,6 +21024,7 @@
       "summary": "Storage close"
     },
     "STORAGE_DEPOSIT": {
+      "header": 3955,
       "name": "STORAGE_DEPOSIT",
       "scripts": [
         "hh_room/Storage System Class"
@@ -19178,6 +21032,7 @@
       "summary": "Storage deposit"
     },
     "STORAGE_DISK": {
+      "header": 3957,
       "name": "STORAGE_DISK",
       "scripts": [
         "hh_room/Storage System Class"
@@ -19185,6 +21040,7 @@
       "summary": "Storage disk"
     },
     "STORAGE_MOVE": {
+      "header": 3961,
       "name": "STORAGE_MOVE",
       "scripts": [
         "hh_room/Storage System Class"
@@ -19192,6 +21048,7 @@
       "summary": "Storage move"
     },
     "STORAGE_OPEN": {
+      "header": 3953,
       "name": "STORAGE_OPEN",
       "scripts": [
         "hh_room/Storage System Class"
@@ -19199,6 +21056,7 @@
       "summary": "Storage open"
     },
     "STORAGE_PIN": {
+      "header": 3960,
       "name": "STORAGE_PIN",
       "scripts": [
         "hh_room/Storage System Class"
@@ -19206,6 +21064,7 @@
       "summary": "Storage pin"
     },
     "STORAGE_RENAME": {
+      "header": 3958,
       "name": "STORAGE_RENAME",
       "scripts": [
         "hh_room/Storage System Class"
@@ -19213,6 +21072,7 @@
       "summary": "Storage rename"
     },
     "STORAGE_WITHDRAW": {
+      "header": 3956,
       "name": "STORAGE_WITHDRAW",
       "scripts": [
         "hh_room/Storage System Class"
@@ -19220,6 +21080,7 @@
       "summary": "Storage withdraw"
     },
     "SUBMIT_GDPR_REQUEST": {
+      "header": 1570,
       "name": "SUBMIT_GDPR_REQUEST",
       "scripts": [
         "hh_registrat/Registration Handler Class"
@@ -19227,6 +21088,7 @@
       "summary": "Submit gdpr request"
     },
     "SUSERF": {
+      "header": 16,
       "name": "SUSERF",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -19234,6 +21096,7 @@
       "summary": "Suserf"
     },
     "SWIMSUIT": {
+      "header": 116,
       "name": "SWIMSUIT",
       "scripts": [
         "hh_room_pool/Pellehyppy Handler Class",
@@ -19242,6 +21105,7 @@
       "summary": "Swimsuit"
     },
     "TEST_LATENCY": {
+      "header": 315,
       "name": "TEST_LATENCY",
       "scripts": [
         "hh_entry_init/Login Handler Class"
@@ -19249,6 +21113,7 @@
       "summary": "Test latency"
     },
     "THROW_DICE": {
+      "header": 76,
       "name": "THROW_DICE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -19256,6 +21121,7 @@
       "summary": "Throw dice"
     },
     "TOKEN_LOGIN": {
+      "header": 785,
       "name": "TOKEN_LOGIN",
       "scripts": [
         "hh_entry/Login Handler Class"
@@ -19263,6 +21129,7 @@
       "summary": "Token login"
     },
     "TOTP_EMAIL_REQUIRED": {
+      "header": 1575,
       "name": "TOTP_EMAIL_REQUIRED",
       "scripts": [
         "hh_registrat/Registration Handler Class"
@@ -19270,6 +21137,7 @@
       "summary": "Totp email required"
     },
     "TRADE_ACCEPT": {
+      "header": 69,
       "name": "TRADE_ACCEPT",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -19277,6 +21145,7 @@
       "summary": "Trade accept"
     },
     "TRADE_ADDITEM": {
+      "header": 72,
       "name": "TRADE_ADDITEM",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -19284,6 +21153,7 @@
       "summary": "Trade additem"
     },
     "TRADE_CLOSE": {
+      "header": 70,
       "name": "TRADE_CLOSE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -19291,6 +21161,7 @@
       "summary": "Trade close"
     },
     "TRADE_CONFIRM_ACCEPT": {
+      "header": 402,
       "name": "TRADE_CONFIRM_ACCEPT",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -19298,6 +21169,7 @@
       "summary": "Trade confirm accept"
     },
     "TRADE_CONFIRM_DECLINE": {
+      "header": 403,
       "name": "TRADE_CONFIRM_DECLINE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -19305,6 +21177,7 @@
       "summary": "Trade confirm decline"
     },
     "TRADE_OPEN": {
+      "header": 71,
       "name": "TRADE_OPEN",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -19312,6 +21185,7 @@
       "summary": "Trade open"
     },
     "TRADE_REMOVE_ITEM": {
+      "header": 405,
       "name": "TRADE_REMOVE_ITEM",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -19319,6 +21193,7 @@
       "summary": "Trade remove item"
     },
     "TRADE_UNACCEPT": {
+      "header": 68,
       "name": "TRADE_UNACCEPT",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -19326,6 +21201,7 @@
       "summary": "Trade unaccept"
     },
     "TREASURE_MAP_TRADE_ACCEPT": {
+      "header": 3402,
       "name": "TREASURE_MAP_TRADE_ACCEPT",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -19333,6 +21209,7 @@
       "summary": "Treasure map trade accept"
     },
     "TREASURE_MAP_TRADE_CANCEL": {
+      "header": 3401,
       "name": "TREASURE_MAP_TRADE_CANCEL",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -19340,6 +21217,7 @@
       "summary": "Treasure map trade cancel"
     },
     "TREASURE_MAP_TRADE_FRAGMENT": {
+      "header": 3404,
       "name": "TREASURE_MAP_TRADE_FRAGMENT",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -19347,6 +21225,7 @@
       "summary": "Treasure map trade fragment"
     },
     "TREASURE_MAP_TRADE_WITH": {
+      "header": 3403,
       "name": "TREASURE_MAP_TRADE_WITH",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -19354,6 +21233,7 @@
       "summary": "Treasure map trade with"
     },
     "TRYBUS": {
+      "header": 113,
       "name": "TRYBUS",
       "scripts": [
         "hh_room_park/Hubu Handler Class"
@@ -19361,6 +21241,7 @@
       "summary": "Trybus"
     },
     "TRYFLAT": {
+      "header": 57,
       "name": "TRYFLAT",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -19368,14 +21249,20 @@
       "summary": "Tryflat"
     },
     "TRY_LOGIN": {
+      "header": 4,
       "name": "TRY_LOGIN",
       "scripts": [
         "hh_entry/Login Handler Class",
         "hh_entry_init/Login Handler Class"
       ],
-      "summary": "Try login"
+      "summary": "Try login",
+      "headers": [
+        4,
+        756
+      ]
     },
     "TUTORIAL_COMPLETED": {
+      "header": 1525,
       "name": "TUTORIAL_COMPLETED",
       "scripts": [
         "hh_entry/Login Handler Class"
@@ -19383,6 +21270,7 @@
       "summary": "Tutorial completed"
     },
     "TUTORIAL_TRACK_STEP": {
+      "header": 1524,
       "name": "TUTORIAL_TRACK_STEP",
       "scripts": [
         "hh_entry/Login Handler Class"
@@ -19390,6 +21278,7 @@
       "summary": "Tutorial track step"
     },
     "UNBAN_ROOM_USER": {
+      "header": 3294,
       "name": "UNBAN_ROOM_USER",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -19397,6 +21286,7 @@
       "summary": "Unban room user"
     },
     "UNDO_HOBBA_ACTION": {
+      "header": 3945,
       "name": "UNDO_HOBBA_ACTION",
       "scripts": [
         "hh_shared/Hobba Handler Class"
@@ -19404,6 +21294,7 @@
       "summary": "Undo hobba action"
     },
     "UNIGNORE_USER": {
+      "header": 322,
       "name": "UNIGNORE_USER",
       "scripts": [
         "hh_registrat/Registration Handler Class"
@@ -19411,14 +21302,20 @@
       "summary": "Unignore user"
     },
     "UNIQUEID": {
+      "header": 6,
       "name": "UNIQUEID",
       "scripts": [
         "hh_entry/Login Handler Class",
         "hh_entry_init/Login Handler Class"
       ],
-      "summary": "Uniqueid"
+      "summary": "Uniqueid",
+      "headers": [
+        6,
+        813
+      ]
     },
     "UNLIKE_ROOM": {
+      "header": 3502,
       "name": "UNLIKE_ROOM",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -19426,6 +21323,7 @@
       "summary": "Unlike room"
     },
     "UNOBSERVEINSTANCE": {
+      "header": 161,
       "name": "UNOBSERVEINSTANCE",
       "scripts": [
         "hh_gamesys/Gamesystem Messagehandler Class",
@@ -19434,6 +21332,7 @@
       "summary": "Unobserveinstance"
     },
     "UPDATE": {
+      "header": 44,
       "name": "UPDATE",
       "scripts": [
         "hh_registrat/Registration Handler Class"
@@ -19441,6 +21340,7 @@
       "summary": "Update"
     },
     "UPDATEFLAT": {
+      "header": 24,
       "name": "UPDATEFLAT",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -19448,6 +21348,7 @@
       "summary": "Updateflat"
     },
     "UPDATEINFOSTAND": {
+      "header": 142,
       "name": "UPDATEINFOSTAND",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -19455,6 +21356,7 @@
       "summary": "Updateinfostand"
     },
     "UPDATE_ACCOUNT": {
+      "header": 149,
       "name": "UPDATE_ACCOUNT",
       "scripts": [
         "hh_registrat/Registration Handler Class"
@@ -19462,6 +21364,7 @@
       "summary": "Update account"
     },
     "UPDATE_PLAY_LIST": {
+      "header": 243,
       "name": "UPDATE_PLAY_LIST",
       "scripts": [
         "hh_soundmachine/SoundMachine Handler Class"
@@ -19469,6 +21372,7 @@
       "summary": "Update play list"
     },
     "UPGRADE_BACKPACK": {
+      "header": 1242,
       "name": "UPGRADE_BACKPACK",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -19476,6 +21380,7 @@
       "summary": "Upgrade backpack"
     },
     "UPLOAD_ROOM_COVER": {
+      "header": 3521,
       "name": "UPLOAD_ROOM_COVER",
       "scripts": [
         "hh_navigator/Navigator Handler Class"
@@ -19483,6 +21388,7 @@
       "summary": "Upload room cover"
     },
     "USEITEM": {
+      "header": 89,
       "name": "USEITEM",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -19490,6 +21396,7 @@
       "summary": "Useitem"
     },
     "USE_AVATAR_EFFECT": {
+      "header": 372,
       "name": "USE_AVATAR_EFFECT",
       "scripts": [
         "hh_room_ui/Effect Inventory Class"
@@ -19497,6 +21404,7 @@
       "summary": "Use avatar effect"
     },
     "VALIDATE_PARENT_EMAIL": {
+      "header": 147,
       "name": "VALIDATE_PARENT_EMAIL",
       "scripts": [
         "hh_registrat/Registration Handler Class"
@@ -19504,14 +21412,20 @@
       "summary": "Validate parent email"
     },
     "VERSIONCHECK": {
+      "header": 5,
       "name": "VERSIONCHECK",
       "scripts": [
         "hh_entry/Login Handler Class",
         "hh_entry_init/Login Handler Class"
       ],
-      "summary": "Versioncheck"
+      "summary": "Versioncheck",
+      "headers": [
+        5,
+        1170
+      ]
     },
     "VOTE": {
+      "header": 112,
       "name": "VOTE",
       "scripts": [
         "hh_room_park/Hubu Handler Class"
@@ -19519,6 +21433,7 @@
       "summary": "Vote"
     },
     "WATCHGAME": {
+      "header": 169,
       "name": "WATCHGAME",
       "scripts": [
         "hh_gamesys/Gamesystem Messagehandler Class",
@@ -19527,6 +21442,7 @@
       "summary": "Watchgame"
     },
     "WAVE": {
+      "header": 94,
       "name": "WAVE",
       "scripts": [
         "hh_room/Room Handler Class"
@@ -19534,6 +21450,7 @@
       "summary": "Wave"
     },
     "WHISPER": {
+      "header": 56,
       "name": "WHISPER",
       "scripts": [
         "hh_room/Room Handler Class",
@@ -19542,11 +21459,20 @@
       "summary": "Whisper"
     },
     "XCP": {
+      "header": 1146,
       "name": "XCP",
       "scripts": [
         "hh_cooking/Cooking Handler Class"
       ],
       "summary": "Xcp"
+    },
+    "room_directory": {
+      "header": 2,
+      "name": "room_directory",
+      "scripts": [
+        "hh_room/Room Handler Class"
+      ],
+      "summary": "Room directory"
     }
   }
 }

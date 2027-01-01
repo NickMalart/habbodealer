@@ -1,7 +1,9 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
+	"os"
 	"sort"
 	"strconv"
 	"strings"
@@ -111,31 +113,52 @@ type MarketOfferRecord struct {
 	BobbaValue       int    `json:"bobbaValue"`
 	BobbaDiff        int    `json:"bobbaDiff"`
 	BobbaDiffPct     int    `json:"bobbaDiffPct"`
+	BobbaStatus      string `json:"bobbaStatus"` // "", "checking", "found", "not_found"
+	MarketMedian     int    `json:"marketMedian"`
+	MarketRoomCount  int    `json:"marketRoomCount"`
+	MarketDiff       int    `json:"marketDiff"`
+	MarketDiffPct    int    `json:"marketDiffPct"`
 	EffectiveCost    int    `json:"effectiveCost"`
 }
 
-// MarketFlip represents a cross-room arbitrage opportunity:
-// Buy in BuyRoom for BuyPrice, sell in SellRoom for SellPrice (or compare cheapest vs highest seller).
+// FlipStep describes one concrete step in a flip/swap trade plan.
+type FlipStep struct {
+	Action   string `json:"action"` // "BUY", "SWAP", "SELL", "RESELL", "VALUE"
+	Title    string `json:"title"`
+	Detail   string `json:"detail"`
+	RoomID   int    `json:"roomId"`
+	RoomName string `json:"roomName"`
+	StallID  int    `json:"stallId,omitempty"`
+}
+
+// MarketFlip represents a cross-room arbitrage or swap upgrade opportunity.
 type MarketFlip struct {
-	Kind          string `json:"kind"` // "arbitrage" (buy stand > sell stand) or "spread" (cheap seller vs expensive seller)
-	ItemName      string `json:"itemName"`
-	ClassName     string `json:"className"`
-	ColorHex      string `json:"colorHex"`
-	ProfitCredits int    `json:"profitCredits"`
-	BuyPrice      int    `json:"buyPrice"`
-	BuyPriceText  string `json:"buyPriceText"`
-	BuyStock      int    `json:"buyStock"`
-	BuyRoomID     int    `json:"buyRoomId"`
-	BuyRoomName   string `json:"buyRoomName"`
-	BuyRoomOwner  string `json:"buyRoomOwner"`
-	BuyStallName  string `json:"buyStallName"`
-	SellPrice     int    `json:"sellPrice"`
-	SellPriceText string `json:"sellPriceText"`
-	SellStock     int    `json:"sellStock"`
-	SellRoomID    int    `json:"sellRoomId"`
-	SellRoomName  string `json:"sellRoomName"`
-	SellRoomOwner string `json:"sellRoomOwner"`
-	SellStallName string `json:"sellStallName"`
+	Key           string     `json:"key"`
+	Archived      bool       `json:"archived"`
+	Kind          string     `json:"kind"` // "arbitrage", "chain", "swap"
+	ItemName      string     `json:"itemName"`
+	ClassName     string     `json:"className"`
+	ColorHex      string     `json:"colorHex"`
+	ProfitCredits int        `json:"profitCredits"`
+	IsGuaranteed  bool       `json:"isGuaranteed"`
+	Summary       string     `json:"summary"`
+	Steps         []FlipStep `json:"steps"`
+	BuyPrice      int        `json:"buyPrice"`
+	BuyPriceText  string     `json:"buyPriceText"`
+	BuyStock      int        `json:"buyStock"`
+	BuyRoomID     int        `json:"buyRoomId"`
+	BuyRoomName   string     `json:"buyRoomName"`
+	BuyRoomOwner  string     `json:"buyRoomOwner"`
+	BuyStallID    int        `json:"buyStallId,omitempty"`
+	BuyStallName  string     `json:"buyStallName"`
+	SellPrice     int        `json:"sellPrice"`
+	SellPriceText string     `json:"sellPriceText"`
+	SellStock     int        `json:"sellStock"`
+	SellRoomID    int        `json:"sellRoomId"`
+	SellRoomName  string     `json:"sellRoomName"`
+	SellRoomOwner string     `json:"sellRoomOwner"`
+	SellStallID   int        `json:"sellStallId,omitempty"`
+	SellStallName string     `json:"sellStallName"`
 }
 
 // DerbyRow is one leaderboard row from IN 1121.
@@ -200,12 +223,12 @@ type SuiteState struct {
 	AutoScanStalls bool                `json:"autoScanStalls"`
 	ScanningStalls  bool                `json:"scanningStalls"`
 	ScanStatusText  string              `json:"scanStatusText"`
-	BobbaConfigured  bool                `json:"bobbaConfigured"`
-	BobbaAutoLookup  bool                `json:"bobbaAutoLookup"`
-	BobbaRateLimited bool                `json:"bobbaRateLimited"`
-	BobbaCached      int                 `json:"bobbaCached"`
-	BobbaPending     int                 `json:"bobbaPending"`
-	Messenger        []MessengerEntry    `json:"messenger"`
+	BobbaCached        int                 `json:"bobbaCached"`
+	BobbaNotFound      int                 `json:"bobbaNotFound"`
+	BobbaUnchecked     int                 `json:"bobbaUnchecked"`
+	LastAutoRemovedMsg string              `json:"lastAutoRemovedMsg"`
+	LastAutoRemovedSeq uint64              `json:"lastAutoRemovedSeq"`
+	Messenger          []MessengerEntry    `json:"messenger"`
 }
 
 func (a *App) registerSuiteHeaders() {
@@ -349,9 +372,24 @@ func (a *App) observeSuitePacket(dir g.Direction, header uint16, data []byte, at
 		}
 		autoScan := a.autoScanStalls && !a.tourRunning
 		myGen := a.scanGen
+		a.lastGoRoomID = 0
+		openStallID := 0
+		if a.pendingOpenStallID > 0 && (a.pendingOpenRoomID == 0 || a.currentRoom.ID == a.pendingOpenRoomID) {
+			openStallID = a.pendingOpenStallID
+			a.pendingOpenStallID = 0
+			a.pendingOpenRoomID = 0
+			delete(a.silentScanStalls, openStallID)
+		}
 		a.mu.Unlock()
 
-		if hasStalls && autoScan && a.ext != nil {
+		if openStallID > 0 && a.ext != nil {
+			go func(sid int) {
+				time.Sleep(350 * time.Millisecond)
+				if a.ext != nil {
+					a.ext.Send(g.Out.Id("PW_MARKET_STALL_OPEN"), encodeVL64Payload(sid))
+				}
+			}(openStallID)
+		} else if hasStalls && autoScan && a.ext != nil {
 			go func() {
 				time.Sleep(600 * time.Millisecond)
 				a.mu.RLock()
@@ -490,6 +528,47 @@ func (a *App) observeSuitePacket(dir g.Direction, header uint16, data []byte, at
 			}
 		}
 
+	case 41: // FLAT_LETIN — server approved TRYFLAT; now send GOTOFLAT immediately
+		a.mu.Lock()
+		rid := a.pendingGotoRoomID
+		a.pendingGotoRoomID = 0
+		a.mu.Unlock()
+		if rid > 0 && a.ext != nil {
+			a.ext.Send(g.Out.Id("PW_GOTOFLAT"), []byte(strconv.Itoa(rid)))
+		}
+
+	case 131, 224, 91: // FLATNOTALLOWEDTOENTER, CANTCONNECT, DOORBELL_RINGING
+		reason := "closed/locked"
+		if header == 91 {
+			reason = "doorbell locked"
+		} else if header == 224 {
+			reason = "full or unavailable"
+		}
+		a.mu.Lock()
+		targetRoomID := 0
+		if !a.tourRunning && a.lastGoRoomID > 0 && time.Since(a.lastGoRoomAt) <= 10*time.Second {
+			targetRoomID = a.lastGoRoomID
+			a.lastGoRoomID = 0
+			a.pendingGotoRoomID = 0
+			a.pendingOpenRoomID = 0
+			a.pendingOpenStallID = 0
+		}
+		a.mu.Unlock()
+		if targetRoomID > 0 {
+			removed, roomName := a.removeRoomFromMarketInternal(targetRoomID, "Closed / Locked")
+			a.mu.Lock()
+			a.lastAutoRemovedSeq++
+			if roomName == "" {
+				roomName = fmt.Sprintf("Room #%d", targetRoomID)
+			}
+			if removed > 0 {
+				a.lastAutoRemovedMsg = fmt.Sprintf("%s is %s — removed %d offer(s) from Market & Flips", roomName, reason, removed)
+			} else {
+				a.lastAutoRemovedMsg = fmt.Sprintf("%s is %s — marked closed", roomName, reason)
+			}
+			a.mu.Unlock()
+		}
+
 	// --- Marketplace & Stalls ---
 	case 1260: // OPEN_MARKET: stallId, isOwner, slotCount, upgradeCost, signText, offerCount, offers...
 		stallID, signText, offers, ok := parseOpenMarket1260(data)
@@ -520,14 +599,6 @@ func (a *App) observeSuitePacket(dir g.Direction, header uint16, data []byte, at
 				a.upsertMarketRecordLocked(o)
 			}
 			a.mu.Unlock()
-			for _, o := range offers {
-				if o.Name != "" && !o.IsCoinOffer {
-					a.enqueueBobbaLookup(o.Name, false)
-				}
-				if o.ExchangeClass != "" && !o.ExchangeIsCoin {
-					a.enqueueBobbaLookup(formatFurniClassName(o.ExchangeClass), false)
-				}
-			}
 			a.saveMarketRecordsAsync()
 		}
 
@@ -1148,12 +1219,73 @@ func (a *App) GetSuiteState() SuiteState {
 	market := make([]MarketOfferRecord, len(a.marketRecords))
 	copy(market, a.marketRecords)
 
-	// Enrich recorded market offers with cached Bobba.me guide values
+	// Compute Live Market Median across distinct rooms (1 cheapest price per room)
+	// so every item seen in 2+ rooms gets an instant, zero-API price guide.
+	type mktItemKey struct {
+		cls   string
+		color string
+	}
+	roomPricesByItem := make(map[mktItemKey]map[int]int)
 	for i := range market {
 		rec := &market[i]
-		if !rec.IsCoinOffer {
-			if entry, ok := a.lookupBobbaValueLocked(rec.Name); ok {
-				rec.BobbaValue = entry.Value
+		if rec.RoomID <= 0 || rec.Stock <= 0 || rec.IsCoinOffer || !rec.ExchangeIsCoin || rec.PriceNum <= 0 {
+			continue
+		}
+		k := mktItemKey{cls: strings.ToLower(rec.ClassName), color: normalizeColorKey(rec.ColorRaw)}
+		rm := roomPricesByItem[k]
+		if rm == nil {
+			rm = make(map[int]int)
+			roomPricesByItem[k] = rm
+		}
+		if prev, exists := rm[rec.RoomID]; !exists || rec.PriceNum < prev {
+			rm[rec.RoomID] = rec.PriceNum
+		}
+	}
+	medianByItem := make(map[mktItemKey]int, len(roomPricesByItem))
+	roomCountByItem := make(map[mktItemKey]int, len(roomPricesByItem))
+	for k, rm := range roomPricesByItem {
+		if len(rm) == 0 {
+			continue
+		}
+		vals := make([]int, 0, len(rm))
+		for _, p := range rm {
+			vals = append(vals, p)
+		}
+		sort.Ints(vals)
+		mid := len(vals) / 2
+		med := vals[mid]
+		if len(vals)%2 == 0 {
+			med = (vals[mid-1] + vals[mid]) / 2
+		}
+		medianByItem[k] = med
+		roomCountByItem[k] = len(vals)
+	}
+
+	// Enrich recorded market offers with Live Market Median + cached Bobba.me guide values
+	uncheckedSet := make(map[string]bool)
+	for i := range market {
+		rec := &market[i]
+		if !rec.IsCoinOffer && rec.ExchangeIsCoin && rec.PriceNum > 0 {
+			k := mktItemKey{cls: strings.ToLower(rec.ClassName), color: normalizeColorKey(rec.ColorRaw)}
+			if med, ok := medianByItem[k]; ok && med > 0 {
+				rec.MarketMedian = med
+				rec.MarketRoomCount = roomCountByItem[k]
+				rec.MarketDiff = med - rec.PriceNum
+				rec.MarketDiffPct = (rec.MarketDiff * 100) / med
+			}
+		}
+		if !rec.IsCoinOffer && strings.TrimSpace(rec.Name) != "" {
+			key := strings.ToLower(strings.TrimSpace(rec.Name))
+			if entry, ok := a.lookupBobbaEntryLocked(rec.Name); ok {
+				if entry.Found && entry.Value > 0 {
+					rec.BobbaValue = entry.Value
+					rec.BobbaStatus = "found"
+				} else {
+					rec.BobbaStatus = "not_found"
+				}
+			} else {
+				rec.BobbaStatus = ""
+				uncheckedSet[key] = true
 			}
 		}
 		if rec.ExchangeIsCoin && rec.PriceNum > 0 {
@@ -1171,9 +1303,12 @@ func (a *App) GetSuiteState() SuiteState {
 	}
 
 	bobbaCached := 0
+	bobbaNotFound := 0
 	for _, e := range a.bobbaCache {
 		if e.Found {
 			bobbaCached++
+		} else {
+			bobbaNotFound++
 		}
 	}
 
@@ -1191,18 +1326,18 @@ func (a *App) GetSuiteState() SuiteState {
 			Watchlist:   watch,
 			Alerts:      alerts,
 		},
-		Market:          market,
-		MarketFlips:     computeMarketFlips(market),
+		Market:             market,
+		MarketFlips:        computeMarketFlipsWithArchive(market, a.archivedFlips),
 		RoomStallCount:  stallCount,
 		AutoScanStalls:  a.autoScanStalls,
 		ScanningStalls:  a.scanningStalls,
 		ScanStatusText:  a.scanStatusText,
-		BobbaConfigured:  a.bobbaAPIKey != "",
-		BobbaAutoLookup:  a.bobbaAutoLookup,
-		BobbaRateLimited: a.bobbaRateLimited,
-		BobbaCached:      bobbaCached,
-		BobbaPending:     len(a.bobbaPending),
-		Messenger:        messenger,
+		BobbaCached:        bobbaCached,
+		BobbaNotFound:      bobbaNotFound,
+		BobbaUnchecked:     len(uncheckedSet),
+		LastAutoRemovedMsg: a.lastAutoRemovedMsg,
+		LastAutoRemovedSeq: a.lastAutoRemovedSeq,
+		Messenger:          messenger,
 	}
 }
 
@@ -1313,12 +1448,17 @@ func normalizeColorKey(raw string) string {
 }
 
 func computeMarketFlips(records []MarketOfferRecord) []MarketFlip {
+	return computeMarketFlipsWithArchive(records, nil)
+}
+
+func computeMarketFlipsWithArchive(records []MarketOfferRecord, archived map[string]bool) []MarketFlip {
 	type itemKey struct {
 		cls   string
 		color string
 	}
 	sellOffers := make(map[itemKey][]MarketOfferRecord) // stands selling item for coins
 	buyOffers := make(map[itemKey][]MarketOfferRecord)  // stands paying coins for item
+	var swapOffers []MarketOfferRecord                  // stands swapping furni -> furni
 
 	for _, r := range records {
 		if r.RoomID <= 0 || r.Stock <= 0 {
@@ -1330,13 +1470,44 @@ func computeMarketFlips(records []MarketOfferRecord) []MarketFlip {
 		} else if r.IsCoinOffer && !r.ExchangeIsCoin && r.ExchangeClass != "" && r.ExchangeQty > 0 && r.OfferCoinValue > 0 {
 			k := itemKey{cls: strings.ToLower(r.ExchangeClass), color: normalizeColorKey(r.ExchangeColorRaw)}
 			buyOffers[k] = append(buyOffers[k], r)
+		} else if !r.IsCoinOffer && !r.ExchangeIsCoin && r.ExchangeClass != "" && r.ExchangeQty > 0 {
+			swapOffers = append(swapOffers, r)
 		}
 	}
 
 	var flips []MarketFlip
 
-	// Direct arbitrage ONLY: buy from a sell-stand in Room A, sell into a buy-stand in a DIFFERENT Room B.
-	// (Bobba.me guide values are shown as a reference gauge in Market Watcher, not as a guaranteed buyer.)
+	roomLabel := func(name, owner string, id int) string {
+		if name != "" && owner != "" {
+			return fmt.Sprintf("%s (%s • #%d)", name, owner, id)
+		}
+		if name != "" {
+			return fmt.Sprintf("%s (#%d)", name, id)
+		}
+		return fmt.Sprintf("Room #%d", id)
+	}
+	stallLabel := func(name string, id int) string {
+		if name != "" {
+			return name
+		}
+		return fmt.Sprintf("Stand #%d", id)
+	}
+	cheapestSellerNotIn := func(k itemKey, excludeRoom1, excludeRoom2 int) *MarketOfferRecord {
+		var best *MarketOfferRecord
+		list := sellOffers[k]
+		for i := range list {
+			s := &list[i]
+			if s.RoomID == excludeRoom1 || s.RoomID == excludeRoom2 {
+				continue
+			}
+			if best == nil || s.PriceNum < best.PriceNum {
+				best = s
+			}
+		}
+		return best
+	}
+
+	// 1. Direct coin arbitrage (FLIP): buy from a sell-stand in Room A, sell into a buy-stand in Room B.
 	for k, sellers := range sellOffers {
 		buyers := buyOffers[k]
 		if len(buyers) == 0 {
@@ -1358,26 +1529,459 @@ func computeMarketFlips(records []MarketOfferRecord) []MarketFlip {
 					ClassName:     s.ClassName,
 					ColorHex:      s.ColorHex,
 					ProfitCredits: profit,
+					IsGuaranteed:  true,
+					Summary:       fmt.Sprintf("Instant cash flip: spend %dc to buy 1x %s, then immediately drop it into another room's buy-stand for %dc. You walk away with +%dc in coins right away.", s.PriceNum, s.Name, sellPayout, profit),
+					Steps: []FlipStep{
+						{
+							Action:   "BUY",
+							Title:    fmt.Sprintf("1x %s — %dc", s.Name, s.PriceNum),
+							Detail:   fmt.Sprintf("%s • %s • %d in stock", s.RoomName, stallLabel(s.StallName, s.StallID), s.Stock),
+							RoomID:   s.RoomID,
+							RoomName: s.RoomName,
+							StallID:  s.StallID,
+						},
+						{
+							Action:   "SELL",
+							Title:    fmt.Sprintf("Sell for %dc (+%dc instant)", sellPayout, profit),
+							Detail:   fmt.Sprintf("%s • %s • %d left", b.RoomName, stallLabel(b.StallName, b.StallID), b.Stock),
+							RoomID:   b.RoomID,
+							RoomName: b.RoomName,
+							StallID:  b.StallID,
+						},
+					},
 					BuyPrice:      s.PriceNum,
-					BuyPriceText:  s.PriceText,
+					BuyPriceText:  fmt.Sprintf("Pay %dc", s.PriceNum),
 					BuyStock:      s.Stock,
 					BuyRoomID:     s.RoomID,
 					BuyRoomName:   s.RoomName,
 					BuyRoomOwner:  s.RoomOwner,
+					BuyStallID:    s.StallID,
 					BuyStallName:  s.StallName,
 					SellPrice:     sellPayout,
-					SellPriceText: fmt.Sprintf("%dc", sellPayout),
+					SellPriceText: fmt.Sprintf("Pays %dc instantly", sellPayout),
 					SellStock:     b.Stock,
 					SellRoomID:    b.RoomID,
 					SellRoomName:  b.RoomName,
 					SellRoomOwner: b.RoomOwner,
+					SellStallID:   b.StallID,
 					SellStallName: b.StallName,
 				})
 			}
 		}
 	}
 
+	// Index swaps by their input item so we can also discover 2-hop swap chains (A -> B -> C).
+	swapsByIn := make(map[itemKey][]MarketOfferRecord)
+	for _, sw := range swapOffers {
+		inK := itemKey{cls: strings.ToLower(sw.ExchangeClass), color: normalizeColorKey(sw.ExchangeColorRaw)}
+		swapsByIn[inK] = append(swapsByIn[inK], sw)
+	}
+
+	// 2. Item-to-Item 1-hop & 2-hop Chains and Swap Upgrades
+	seenSwapSig := make(map[string]bool)
+	for _, sw := range swapOffers {
+		inKey := itemKey{cls: strings.ToLower(sw.ExchangeClass), color: normalizeColorKey(sw.ExchangeColorRaw)}
+		outKey := itemKey{cls: strings.ToLower(sw.ClassName), color: normalizeColorKey(sw.ColorRaw)}
+
+		inSellers := sellOffers[inKey]
+		outBuyers := buyOffers[outKey]
+		foundChain := false
+
+		// 2a. 1-hop instant coin CHAIN: Buy A -> Swap for B -> Sell B to Buy-Stand for coins.
+		for _, s := range inSellers {
+			if s.RoomID == sw.RoomID {
+				continue
+			}
+			totalCost := s.PriceNum * sw.ExchangeQty
+			for _, b := range outBuyers {
+				if b.RoomID == sw.RoomID || b.RoomID == s.RoomID {
+					continue
+				}
+				payout := b.OfferCoinValue / b.ExchangeQty
+				profit := payout - totalCost
+				if profit <= 0 {
+					continue
+				}
+				foundChain = true
+				flips = append(flips, MarketFlip{
+					Kind:          "chain",
+					ItemName:      fmt.Sprintf("%dx %s → %s", sw.ExchangeQty, s.Name, sw.Name),
+					ClassName:     sw.ClassName,
+					ColorHex:      sw.ColorHex,
+					ProfitCredits: profit,
+					IsGuaranteed:  true,
+					Summary:       fmt.Sprintf("Instant coin chain: spend %dc on %dx %s, swap them for 1x %s, then cash out that %s into a buy-stand for %dc (+%dc guaranteed).", totalCost, sw.ExchangeQty, s.Name, sw.Name, sw.Name, payout, profit),
+					Steps: []FlipStep{
+						{
+							Action:   "BUY",
+							Title:    fmt.Sprintf("%dx %s — %dc (%dc ea)", sw.ExchangeQty, s.Name, totalCost, s.PriceNum),
+							Detail:   fmt.Sprintf("%s • %s • %d in stock", s.RoomName, stallLabel(s.StallName, s.StallID), s.Stock),
+							RoomID:   s.RoomID,
+							RoomName: s.RoomName,
+							StallID:  s.StallID,
+						},
+						{
+							Action:   "SWAP",
+							Title:    fmt.Sprintf("Give %dx %s → Get 1x %s", sw.ExchangeQty, s.Name, sw.Name),
+							Detail:   fmt.Sprintf("%s • %s • %d in stock", sw.RoomName, stallLabel(sw.StallName, sw.StallID), sw.Stock),
+							RoomID:   sw.RoomID,
+							RoomName: sw.RoomName,
+							StallID:  sw.StallID,
+						},
+						{
+							Action:   "SELL",
+							Title:    fmt.Sprintf("Sell for %dc (+%dc instant)", payout, profit),
+							Detail:   fmt.Sprintf("%s • %s • %d left", b.RoomName, stallLabel(b.StallName, b.StallID), b.Stock),
+							RoomID:   b.RoomID,
+							RoomName: b.RoomName,
+							StallID:  b.StallID,
+						},
+					},
+					BuyPrice:      totalCost,
+					BuyPriceText:  fmt.Sprintf("Pay %dc", totalCost),
+					BuyStock:      s.Stock,
+					BuyRoomID:     s.RoomID,
+					BuyRoomName:   s.RoomName,
+					BuyRoomOwner:  s.RoomOwner,
+					BuyStallID:    s.StallID,
+					BuyStallName:  s.StallName,
+					SellPrice:     payout,
+					SellPriceText: fmt.Sprintf("Pays %dc instantly", payout),
+					SellStock:     b.Stock,
+					SellRoomID:    b.RoomID,
+					SellRoomName:  b.RoomName,
+					SellRoomOwner: b.RoomOwner,
+					SellStallID:   b.StallID,
+					SellStallName: b.StallName,
+				})
+			}
+		}
+
+		// 2b. 1-hop Market-priced SWAP upgrade:
+		// Buy qty*A at cheapest Sell-Stand -> Swap for B -> B's cheapest market price is higher than what you paid.
+		cheapestIn := cheapestSellerNotIn(inKey, sw.RoomID, 0)
+		if !foundChain && cheapestIn != nil {
+			cheapestOut := cheapestSellerNotIn(outKey, sw.RoomID, 0)
+			if cheapestOut != nil {
+				totalCost := cheapestIn.PriceNum * sw.ExchangeQty
+				estValue := cheapestOut.PriceNum
+				profit := estValue - totalCost
+				if profit > 0 {
+					foundChain = true
+					bobbaNote := ""
+					if sw.BobbaValue > 0 {
+						bobbaNote = fmt.Sprintf(" • Bobba guide: %dc", sw.BobbaValue)
+					}
+					sig := fmt.Sprintf("1hop|%s|%s|%d|%d", inKey.cls, outKey.cls, cheapestIn.RoomID, sw.RoomID)
+					if !seenSwapSig[sig] {
+						seenSwapSig[sig] = true
+						flips = append(flips, MarketFlip{
+							Kind:          "swap",
+							ItemName:      fmt.Sprintf("%dx %s → %s", sw.ExchangeQty, cheapestIn.Name, sw.Name),
+							ClassName:     sw.ClassName,
+							ColorHex:      sw.ColorHex,
+							ProfitCredits: profit,
+							IsGuaranteed:  false,
+							Summary:       fmt.Sprintf("You spend %dc total and end up holding 1x %s. Nobody else is selling %s for less than %dc%s — so if you resell it yourself in your own stand or trade for ~%dc, you make ~+%dc profit (not instant; you have to resell the item).", totalCost, sw.Name, sw.Name, estValue, bobbaNote, estValue, profit),
+							Steps: []FlipStep{
+								{
+									Action:   "BUY",
+									Title:    fmt.Sprintf("%dx %s — %dc (%dc ea)", sw.ExchangeQty, cheapestIn.Name, totalCost, cheapestIn.PriceNum),
+									Detail:   fmt.Sprintf("%s • %s • %d in stock", cheapestIn.RoomName, stallLabel(cheapestIn.StallName, cheapestIn.StallID), cheapestIn.Stock),
+									RoomID:   cheapestIn.RoomID,
+									RoomName: cheapestIn.RoomName,
+									StallID:  cheapestIn.StallID,
+								},
+								{
+									Action:   "SWAP",
+									Title:    fmt.Sprintf("Give %dx %s → Get 1x %s", sw.ExchangeQty, cheapestIn.Name, sw.Name),
+									Detail:   fmt.Sprintf("%s • %s • %d in stock", sw.RoomName, stallLabel(sw.StallName, sw.StallID), sw.Stock),
+									RoomID:   sw.RoomID,
+									RoomName: sw.RoomName,
+									StallID:  sw.StallID,
+								},
+								{
+									Action:   "RESELL",
+									Title:    fmt.Sprintf("Lowest market: %dc (~+%dc)", estValue, profit),
+									Detail:   fmt.Sprintf("Seen in %s%s • Resell yourself", cheapestOut.RoomName, bobbaNote),
+									RoomID:   cheapestOut.RoomID,
+									RoomName: cheapestOut.RoomName,
+									StallID:  cheapestOut.StallID,
+								},
+							},
+							BuyPrice:      totalCost,
+							BuyPriceText:  fmt.Sprintf("Pay %dc", totalCost),
+							BuyStock:      cheapestIn.Stock,
+							BuyRoomID:     cheapestIn.RoomID,
+							BuyRoomName:   cheapestIn.RoomName,
+							BuyRoomOwner:  cheapestIn.RoomOwner,
+							BuyStallID:    cheapestIn.StallID,
+							BuyStallName:  cheapestIn.StallName,
+							SellPrice:     estValue,
+							SellPriceText: fmt.Sprintf("Worth %dc (resell)%s", estValue, bobbaNote),
+							SellStock:     sw.Stock,
+							SellRoomID:    sw.RoomID,
+							SellRoomName:  sw.RoomName,
+							SellRoomOwner: sw.RoomOwner,
+							SellStallID:   sw.StallID,
+							SellStallName: sw.StallName,
+						})
+					}
+				}
+			}
+		}
+
+		// 2c. 2-hop Swap Chain: Buy A -> Swap A->B (sw) -> Swap B->C (sw2) -> Sell C (instant CHAIN) or Value C (SWAP).
+		if cheapestIn != nil {
+			for _, sw2 := range swapsByIn[outKey] {
+				if sw2.RoomID == cheapestIn.RoomID {
+					continue
+				}
+				out2Key := itemKey{cls: strings.ToLower(sw2.ClassName), color: normalizeColorKey(sw2.ColorRaw)}
+				if out2Key == inKey {
+					continue // skip trivial back-and-forth
+				}
+				totalQtyA := sw.ExchangeQty * sw2.ExchangeQty
+				if totalQtyA <= 0 || totalQtyA > 20 || cheapestIn.Stock < totalQtyA || sw.Stock < sw2.ExchangeQty {
+					continue
+				}
+				totalCost := cheapestIn.PriceNum * totalQtyA
+
+				// Check if C has a direct coin Buy-Stand (instant 2-hop CHAIN!)
+				hitInstant2Hop := false
+				for _, b := range buyOffers[out2Key] {
+					if b.RoomID == cheapestIn.RoomID || b.RoomID == sw.RoomID || b.RoomID == sw2.RoomID {
+						continue
+					}
+					payout := b.OfferCoinValue / b.ExchangeQty
+					profit := payout - totalCost
+					if profit <= 0 {
+						continue
+					}
+					hitInstant2Hop = true
+					flips = append(flips, MarketFlip{
+						Kind:          "chain",
+						ItemName:      fmt.Sprintf("%s → %s → %s", cheapestIn.Name, sw.Name, sw2.Name),
+						ClassName:     sw2.ClassName,
+						ColorHex:      sw2.ColorHex,
+						ProfitCredits: profit,
+						IsGuaranteed:  true,
+						Summary:       fmt.Sprintf("2-hop instant coin chain: buy %dx %s for %dc, swap to %dx %s, swap to %s, then sell for %dc (+%dc guaranteed).", totalQtyA, cheapestIn.Name, totalCost, sw2.ExchangeQty, sw.Name, sw2.Name, payout, profit),
+						Steps: []FlipStep{
+							{
+								Action:   "BUY",
+								Title:    fmt.Sprintf("Buy %dx %s for %dc (%dc each)", totalQtyA, cheapestIn.Name, totalCost, cheapestIn.PriceNum),
+								Detail:   fmt.Sprintf("%s • %s • Stock: %dx", stallLabel(cheapestIn.StallName, cheapestIn.StallID), roomLabel(cheapestIn.RoomName, cheapestIn.RoomOwner, cheapestIn.RoomID), cheapestIn.Stock),
+								RoomID:   cheapestIn.RoomID,
+								RoomName: cheapestIn.RoomName,
+							},
+							{
+								Action:   "SWAP",
+								Title:    fmt.Sprintf("Swap %dx %s → %dx %s", totalQtyA, cheapestIn.Name, sw2.ExchangeQty, sw.Name),
+								Detail:   fmt.Sprintf("%s • %s • Stock: %dx", stallLabel(sw.StallName, sw.StallID), roomLabel(sw.RoomName, sw.RoomOwner, sw.RoomID), sw.Stock),
+								RoomID:   sw.RoomID,
+								RoomName: sw.RoomName,
+							},
+							{
+								Action:   "SWAP",
+								Title:    fmt.Sprintf("Swap %dx %s → 1x %s", sw2.ExchangeQty, sw.Name, sw2.Name),
+								Detail:   fmt.Sprintf("%s • %s • Stock: %dx", stallLabel(sw2.StallName, sw2.StallID), roomLabel(sw2.RoomName, sw2.RoomOwner, sw2.RoomID), sw2.Stock),
+								RoomID:   sw2.RoomID,
+								RoomName: sw2.RoomName,
+							},
+							{
+								Action:   "SELL",
+								Title:    fmt.Sprintf("Sell 1x %s for %dc (%s)", sw2.Name, payout, b.Name),
+								Detail:   fmt.Sprintf("%s • %s • Stand stock: %dx", stallLabel(b.StallName, b.StallID), roomLabel(b.RoomName, b.RoomOwner, b.RoomID), b.Stock),
+								RoomID:   b.RoomID,
+								RoomName: b.RoomName,
+							},
+						},
+						BuyPrice:      totalCost,
+						BuyPriceText:  fmt.Sprintf("%dc for %dx %s", totalCost, totalQtyA, cheapestIn.Name),
+						BuyStock:      cheapestIn.Stock,
+						BuyRoomID:     cheapestIn.RoomID,
+						BuyRoomName:   cheapestIn.RoomName,
+						BuyRoomOwner:  cheapestIn.RoomOwner,
+						BuyStallName:  cheapestIn.StallName,
+						SellPrice:     payout,
+						SellPriceText: fmt.Sprintf("%dc", payout),
+						SellStock:     b.Stock,
+						SellRoomID:    b.RoomID,
+						SellRoomName:  b.RoomName,
+						SellRoomOwner: b.RoomOwner,
+						SellStallName: b.StallName,
+					})
+				}
+
+				// Otherwise check 2-hop market value upgrade (only if significantly profitable, >= 15c)
+				if !hitInstant2Hop {
+					cheapestOut2 := cheapestSellerNotIn(out2Key, sw2.RoomID, sw.RoomID)
+					if cheapestOut2 != nil {
+						estValue := cheapestOut2.PriceNum
+						profit := estValue - totalCost
+						if profit >= 15 {
+							sig := fmt.Sprintf("2hop|%s|%s|%s|%d", inKey.cls, outKey.cls, out2Key.cls, sw2.RoomID)
+							if !seenSwapSig[sig] {
+								seenSwapSig[sig] = true
+								flips = append(flips, MarketFlip{
+									Kind:          "swap",
+									ItemName:      fmt.Sprintf("%s → %s → %s", cheapestIn.Name, sw.Name, sw2.Name),
+									ClassName:     sw2.ClassName,
+									ColorHex:      sw2.ColorHex,
+									ProfitCredits: profit,
+									IsGuaranteed:  false,
+									Summary:       fmt.Sprintf("2-hop swap upgrade: buy %dx %s (%dc), swap to %s, then swap to %s — worth %dc at cheapest market listing (+%dc est).", totalQtyA, cheapestIn.Name, totalCost, sw.Name, sw2.Name, estValue, profit),
+									Steps: []FlipStep{
+										{
+											Action:   "BUY",
+											Title:    fmt.Sprintf("Buy %dx %s for %dc (%dc each)", totalQtyA, cheapestIn.Name, totalCost, cheapestIn.PriceNum),
+											Detail:   fmt.Sprintf("%s • %s • Stock: %dx", stallLabel(cheapestIn.StallName, cheapestIn.StallID), roomLabel(cheapestIn.RoomName, cheapestIn.RoomOwner, cheapestIn.RoomID), cheapestIn.Stock),
+											RoomID:   cheapestIn.RoomID,
+											RoomName: cheapestIn.RoomName,
+										},
+										{
+											Action:   "SWAP",
+											Title:    fmt.Sprintf("Swap %dx %s → %dx %s", totalQtyA, cheapestIn.Name, sw2.ExchangeQty, sw.Name),
+											Detail:   fmt.Sprintf("%s • %s • Stock: %dx", stallLabel(sw.StallName, sw.StallID), roomLabel(sw.RoomName, sw.RoomOwner, sw.RoomID), sw.Stock),
+											RoomID:   sw.RoomID,
+											RoomName: sw.RoomName,
+										},
+										{
+											Action:   "SWAP",
+											Title:    fmt.Sprintf("Swap %dx %s → 1x %s", sw2.ExchangeQty, sw.Name, sw2.Name),
+											Detail:   fmt.Sprintf("%s • %s • Stock: %dx", stallLabel(sw2.StallName, sw2.StallID), roomLabel(sw2.RoomName, sw2.RoomOwner, sw2.RoomID), sw2.Stock),
+											RoomID:   sw2.RoomID,
+											RoomName: sw2.RoomName,
+										},
+										{
+											Action:   "VALUE",
+											Title:    fmt.Sprintf("Resell / Keep 1x %s (cheapest market: %dc)", sw2.Name, estValue),
+											Detail:   fmt.Sprintf("Cheapest other listing seen at %dc in %s", estValue, roomLabel(cheapestOut2.RoomName, cheapestOut2.RoomOwner, cheapestOut2.RoomID)),
+											RoomID:   cheapestOut2.RoomID,
+											RoomName: cheapestOut2.RoomName,
+										},
+									},
+									BuyPrice:      totalCost,
+									BuyPriceText:  fmt.Sprintf("%dc (%dx %dc)", totalCost, totalQtyA, cheapestIn.PriceNum),
+									BuyStock:      cheapestIn.Stock,
+									BuyRoomID:     cheapestIn.RoomID,
+									BuyRoomName:   cheapestIn.RoomName,
+									BuyRoomOwner:  cheapestIn.RoomOwner,
+									BuyStallName:  cheapestIn.StallName,
+									SellPrice:     estValue,
+									SellPriceText: fmt.Sprintf("2-hop swap • Cheapest market: %dc", estValue),
+									SellStock:     sw2.Stock,
+									SellRoomID:    sw2.RoomID,
+									SellRoomName:  sw2.RoomName,
+									SellRoomOwner: sw2.RoomOwner,
+									SellStallName: sw2.StallName,
+								})
+							}
+						}
+					}
+				}
+			}
+		}
+
+		// 3. Bobba-valued Item-to-Item Swap fallback (when both sides have known Bobba values).
+		if !foundChain && sw.BobbaValue > 0 && sw.EffectiveCost > 0 && sw.BobbaDiff > 0 {
+			exName := formatFurniClassName(sw.ExchangeClass)
+			flips = append(flips, MarketFlip{
+				Kind:          "swap",
+				ItemName:      fmt.Sprintf("%dx %s → %s", sw.ExchangeQty, exName, sw.Name),
+				ClassName:     sw.ClassName,
+				ColorHex:      sw.ColorHex,
+				ProfitCredits: sw.BobbaDiff,
+				IsGuaranteed:  false,
+				Summary:       fmt.Sprintf("Bobba-valued swap: trade %s (Bobba ~%dc) for %s (Bobba ~%dc) for an estimated +%dc value gain.", sw.PriceText, sw.EffectiveCost, sw.Name, sw.BobbaValue, sw.BobbaDiff),
+				Steps: []FlipStep{
+					{
+						Action:   "SWAP",
+						Title:    fmt.Sprintf("Swap %s → 1x %s", sw.PriceText, sw.Name),
+						Detail:   fmt.Sprintf("%s • %s • Stock: %dx", stallLabel(sw.StallName, sw.StallID), roomLabel(sw.RoomName, sw.RoomOwner, sw.RoomID), sw.Stock),
+						RoomID:   sw.RoomID,
+						RoomName: sw.RoomName,
+					},
+					{
+						Action: "VALUE",
+						Title:  fmt.Sprintf("Value comparison: ~%dc given vs ~%dc received (Bobba.me)", sw.EffectiveCost, sw.BobbaValue),
+						Detail: fmt.Sprintf("Estimated +%dc gain based on Bobba.me guide prices", sw.BobbaDiff),
+					},
+				},
+				BuyPrice:      sw.EffectiveCost,
+				BuyPriceText:  fmt.Sprintf("Give %s (~%dc)", sw.PriceText, sw.EffectiveCost),
+				BuyStock:      sw.Stock,
+				BuyRoomID:     sw.RoomID,
+				BuyRoomName:   sw.RoomName,
+				BuyRoomOwner:  sw.RoomOwner,
+				BuyStallName:  sw.StallName,
+				SellPrice:     sw.BobbaValue,
+				SellPriceText: fmt.Sprintf("Get %s (Bobba ~%dc)", sw.Name, sw.BobbaValue),
+			})
+		}
+	}
+
+	// 4. Bobba Under Value (bobba_under): coin-priced stands selling below imported Bobba guide value.
+	for _, r := range records {
+		if r.RoomID <= 0 || r.Stock <= 0 || r.IsCoinOffer || !r.ExchangeIsCoin || r.PriceNum <= 0 {
+			continue
+		}
+		if r.BobbaValue <= 0 || r.BobbaDiff <= 0 {
+			continue
+		}
+		valueDetail := "Based on imported Bobba CSV guide value"
+		if r.MarketMedian > 0 {
+			valueDetail = fmt.Sprintf("Live market avg: %dc across %d room(s)", r.MarketMedian, r.MarketRoomCount)
+		}
+		flips = append(flips, MarketFlip{
+			Kind:          "bobba_under",
+			ItemName:      r.Name,
+			ClassName:     r.ClassName,
+			ColorHex:      r.ColorHex,
+			ProfitCredits: r.BobbaDiff,
+			IsGuaranteed:  false,
+			Summary:       fmt.Sprintf("Listed below Bobba value: buy 1x %s for %dc (Bobba %dc, +%dc / %d%% below).", r.Name, r.PriceNum, r.BobbaValue, r.BobbaDiff, r.BobbaDiffPct),
+			Steps: []FlipStep{
+				{
+					Action:   "BUY",
+					Title:    fmt.Sprintf("1x %s — %dc", r.Name, r.PriceNum),
+					Detail:   fmt.Sprintf("%s • %s • %d in stock", r.RoomName, stallLabel(r.StallName, r.StallID), r.Stock),
+					RoomID:   r.RoomID,
+					RoomName: r.RoomName,
+					StallID:  r.StallID,
+				},
+				{
+					Action: "VALUE",
+					Title:  fmt.Sprintf("Bobba guide value: %dc (+%dc / %d%% below)", r.BobbaValue, r.BobbaDiff, r.BobbaDiffPct),
+					Detail: valueDetail,
+				},
+			},
+			BuyPrice:      r.PriceNum,
+			BuyPriceText:  fmt.Sprintf("Pay %dc", r.PriceNum),
+			BuyStock:      r.Stock,
+			BuyRoomID:     r.RoomID,
+			BuyRoomName:   r.RoomName,
+			BuyRoomOwner:  r.RoomOwner,
+			BuyStallID:    r.StallID,
+			BuyStallName:  r.StallName,
+			SellPrice:     r.BobbaValue,
+			SellPriceText: fmt.Sprintf("Bobba %dc (-%d%%)", r.BobbaValue, r.BobbaDiffPct),
+		})
+	}
+
+	for i := range flips {
+		f := &flips[i]
+		f.Key = fmt.Sprintf("%s|%s|%d|%d|%d|%d", f.Kind, strings.ToLower(f.ClassName), f.BuyRoomID, f.BuyStallID, f.SellRoomID, f.SellStallID)
+		if archived != nil && archived[f.Key] {
+			f.Archived = true
+		}
+	}
+	order := map[string]int{"arbitrage": 0, "chain": 1, "swap": 2, "bobba_under": 3}
 	sort.Slice(flips, func(i, j int) bool {
+		if order[flips[i].Kind] != order[flips[j].Kind] {
+			return order[flips[i].Kind] < order[flips[j].Kind]
+		}
 		if flips[i].ProfitCredits != flips[j].ProfitCredits {
 			return flips[i].ProfitCredits > flips[j].ProfitCredits
 		}
@@ -1520,14 +2124,122 @@ func (a *App) GoToRoom(roomID int) error {
 	if roomID <= 0 {
 		return fmt.Errorf("invalid room ID: %d", roomID)
 	}
+	a.mu.Lock()
+	a.lastGoRoomID = roomID
+	a.lastGoRoomAt = time.Now()
+	a.pendingGotoRoomID = roomID
+	a.pendingGotoGen++
+	myGen := a.pendingGotoGen
+	a.mu.Unlock()
+
+	// Send TRYFLAT(57); GOTOFLAT(59) will fire as soon as IN 41 (FLAT_LETIN) arrives,
+	// with a 750ms fallback in case FLAT_LETIN is already satisfied.
 	a.ext.Send(g.Out.Id("PW_TRYFLAT"), []byte(fmt.Sprintf("%d/", roomID)))
 	go func() {
-		time.Sleep(150 * time.Millisecond)
-		if a.ext != nil {
-			a.ext.Send(g.Out.Id("PW_GOTOFLAT"), []byte(strconv.Itoa(roomID)))
+		time.Sleep(750 * time.Millisecond)
+		a.mu.Lock()
+		rid := 0
+		if a.pendingGotoGen == myGen && a.pendingGotoRoomID == roomID {
+			rid = a.pendingGotoRoomID
+			a.pendingGotoRoomID = 0
+		}
+		a.mu.Unlock()
+		if rid > 0 && a.ext != nil {
+			a.ext.Send(g.Out.Id("PW_GOTOFLAT"), []byte(strconv.Itoa(rid)))
 		}
 	}()
 	return nil
+}
+
+// RemoveRoomFromMarket removes all recorded market offers for roomID and marks
+// the room closed/unselected in Room Tour so it won't pollute Market Watcher or Profit Flips.
+func (a *App) RemoveRoomFromMarket(roomID int) (int, error) {
+	if roomID <= 0 {
+		return 0, fmt.Errorf("invalid room ID: %d", roomID)
+	}
+	removed, _ := a.removeRoomFromMarketInternal(roomID, "Removed")
+	return removed, nil
+}
+
+func (a *App) removeRoomFromMarketInternal(roomID int, tourStatus string) (int, string) {
+	a.mu.Lock()
+	kept := make([]MarketOfferRecord, 0, len(a.marketRecords))
+	removed := 0
+	roomName := ""
+	for _, r := range a.marketRecords {
+		if r.RoomID == roomID {
+			removed++
+			if roomName == "" && r.RoomName != "" {
+				roomName = r.RoomName
+			}
+			continue
+		}
+		kept = append(kept, r)
+	}
+	a.marketRecords = kept
+
+	tourChanged := false
+	if tr, ok := a.tourRooms[roomID]; ok {
+		if roomName == "" && tr.Name != "" {
+			roomName = tr.Name
+		}
+		tr.Selected = false
+		tr.Door = "closed"
+		tr.Status = tourStatus
+		a.tourRooms[roomID] = tr
+		tourChanged = true
+	}
+	a.mu.Unlock()
+
+	if removed > 0 {
+		a.saveMarketRecordsAsync()
+	}
+	if tourChanged {
+		a.saveTourRoomsAsync()
+	}
+	return removed, roomName
+}
+
+// OpenMarketStall immediately sends MARKET_STALL_OPEN (OUT 3410) for stallID
+// in the current room without reloading the room.
+func (a *App) OpenMarketStall(stallID int) error {
+	if a.ext == nil {
+		return fmt.Errorf("not connected to G-Earth")
+	}
+	if stallID <= 0 {
+		return fmt.Errorf("invalid stall ID: %d", stallID)
+	}
+	a.mu.Lock()
+	delete(a.silentScanStalls, stallID)
+	a.mu.Unlock()
+	a.ext.Send(g.Out.Id("PW_MARKET_STALL_OPEN"), encodeVL64Payload(stallID))
+	return nil
+}
+
+// GoToRoomAndOpenStall enters roomID (if not already there) and automatically
+// opens stallID (OUT 3410 MARKET_STALL_OPEN) once the room finishes loading so
+// you don't have to hunt for the stand.
+func (a *App) GoToRoomAndOpenStall(roomID int, stallID int) error {
+	if a.ext == nil {
+		return fmt.Errorf("not connected to G-Earth")
+	}
+	if stallID <= 0 {
+		return a.GoToRoom(roomID)
+	}
+	a.mu.Lock()
+	alreadyInRoom := roomID > 0 && a.currentRoom.ID == roomID
+	delete(a.silentScanStalls, stallID)
+	if !alreadyInRoom {
+		a.pendingOpenRoomID = roomID
+		a.pendingOpenStallID = stallID
+	}
+	a.mu.Unlock()
+
+	if alreadyInRoom {
+		a.ext.Send(g.Out.Id("PW_MARKET_STALL_OPEN"), encodeVL64Payload(stallID))
+		return nil
+	}
+	return a.GoToRoom(roomID)
 }
 
 func (a *App) RefreshCurrencies() error {
@@ -1673,6 +2385,68 @@ func (a *App) RemoveWatchlistUser(name string) {
 		}
 	}
 	a.watchlist = out
+}
+
+// RefreshProfitFlips recomputes Bobba valuations and all cross-room profit flips
+// (direct coin flips, 3-stand chains, and item-to-item swaps) on demand.
+func (a *App) RefreshProfitFlips() SuiteState {
+	return a.GetSuiteState()
+}
+
+func (a *App) saveArchivedFlipsAsync() {
+	a.mu.RLock()
+	path := a.archivedFlipsPath
+	if path == "" {
+		a.mu.RUnlock()
+		return
+	}
+	keys := make([]string, 0, len(a.archivedFlips))
+	for k := range a.archivedFlips {
+		keys = append(keys, k)
+	}
+	a.mu.RUnlock()
+	sort.Strings(keys)
+	go func() {
+		if b, err := json.MarshalIndent(keys, "", "  "); err == nil {
+			_ = os.WriteFile(path, b, 0600)
+		}
+	}()
+}
+
+// ArchiveFlip hides a flip from the active Profit Flips list (recoverable anytime).
+func (a *App) ArchiveFlip(key string) SuiteState {
+	clean := strings.TrimSpace(key)
+	if clean != "" {
+		a.mu.Lock()
+		if a.archivedFlips == nil {
+			a.archivedFlips = make(map[string]bool)
+		}
+		a.archivedFlips[clean] = true
+		a.mu.Unlock()
+		a.saveArchivedFlipsAsync()
+	}
+	return a.GetSuiteState()
+}
+
+// RestoreFlip pulls a previously archived flip back into the active Profit Flips list.
+func (a *App) RestoreFlip(key string) SuiteState {
+	clean := strings.TrimSpace(key)
+	if clean != "" {
+		a.mu.Lock()
+		delete(a.archivedFlips, clean)
+		a.mu.Unlock()
+		a.saveArchivedFlipsAsync()
+	}
+	return a.GetSuiteState()
+}
+
+// RestoreAllArchivedFlips un-archives every archived flip.
+func (a *App) RestoreAllArchivedFlips() SuiteState {
+	a.mu.Lock()
+	a.archivedFlips = make(map[string]bool)
+	a.mu.Unlock()
+	a.saveArchivedFlipsAsync()
+	return a.GetSuiteState()
 }
 
 func (a *App) ClearMarketLog() {

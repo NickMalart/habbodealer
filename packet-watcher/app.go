@@ -6,6 +6,7 @@ import (
 	"log"
 	"strings"
 	"sync"
+	"time"
 
 	wailsruntime "github.com/wailsapp/wails/v2/pkg/runtime"
 	g "xabbo.b7c.io/goearth"
@@ -59,24 +60,30 @@ type App struct {
 	marketRecords       []MarketOfferRecord
 	lastMarketStallID   int
 	lastMarketStallName string
+	pendingOpenRoomID   int
+	pendingOpenStallID  int
+	pendingGotoRoomID   int
+	pendingGotoGen      uint64
+	lastGoRoomID        int
+	lastGoRoomAt        time.Time
+	lastAutoRemovedMsg  string
+	lastAutoRemovedSeq  uint64
 	autoScanStalls      bool
 	scanningStalls      bool
 	scanStatusText      string
 	scanGen             uint64
 	silentScanStalls    map[int]bool
-	bobbaAPIKey         string
-	bobbaConfigPath     string
 	bobbaCachePath      string
 	marketRecordsPath   string
-	bobbaAutoLookup     bool
-	bobbaRateLimited    bool
+	archivedFlipsPath   string
+	archivedFlips       map[string]bool
 	bobbaCache          map[string]BobbaCacheEntry
-	bobbaPending        map[string]bool
-	bobbaQueue          chan string
+	bobbaScanMu         sync.Mutex
 	roomTourPath        string
 	tourRooms           map[int]TourRoom
 	tourRunning         bool
 	tourStatusText      string
+	tourSkipMinutes     int
 	tourGen             uint64
 	activeObjectsSeq    uint64
 	tourEntryDenied     bool
@@ -96,7 +103,7 @@ func NewApp(ext *g.Ext) *App {
 		roomFurni:        make(map[string]RoomFurniItem),
 		silentScanStalls: make(map[int]bool),
 		bobbaCache:       make(map[string]BobbaCacheEntry),
-		bobbaPending:     make(map[string]bool),
+		archivedFlips:    make(map[string]bool),
 		tourRooms:        make(map[int]TourRoom),
 		tradeState:       TradeState{Status: "No active trade"},
 	}

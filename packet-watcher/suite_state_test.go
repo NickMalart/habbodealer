@@ -181,7 +181,7 @@ func TestMarketStandRecorderWithFlatInfo(t *testing.T) {
 	if rec.Name != "Mushroom Table" || rec.Stock != 48 || rec.PriceNum != 1 || rec.RoomID != 445566 || rec.StallName != "DISC 4 BULK" {
 		t.Fatalf("unexpected market record[0]: %+v", rec)
 	}
-	if st.Market[5].Name != "Mushroom Wlamp" || st.Market[5].Kind != "Wall" {
+	if st.Market[5].Name != "Mushroom Wall Lamp" || st.Market[5].Kind != "Wall" {
 		t.Fatalf("unexpected wall market record[5]: %+v", st.Market[5])
 	}
 }
@@ -243,7 +243,6 @@ func TestMarketArbitrageAndSpreadFlips(t *testing.T) {
 func TestBobbaValueEnrichmentAndSnipe(t *testing.T) {
 	app := NewApp(nil)
 	app.mu.Lock()
-	app.bobbaAPIKey = "test-key"
 	app.bobbaCache["fire dragon lamp"] = BobbaCacheEntry{
 		Name:      "Fire Dragon Lamp",
 		Found:     true,
@@ -260,14 +259,14 @@ func TestBobbaValueEnrichmentAndSnipe(t *testing.T) {
 	app.mu.Unlock()
 
 	st := app.GetSuiteState()
-	if !st.BobbaConfigured || st.BobbaCached != 1 {
-		t.Fatalf("unexpected bobba status: cfg=%v cached=%d", st.BobbaConfigured, st.BobbaCached)
+	if st.BobbaCached != 1 {
+		t.Fatalf("unexpected bobba status: cached=%d", st.BobbaCached)
 	}
 	if len(st.Market) != 1 || st.Market[0].BobbaValue != 235 || st.Market[0].BobbaDiff != 15 {
 		t.Fatalf("unexpected bobba enrichment: %+v", st.Market)
 	}
-	if len(st.MarketFlips) != 0 {
-		t.Fatalf("bobba guide values should stay in Market Watcher, not create fake flips: %+v", st.MarketFlips)
+	if len(st.MarketFlips) != 1 || st.MarketFlips[0].Kind != "bobba_under" || st.MarketFlips[0].ProfitCredits != 15 || st.MarketFlips[0].SellPrice != 235 {
+		t.Fatalf("expected 1 bobba_under flip with +15c below Bobba 235c, got: %+v", st.MarketFlips)
 	}
 }
 
@@ -318,5 +317,34 @@ func TestCompareMarketListsDetectsDropsIncreasesNewAndRemoved(t *testing.T) {
 	}
 	if rows[1].Status != "increased" || rows[1].Diff != 15 || rows[1].ItemName != "Club sofa" {
 		t.Fatalf("expected Club sofa increased +15c second, got: %+v", rows[1])
+	}
+}
+
+func TestItemToItemChainAndSwapFlips(t *testing.T) {
+	records := []MarketOfferRecord{
+		// Room 10: Sells Club sofa for 30c
+		{
+			RoomID: 10, RoomName: "HC Shop", Stock: 2,
+			ClassName: "club_sofa", Name: "Club sofa", ColorRaw: "",
+			PriceNum: 30, PriceText: "30c", IsCoinOffer: false, ExchangeIsCoin: true,
+		},
+		// Room 20: Swaps 1x Club sofa -> 1x Gold Tiger
+		{
+			RoomID: 20, RoomName: "Swap Room", Stock: 1,
+			ClassName: "rare_tiger", Name: "Rare Gold Tiger", ColorRaw: "",
+			PriceText: "1x Club sofa", IsCoinOffer: false, ExchangeIsCoin: false,
+			ExchangeClass: "club_sofa", ExchangeColorRaw: "", ExchangeQty: 1,
+		},
+		// Room 30: Buys Gold Tiger for 50c
+		{
+			RoomID: 30, RoomName: "Tiger Buyer", Stock: 3,
+			ClassName: "cf_50_goldbar", IsCoinOffer: true, OfferCoinValue: 50,
+			ExchangeIsCoin: false, ExchangeClass: "rare_tiger", ExchangeColorRaw: "", ExchangeQty: 1,
+		},
+	}
+
+	flips := computeMarketFlips(records)
+	if len(flips) != 1 || flips[0].Kind != "chain" || flips[0].ProfitCredits != 20 || flips[0].BuyRoomID != 10 || flips[0].SellRoomID != 30 {
+		t.Fatalf("expected 1 chain flip (+20c, room 10 -> 20 -> 30), got: %+v", flips)
 	}
 }

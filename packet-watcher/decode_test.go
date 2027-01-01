@@ -145,15 +145,65 @@ func TestDecodeUsers28KeystoneBinary(t *testing.T) {
 
 func TestOfficialFurniNamesFromExternalTexts(t *testing.T) {
 	cases := map[string]string{
-		"rare_dragonlamp*0":    "Fire Dragon Lamp",
-		"rare_dragonlamp*2":    "Jade Dragon Lamp",
-		"edice":                "Holo-dice",
-		"edicehc":              "Dicemaster",
-		"table_plasto_4leg*14": "HC table",
+		"rare_dragonlamp*0":       "Fire Dragon Lamp",
+		"rare_dragonlamp*2":       "Jade Dragon Lamp",
+		"rare_beehive_bulb*1035":  "Jinn Lamp",
+		"rare_beehive_bulb*99999": "Blue Amber Lamp (*99999)",
+		"edice":                   "Holo-dice",
+		"edicehc":                 "Dicemaster",
+		"table_plasto_4leg*14":    "HC table",
 	}
 	for cls, want := range cases {
 		if got := formatFurniClassName(cls); got != want {
 			t.Errorf("formatFurniClassName(%q) = %q, want %q", cls, got, want)
 		}
+	}
+}
+
+func TestASTCatalogResolvesNewPacketsAndAliases(t *testing.T) {
+	app := NewApp(nil)
+	// Newly recovered AST outgoing packet (QUEST_LIST = OUT 3901)
+	app.capturePacket(g.Out, 10, 3901, "?", []byte{}, time.Now())
+	// Newly recovered AST incoming packet (HANDLEDETAIL = IN 3901)
+	app.capturePacket(g.In, 11, 3901, "?", []byte{}, time.Now())
+	// Shared-ID outgoing packet (OUT 7 = GET_INFO, alias INFORETRIEVE)
+	app.capturePacket(g.Out, 12, 7, "?", []byte{}, time.Now())
+	// Gamesystem pMsgIds incoming packet with AST-extracted reads (IN 231 = LOUNGEINFO)
+	loungePayload := append(encodeVL64(1), []byte("https://logo\x02https://click\x02Pro\x02")...)
+	loungePayload = append(loungePayload, encodeVL64(10)...)
+	loungePayload = append(loungePayload, encodeVL64(50)...)
+	app.capturePacket(g.In, 13, 231, "?", loungePayload, time.Now())
+
+	dOut3901, err := app.GetPacketDetails(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if dOut3901.Summary.Name != "QUEST_LIST" {
+		t.Fatalf("OUT 3901 name = %q, want QUEST_LIST", dOut3901.Summary.Name)
+	}
+
+	dIn3901, err := app.GetPacketDetails(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if dIn3901.Summary.Name != "HANDLEDETAIL" || dIn3901.Decoded.Handler != "handleDetail" {
+		t.Fatalf("IN 3901 = (%q, %q), want (HANDLEDETAIL, handleDetail)", dIn3901.Summary.Name, dIn3901.Decoded.Handler)
+	}
+
+	dOut7, err := app.GetPacketDetails(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(dOut7.Decoded.Aliases) == 0 || !strings.Contains(dOut7.Decoded.Text, "Aliases: INFORETRIEVE") {
+		t.Fatalf("expected shared-ID alias INFORETRIEVE for OUT 7, got aliases=%v text:\n%s", dOut7.Decoded.Aliases, dOut7.Decoded.Text)
+	}
+
+	dIn231, err := app.GetPacketDetails(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if dIn231.Decoded.Handler != "handle_msgstruct_loungeinfo" || dIn231.Decoded.Mode != "client-schema" || len(dIn231.Decoded.Fields) != 6 {
+		t.Fatalf("IN 231 decoded = (handler=%q mode=%q fields=%d), want (handle_msgstruct_loungeinfo, client-schema, 6)",
+			dIn231.Decoded.Handler, dIn231.Decoded.Mode, len(dIn231.Decoded.Fields))
 	}
 }

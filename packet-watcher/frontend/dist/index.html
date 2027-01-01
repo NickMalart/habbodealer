@@ -65,6 +65,10 @@
         <span>Market Watcher</span>
         <span id="navMarketCount" class="nav-count">0</span>
       </button>
+      <button type="button" class="nav-btn" data-view="bobba">
+        <span>Bobba Values</span>
+        <span id="navBobbaCount" class="nav-count">0</span>
+      </button>
       <button type="button" class="nav-btn" data-view="flips">
         <span>Profit Flips</span>
         <span id="navFlipsCount" class="nav-count">0</span>
@@ -77,6 +81,11 @@
         <span>Messenger</span>
         <span id="navMsgCount" class="nav-count">0</span>
       </button>
+
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-section-title">Share Data</div>
+      <button id="exportMarketBundleBtn" type="button" class="side-action secondary" title="Download Market Watcher, Bobba Values, Profit Flips, and Room Tour into one file">Export Bundle…</button>
+      <button id="importMarketBundleBtn" type="button" class="side-action secondary" title="Load a shared Market Bundle file into Market Watcher, Bobba Values, Profit Flips, and Room Tour">Import Bundle…</button>
 
       <div class="sidebar-divider"></div>
       <div class="sidebar-section-title">Quick Actions</div>
@@ -351,14 +360,14 @@
         <section class="toolbar" aria-label="Market controls">
           <button id="scanStallsBtn" type="button">Scan Room Stands (0)</button>
           <label class="check"><input id="autoScanStalls" type="checkbox"> Auto-scan on room enter</label>
-          <label class="check"><input id="autoBobbaLookup" type="checkbox" checked> Auto-check Bobba</label>
-          <label class="check"><input id="belowBobbaOnly" type="checkbox"> Below Bobba only</label>
+          <label class="check"><input id="belowBobbaOnly" type="checkbox"> Below Value only</label>
           <label class="search">Search recorded stand items
             <input id="marketSearch" type="search" placeholder="Item name, price, stand, room, or owner">
           </label>
           <label>Sort
             <select id="marketSort">
               <option value="newest">Newest seen</option>
+              <option value="market-diff">Best below Market Avg</option>
               <option value="bobba-diff">Best below Bobba value</option>
               <option value="price-asc">Lowest price</option>
               <option value="stock-desc">Highest stock</option>
@@ -376,6 +385,8 @@
           </select>
           <button id="compareSnapBtn" type="button" class="small secondary" disabled>Compare vs Live</button>
           <button id="restoreSnapBtn" type="button" class="small secondary" disabled>Restore Snapshot</button>
+          <button id="exportSnapBtn" type="button" class="small secondary">Export JSON…</button>
+          <button id="importSnapBtn" type="button" class="small secondary">Import JSON…</button>
           <button id="closeCompareBtn" type="button" class="small" hidden>Back to Live Market</button>
         </section>
 
@@ -383,7 +394,7 @@
           <div class="table-wrap">
             <table class="market-table">
               <thead>
-                <tr><th>Stock</th><th>Item</th><th>Price</th><th>Bobba Value</th><th>Stand</th><th>Room &amp; Owner</th><th>Go Back</th></tr>
+                <tr><th>Stock</th><th>Item</th><th>Price</th><th>Avg Market Price</th><th>Stand</th><th>Room &amp; Owner</th><th>Go Back</th></tr>
               </thead>
               <tbody id="marketRows"></tbody>
             </table>
@@ -404,24 +415,77 @@
         </section>
       </section>
 
-      <!-- VIEW 9: PROFIT FLIPS / ARBITRAGE -->
-      <section id="view-flips" class="view">
-        <section class="toolbar" aria-label="Flip finder controls">
-          <label class="search">Filter item or room
-            <input id="flipsSearch" type="search" placeholder="Item name, room, or owner">
+      <!-- VIEW 8B: BOBBA VALUES -->
+      <section id="view-bobba" class="view">
+        <section class="toolbar" aria-label="Bobba values controls">
+          <button id="scanBobbaValuesBtn" type="button">Scan Bobba Values</button>
+          <button id="importBobbaValuesBtn" type="button" class="secondary">Import CSV…</button>
+          <button id="exportBobbaValuesBtn" type="button" class="secondary" disabled>Export CSV</button>
+          <button id="clearBobbaValuesBtn" type="button" class="secondary" disabled>Clear Values</button>
+          <span id="bobbaValuesStatus" class="curr-pill">Not imported</span>
+          <label class="search">Search values
+            <input id="bobbaValuesSearch" type="search" placeholder="Rare name, category, or release value">
           </label>
-          <span class="muted">Guaranteed instant flips only: buy from a sell-stand in one room → sell to a buy-stand in another room</span>
+        </section>
+        <section class="toolbar compact" aria-label="Bobba browser information">
+          <span class="muted">Import a Bobba values CSV (Name, Price, NumericValue, Currency, ReleaseValue, Category, Subcategory, ID, URL, Source) to populate Market Watcher values locally, or use Scan.</span>
         </section>
         <section class="packet-panel feed-panel">
           <div class="table-wrap">
+            <table class="market-table">
+              <thead>
+                <tr><th>Item</th><th>Current Value</th><th>Release Value</th><th>Category</th><th>ID</th></tr>
+              </thead>
+              <tbody id="bobbaValuesRows"></tbody>
+            </table>
+            <div id="bobbaValuesEmpty" class="empty">Click "Import CSV…" or "Scan Bobba Values" to load rare Habloons values into Market Watcher.</div>
+          </div>
+        </section>
+      </section>
+
+      <!-- VIEW 9: PROFIT FLIPS / ARBITRAGE -->
+      <section id="view-flips" class="view">
+        <section class="toolbar compact" aria-label="Flip finder controls">
+          <button id="refreshFlipsBtn" type="button">Refresh Flips</button>
+          <select id="flipsKind">
+            <option value="all">All profit opportunities</option>
+            <option value="arbitrage">Instant Coin Flips (FLIP)</option>
+            <option value="chain">Instant Swap Chains (CHAIN)</option>
+            <option value="swap">Market / Bobba Swaps (SWAP)</option>
+            <option value="bobba_under">Bobba Under Value (BOBBA)</option>
+          </select>
+          <input id="flipsSearch" class="flex-1" type="search" placeholder="Filter by item name, room, or owner…">
+          <label class="check"><input id="flipsShowArchived" type="checkbox"> <span id="flipsArchivedLabel">Archived (0)</span></label>
+          <span id="flipsStats" class="curr-pill">0 offers scanned</span>
+        </section>
+        <section id="flipsSectionBar" class="toolbar compact" aria-label="Flip sections">
+          <button type="button" class="small" data-flip-section="all">All (0)</button>
+          <button type="button" class="small secondary" data-flip-section="arbitrage">Instant Flips (0)</button>
+          <button type="button" class="small secondary" data-flip-section="chain">Swap Chains (0)</button>
+          <button type="button" class="small secondary" data-flip-section="swap">Swaps (0)</button>
+          <button type="button" class="small secondary" data-flip-section="bobba_under">Bobba Under Value (0)</button>
+        </section>
+        <section class="packet-panel flips-table-panel">
+          <div class="table-wrap">
             <table class="flips-table">
               <thead>
-                <tr><th>Type</th><th>Profit</th><th>Item</th><th>Buy From (Sell Stand)</th><th>Sell To (Buy Stand)</th><th>Jump</th></tr>
+                <tr><th>Type</th><th>Profit</th><th>What You Trade</th><th>You Pay</th><th>Worth / Payout</th><th>Jump</th></tr>
               </thead>
               <tbody id="flipsRows"></tbody>
             </table>
-            <div id="flipsEmpty" class="empty">No instant profit flips found yet. Visit both selling stands and buying stands across different rooms to spot real flips.</div>
+            <div id="flipsEmpty" class="empty">No profit flips or swaps found yet. Scan more rooms (especially rooms with "buying", "swap", or "market") to spot deals.</div>
           </div>
+        </section>
+        <section id="flipDetailPanel" class="flip-detail-panel" aria-label="Flip breakdown">
+          <div class="flip-detail-head">
+            <div class="flip-detail-title-wrap">
+              <span id="flipDetailBadge" class="kind-pill chat" hidden>SWAP</span>
+              <strong id="flipDetailTitle">Click any row above to see the step-by-step plan</strong>
+              <span id="flipDetailProfit" class="profit-pill" hidden>+0c</span>
+            </div>
+            <span id="flipDetailHint" class="muted">FLIP &amp; CHAIN = instant coins • SWAP = buy cheaper &amp; resell • BOBBA = listed under Bobba value</span>
+          </div>
+          <div id="flipDetailSteps" class="flip-detail-steps"></div>
         </section>
       </section>
 
@@ -430,6 +494,14 @@
         <section class="toolbar compact" aria-label="Room search and tour">
           <input id="tourKeywords" class="flex-1" type="text" value="market, shop, trade, rare, swap, stall" placeholder="Keywords (comma separated)">
           <button id="tourSearchBtn" type="button">Find Rooms</button>
+          <select id="tourSkipMinutes" title="Skip rooms already scanned within this window">
+            <option value="30" selected>Skip &lt; 30m</option>
+            <option value="15">Skip &lt; 15m</option>
+            <option value="60">Skip &lt; 1h</option>
+            <option value="360">Skip &lt; 6h</option>
+            <option value="1440">Skip &lt; 24h</option>
+            <option value="0">Rescan all</option>
+          </select>
           <button id="tourStartBtn" type="button">Start Auto-Tour (0)</button>
           <span id="tourStatus" class="curr-pill">Idle</span>
         </section>
@@ -438,6 +510,7 @@
           <select id="tourFilter">
             <option value="all">All rooms</option>
             <option value="open">Open doors only</option>
+            <option value="has-stands">Has stands (&gt;0)</option>
             <option value="empty">Empty / quiet (0 users)</option>
             <option value="unscanned">Not scanned yet</option>
             <option value="selected">Selected only</option>
@@ -445,6 +518,7 @@
           <input id="tourFilterText" class="flex-1" type="search" placeholder="Filter by room name, owner, or ID…">
           <button id="tourSelectVisBtn" type="button" class="small secondary">Select Visible</button>
           <button id="tourUnselectAllBtn" type="button" class="small secondary">Unselect All</button>
+          <button id="tourResetScansBtn" type="button" class="small secondary" title="Clear last-scanned times so all rooms can be scanned again">Reset Scans</button>
           <input id="tourAddId" class="qty-input" style="width:92px" type="number" placeholder="Room ID">
           <button id="tourAddBtn" type="button" class="small secondary">+ Add</button>
           <button id="tourClearBtn" type="button" class="small secondary">Clear List</button>
@@ -486,6 +560,6 @@
     </div>
   </div>
 
-  <footer>Origins All-in-One Suite • Packet Decoder, Room &amp; Users, Trade, Inventory, Furni/Dice, Moderation, Market, Fishing, Tasks &amp; Messenger</footer>
+  <footer>Origins All-in-One Suite • Packet Decoder, Room &amp; Users, Trade, Inventory, Furni/Dice, Moderation, Market, Bobba Values, Flips, Room Tour &amp; Messenger</footer>
 </body>
 </html>

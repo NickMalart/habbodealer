@@ -8,6 +8,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	wailsruntime "github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
 // MarketSnapshotMeta describes one saved market snapshot file on disk.
@@ -20,8 +22,11 @@ type MarketSnapshotMeta struct {
 }
 
 type marketSnapshotFile struct {
-	Meta    MarketSnapshotMeta  `json:"meta"`
-	Records []MarketOfferRecord `json:"records"`
+	Meta          MarketSnapshotMeta  `json:"meta"`
+	Records       []MarketOfferRecord `json:"records"`
+	TourRooms     []TourRoom          `json:"tourRooms,omitempty"`
+	Flips         []MarketFlip        `json:"flips,omitempty"`
+	ArchivedFlips []string            `json:"archivedFlips,omitempty"`
 }
 
 // MarketCompareRow represents one difference between a saved snapshot and the current live market.
@@ -41,14 +46,26 @@ func (a *App) snapshotsDir() string {
 	return filepath.Join(bobbaDataDir(), "market_snapshots")
 }
 
-func (a *App) SaveMarketSnapshot(label string) (MarketSnapshotMeta, error) {
-	a.mu.RLock()
+func (a *App) buildFullSnapshotLocked(label string) (marketSnapshotFile, error) {
 	records := make([]MarketOfferRecord, len(a.marketRecords))
 	copy(records, a.marketRecords)
-	a.mu.RUnlock()
 
-	if len(records) == 0 {
-		return MarketSnapshotMeta{}, fmt.Errorf("no recorded market items to snapshot")
+	tourRooms := make([]TourRoom, 0, len(a.tourRooms))
+	for _, r := range a.tourRooms {
+		tourRooms = append(tourRooms, r)
+	}
+	sort.Slice(tourRooms, func(i, j int) bool {
+		return tourRooms[i].RoomID < tourRooms[j].RoomID
+	})
+
+	archived := make([]string, 0, len(a.archivedFlips))
+	for k := range a.archivedFlips {
+		archived = append(archived, k)
+	}
+	sort.Strings(archived)
+
+	if len(records) == 0 && len(tourRooms) == 0 {
+		return marketSnapshotFile{}, fmt.Errorf("no recorded market items or rooms to snapshot")
 	}
 
 	rooms := make(map[int]bool)
@@ -57,6 +74,7 @@ func (a *App) SaveMarketSnapshot(label string) (MarketSnapshotMeta, error) {
 			rooms[r.RoomID] = true
 		}
 	}
+	flips := computeMarketFlipsWithArchive(records, a.archivedFlips)
 
 	now := time.Now()
 	id := now.Format("2006-01-02_15-04-05")
@@ -71,21 +89,36 @@ func (a *App) SaveMarketSnapshot(label string) (MarketSnapshotMeta, error) {
 		ItemCount: len(records),
 		RoomCount: len(rooms),
 	}
+	return marketSnapshotFile{
+		Meta:          meta,
+		Records:       records,
+		TourRooms:     tourRooms,
+		Flips:         flips,
+		ArchivedFlips: archived,
+	}, nil
+}
+
+func (a *App) SaveMarketSnapshot(label string) (MarketSnapshotMeta, error) {
+	a.mu.RLock()
+	payload, err := a.buildFullSnapshotLocked(label)
+	a.mu.RUnlock()
+	if err != nil {
+		return MarketSnapshotMeta{}, err
+	}
 
 	dir := a.snapshotsDir()
 	if err := os.MkdirAll(dir, 0755); err != nil {
 		return MarketSnapshotMeta{}, err
 	}
-	payload := marketSnapshotFile{Meta: meta, Records: records}
 	b, err := json.MarshalIndent(payload, "", "  ")
 	if err != nil {
 		return MarketSnapshotMeta{}, err
 	}
-	filePath := filepath.Join(dir, id+".json")
+	filePath := filepath.Join(dir, payload.Meta.ID+".json")
 	if err := os.WriteFile(filePath, b, 0600); err != nil {
 		return MarketSnapshotMeta{}, err
 	}
-	return meta, nil
+	return payload.Meta, nil
 }
 
 // ArchiveAndClearMarket saves a backup snapshot of the current recorded market items
@@ -156,9 +189,151 @@ func (a *App) RestoreMarketSnapshot(id string) (int, error) {
 	}
 	a.mu.Lock()
 	a.marketRecords = append([]MarketOfferRecord(nil), snap.Records...)
+	hasTour := len(snap.TourRooms) > 0
+	if hasTour {
+		a.tourRooms = make(map[int]TourRoom, len(snap.TourRooms))
+		for _, tr := range snap.TourRooms {
+			a.tourRooms[tr.RoomID] = tr
+		}
+	}
+	if snap.ArchivedFlips != nil {
+		a.archivedFlips = make(map[string]bool, len(snap.ArchivedFlips))
+		for _, k := range snap.ArchivedFlips {
+			if strings.TrimSpace(k) != "" {
+				a.archivedFlips[k] = true
+			}
+		}
+	}
 	a.mu.Unlock()
 	a.saveMarketRecordsAsync()
+	if hasTour {
+		a.saveTourRoomsAsync()
+	}
+	if snap.ArchivedFlips != nil {
+		a.saveArchivedFlipsAsync()
+	}
 	return len(snap.Records), nil
+}
+
+// ExportMarketSnapshot opens a native Save dialog to export either the selected
+// snapshot (when id != "") or the current live market records as a shareable JSON file.
+func (a *App) ExportMarketSnapshot(id string) (string, error) {
+	if a.ctx == nil {
+		return "", fmt.Errorf("window context not ready")
+	}
+
+	var payload marketSnapshotFile
+	defaultName := "market_snapshot_" + time.Now().Format("2006-01-02_15-04-05") + ".json"
+
+	if strings.TrimSpace(id) != "" {
+		snap, err := a.readMarketSnapshotFile(id)
+		if err != nil {
+			return "", err
+		}
+		payload = snap
+		defaultName = "market_snapshot_" + snap.Meta.ID + ".json"
+	} else {
+		a.mu.RLock()
+		snap, err := a.buildFullSnapshotLocked("Export " + time.Now().Format("2006-01-02 15:04"))
+		a.mu.RUnlock()
+		if err != nil {
+			return "", err
+		}
+		payload = snap
+	}
+
+	savePath, err := wailsruntime.SaveFileDialog(a.ctx, wailsruntime.SaveDialogOptions{
+		Title:           "Export Market Snapshot",
+		DefaultFilename: defaultName,
+		Filters: []wailsruntime.FileFilter{
+			{DisplayName: "Market Snapshot (*.json)", Pattern: "*.json"},
+		},
+	})
+	if err != nil {
+		return "", err
+	}
+	if strings.TrimSpace(savePath) == "" {
+		return "", nil // user cancelled
+	}
+
+	b, err := json.MarshalIndent(payload, "", "  ")
+	if err != nil {
+		return "", err
+	}
+	if err := os.WriteFile(savePath, b, 0644); err != nil {
+		return "", err
+	}
+	return savePath, nil
+}
+
+// ImportMarketSnapshot opens a native Open dialog to load a friend's exported
+// snapshot JSON into local market_snapshots/ so it can be restored or compared.
+func (a *App) ImportMarketSnapshot() (MarketSnapshotMeta, error) {
+	if a.ctx == nil {
+		return MarketSnapshotMeta{}, fmt.Errorf("window context not ready")
+	}
+
+	openPath, err := wailsruntime.OpenFileDialog(a.ctx, wailsruntime.OpenDialogOptions{
+		Title: "Import Market Snapshot",
+		Filters: []wailsruntime.FileFilter{
+			{DisplayName: "Market Snapshot (*.json)", Pattern: "*.json"},
+		},
+	})
+	if err != nil {
+		return MarketSnapshotMeta{}, err
+	}
+	if strings.TrimSpace(openPath) == "" {
+		return MarketSnapshotMeta{}, nil // user cancelled
+	}
+
+	b, err := os.ReadFile(openPath)
+	if err != nil {
+		return MarketSnapshotMeta{}, err
+	}
+
+	var snap marketSnapshotFile
+	if err := json.Unmarshal(b, &snap); err != nil || len(snap.Records) == 0 {
+		// Also support raw []MarketOfferRecord exports
+		var rawRecords []MarketOfferRecord
+		if err2 := json.Unmarshal(b, &rawRecords); err2 != nil || len(rawRecords) == 0 {
+			return MarketSnapshotMeta{}, fmt.Errorf("file does not contain valid market snapshot records")
+		}
+		snap.Records = rawRecords
+	}
+
+	rooms := make(map[int]bool)
+	for _, r := range snap.Records {
+		if r.RoomID > 0 {
+			rooms[r.RoomID] = true
+		}
+	}
+	now := time.Now()
+	baseName := strings.TrimSuffix(filepath.Base(openPath), filepath.Ext(openPath))
+	label := strings.TrimSpace(snap.Meta.Label)
+	if label == "" {
+		label = "Imported: " + baseName
+	}
+	meta := MarketSnapshotMeta{
+		ID:        "imp_" + now.Format("2006-01-02_15-04-05"),
+		Label:     label,
+		CreatedAt: now.Format("2006-01-02 15:04:05"),
+		ItemCount: len(snap.Records),
+		RoomCount: len(rooms),
+	}
+	snap.Meta = meta
+
+	dir := a.snapshotsDir()
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		return MarketSnapshotMeta{}, err
+	}
+	outBytes, err := json.MarshalIndent(snap, "", "  ")
+	if err != nil {
+		return MarketSnapshotMeta{}, err
+	}
+	if err := os.WriteFile(filepath.Join(dir, meta.ID+".json"), outBytes, 0600); err != nil {
+		return MarketSnapshotMeta{}, err
+	}
+	return meta, nil
 }
 
 // CompareMarketSnapshot compares a saved snapshot against the current live market records,

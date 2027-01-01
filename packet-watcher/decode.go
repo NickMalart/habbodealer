@@ -19,20 +19,29 @@ var protocolCatalogJSON []byte
 //go:embed furni_names.json
 var furniNamesJSON []byte
 
-type incomingCatalogEntry struct {
-	Header  int      `json:"header"`
+type catalogAlias struct {
 	Name    string   `json:"name"`
-	Handler string   `json:"handler"`
-	Scripts []string `json:"scripts"`
-	Summary string   `json:"summary"`
-	Reads   []string `json:"reads"`
+	Handler string   `json:"handler,omitempty"`
+	Scripts []string `json:"scripts,omitempty"`
+}
+
+type incomingCatalogEntry struct {
+	Header  int            `json:"header"`
+	Name    string         `json:"name"`
+	Handler string         `json:"handler"`
+	Scripts []string       `json:"scripts"`
+	Summary string         `json:"summary"`
+	Reads   []string       `json:"reads"`
+	Aliases []catalogAlias `json:"aliases,omitempty"`
 }
 
 type outgoingCatalogEntry struct {
-	Header  int      `json:"header"`
-	Name    string   `json:"name"`
-	Scripts []string `json:"scripts"`
-	Summary string   `json:"summary"`
+	Header  int            `json:"header"`
+	Headers []int          `json:"headers,omitempty"`
+	Name    string         `json:"name"`
+	Scripts []string       `json:"scripts"`
+	Summary string         `json:"summary"`
+	Aliases []catalogAlias `json:"aliases,omitempty"`
 }
 
 type protocolCatalog struct {
@@ -52,6 +61,7 @@ type DecodedField struct {
 // PacketDecoded holds the human-readable interpretation and field breakdown of a packet.
 type PacketDecoded struct {
 	ResolvedName string         `json:"resolvedName"`
+	Aliases      []string       `json:"aliases,omitempty"`
 	Purpose      string         `json:"purpose"`
 	Handler      string         `json:"handler"`
 	Script       string         `json:"script"`
@@ -191,6 +201,13 @@ func decodePacket(summary PacketSummary, payload []byte) PacketDecoded {
 			if len(e.Scripts) > 0 {
 				dec.Script = strings.Join(e.Scripts, ", ")
 			}
+			for _, a := range e.Aliases {
+				label := a.Name
+				if a.Handler != "" && !strings.EqualFold(a.Handler, a.Name) {
+					label = fmt.Sprintf("%s (%s)", a.Name, a.Handler)
+				}
+				dec.Aliases = append(dec.Aliases, label)
+			}
 			dec.Purpose = fmt.Sprintf("Server → Client: %s.", e.Summary)
 			catalogReads = e.Reads
 		}
@@ -201,6 +218,9 @@ func decodePacket(summary PacketSummary, payload []byte) PacketDecoded {
 		if e, ok := cat.OutgoingByHeader[key]; ok {
 			if len(e.Scripts) > 0 {
 				dec.Script = strings.Join(e.Scripts, ", ")
+			}
+			for _, a := range e.Aliases {
+				dec.Aliases = append(dec.Aliases, a.Name)
 			}
 			dec.Purpose = fmt.Sprintf("Client → Server: %s.", e.Summary)
 		} else if e, ok := cat.OutgoingByName[strings.ToUpper(dec.ResolvedName)]; ok {
@@ -263,6 +283,9 @@ func decodePacket(summary PacketSummary, payload []byte) PacketDecoded {
 func formatDecodedText(dec PacketDecoded) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "Packet:  %s\n", dec.ResolvedName)
+	if len(dec.Aliases) > 0 {
+		fmt.Fprintf(&b, "Aliases: %s\n", strings.Join(dec.Aliases, ", "))
+	}
 	fmt.Fprintf(&b, "Purpose: %s\n", dec.Purpose)
 	if dec.Handler != "" || dec.Script != "" {
 		loc := dec.Script
@@ -849,7 +872,11 @@ func formatFurniClassName(className string) string {
 	base := clean
 	if idx := strings.IndexByte(clean, '*'); idx != -1 {
 		base = clean[:idx]
+		suffix := clean[idx+1:]
 		if official, ok := names[strings.ToLower(base)]; ok && official != "" {
+			if suffix != "" && suffix != "0" {
+				return fmt.Sprintf("%s (*%s)", official, suffix)
+			}
 			return official
 		}
 	}

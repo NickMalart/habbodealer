@@ -7,7 +7,6 @@
 bobba_config.local.json
 bobba_cache.local.json
 market_records.local.json
-room_tour.local.json
-market_snapshots/
+archived_flips.local.json
 room_tour.local.json
 market_snapshots/

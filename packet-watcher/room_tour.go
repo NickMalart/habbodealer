@@ -23,9 +23,10 @@ type TourRoom struct {
 	MaxUsers    int    `json:"maxUsers"`
 	Description string `json:"description"`
 	Selected    bool   `json:"selected"`
-	Status      string `json:"status"`
-	StandsFound int    `json:"standsFound"`
-	LastScanned string `json:"lastScanned"`
+	Status        string `json:"status"`
+	StandsFound   int    `json:"standsFound"`
+	LastScanned   string `json:"lastScanned"`
+	LastScannedAt int64  `json:"lastScannedAt"`
 }
 
 // TourState is returned to the frontend for the Room Tour tab.
@@ -33,6 +34,8 @@ type TourState struct {
 	Rooms       []TourRoom `json:"rooms"`
 	TotalCount  int        `json:"totalCount"`
 	SelectedCnt int        `json:"selectedCount"`
+	DueCount    int        `json:"dueCount"`
+	SkipMinutes int        `json:"skipMinutes"`
 	Running     bool       `json:"running"`
 	StatusText  string     `json:"statusText"`
 }
@@ -42,6 +45,9 @@ func (a *App) initRoomTour() {
 	path := filepath.Join(dir, "room_tour.local.json")
 	a.mu.Lock()
 	a.roomTourPath = path
+	if a.tourSkipMinutes == 0 {
+		a.tourSkipMinutes = 30
+	}
 	if a.tourRooms == nil {
 		a.tourRooms = make(map[int]TourRoom)
 	}
@@ -50,9 +56,20 @@ func (a *App) initRoomTour() {
 	if b, err := os.ReadFile(path); err == nil {
 		var loaded []TourRoom
 		if json.Unmarshal(b, &loaded) == nil {
+			now := time.Now()
 			a.mu.Lock()
 			for _, r := range loaded {
 				if r.RoomID > 0 {
+					// Backfill LastScannedAt for rooms scanned before Unix timestamps were added
+					if r.LastScannedAt == 0 && r.LastScanned != "" {
+						if t, err := time.ParseInLocation("15:04:05", r.LastScanned, now.Location()); err == nil {
+							ts := time.Date(now.Year(), now.Month(), now.Day(), t.Hour(), t.Minute(), t.Second(), 0, now.Location())
+							if ts.After(now.Add(5 * time.Minute)) {
+								ts = ts.Add(-24 * time.Hour)
+							}
+							r.LastScannedAt = ts.Unix()
+						}
+					}
 					a.tourRooms[r.RoomID] = r
 				}
 			}
@@ -117,14 +134,29 @@ func parseFlatResults(data []byte) []TourRoom {
 		userCount := 0
 		maxUsers := 0
 		desc := ""
-		// Shockwave FLAT_RESULTS usually has:
-		// [0]id [1]name [2]owner [3]door [4]x/ip [5]port [6]userCount [7]maxUsers [8]desc
-		// or shorter: [0]id [1]name [2]owner [3]door [4]userCount [5]maxUsers [6]desc
+		// Shockwave FLAT_RESULTS column layouts:
+		// 9+ cols (with ip+port): [0]id [1]name [2]owner [3]door [4]ip [5]port [6]userCount [7]maxUsers [8]desc
+		// 8 cols (Origins):       [0]id [1]name [2]owner [3]door [4]port [5]userCount [6]maxUsers [7]desc
+		// 6-7 cols (compact):     [0]id [1]name [2]owner [3]door [4]userCount [5]maxUsers [6]desc
 		if len(cols) >= 9 {
-			userCount, _ = strconv.Atoi(strings.TrimSpace(cols[6]))
-			maxUsers, _ = strconv.Atoi(strings.TrimSpace(cols[7]))
-			desc = strings.TrimSpace(cols[8])
-		} else if len(cols) >= 6 {
+			if u, e1 := strconv.Atoi(strings.TrimSpace(cols[6])); e1 == nil {
+				if m, e2 := strconv.Atoi(strings.TrimSpace(cols[7])); e2 == nil {
+					userCount, maxUsers = u, m
+					desc = strings.TrimSpace(cols[8])
+				}
+			}
+		}
+		if maxUsers == 0 && len(cols) >= 7 {
+			if u, e1 := strconv.Atoi(strings.TrimSpace(cols[5])); e1 == nil {
+				if m, e2 := strconv.Atoi(strings.TrimSpace(cols[6])); e2 == nil {
+					userCount, maxUsers = u, m
+					if len(cols) >= 8 {
+						desc = strings.TrimSpace(cols[7])
+					}
+				}
+			}
+		}
+		if maxUsers == 0 && len(cols) >= 6 {
 			userCount, _ = strconv.Atoi(strings.TrimSpace(cols[4]))
 			maxUsers, _ = strconv.Atoi(strings.TrimSpace(cols[5]))
 			if len(cols) >= 7 {
@@ -164,6 +196,7 @@ func (a *App) observeTourPacket(dir g.Direction, header uint16, data []byte, at 
 				r.Status = existing.Status
 				r.StandsFound = existing.StandsFound
 				r.LastScanned = existing.LastScanned
+				r.LastScannedAt = existing.LastScannedAt
 			}
 			a.tourRooms[r.RoomID] = r
 		}
@@ -182,15 +215,51 @@ func (a *App) observeTourPacket(dir g.Direction, header uint16, data []byte, at 
 	}
 }
 
+func (a *App) isTourRoomRecentlyScannedLocked(r TourRoom, now time.Time) bool {
+	if a.tourSkipMinutes <= 0 || r.LastScannedAt <= 0 {
+		return false
+	}
+	return now.Sub(time.Unix(r.LastScannedAt, 0)) < time.Duration(a.tourSkipMinutes)*time.Minute
+}
+
+func (a *App) SetTourSkipMinutes(minutes int) {
+	if minutes < 0 {
+		minutes = 0
+	}
+	a.mu.Lock()
+	a.tourSkipMinutes = minutes
+	a.mu.Unlock()
+}
+
+// ResetTourScans clears last-scanned timestamps so all selected rooms are eligible to be scanned again.
+func (a *App) ResetTourScans() {
+	a.mu.Lock()
+	for id, r := range a.tourRooms {
+		r.LastScanned = ""
+		r.LastScannedAt = 0
+		if r.Door != "closed" && r.Door != "password" {
+			r.Status = "Pending"
+		}
+		a.tourRooms[id] = r
+	}
+	a.mu.Unlock()
+	a.saveTourRoomsAsync()
+}
+
 func (a *App) GetTourState() TourState {
 	a.mu.RLock()
 	defer a.mu.RUnlock()
 
+	now := time.Now()
 	rooms := make([]TourRoom, 0, len(a.tourRooms))
 	sel := 0
+	due := 0
 	for _, r := range a.tourRooms {
 		if r.Selected {
 			sel++
+			if r.Door != "closed" && r.Door != "password" && !a.isTourRoomRecentlyScannedLocked(r, now) {
+				due++
+			}
 		}
 		rooms = append(rooms, r)
 	}
@@ -208,6 +277,8 @@ func (a *App) GetTourState() TourState {
 		Rooms:       rooms,
 		TotalCount:  len(rooms),
 		SelectedCnt: sel,
+		DueCount:    due,
+		SkipMinutes: a.tourSkipMinutes,
 		Running:     a.tourRunning,
 		StatusText:  a.tourStatusText,
 	}
@@ -324,7 +395,9 @@ func (a *App) StartAutoTour() error {
 	}
 
 	a.mu.Lock()
+	now := time.Now()
 	var queue []TourRoom
+	skippedRecent := 0
 	for _, r := range a.tourRooms {
 		if !r.Selected {
 			continue
@@ -334,10 +407,17 @@ func (a *App) StartAutoTour() error {
 			a.tourRooms[r.RoomID] = r
 			continue
 		}
+		if a.isTourRoomRecentlyScannedLocked(r, now) {
+			skippedRecent++
+			continue
+		}
 		queue = append(queue, r)
 	}
 	if len(queue) == 0 {
 		a.mu.Unlock()
+		if skippedRecent > 0 {
+			return fmt.Errorf("all %d selected rooms were already scanned recently (change 'Skip recent' or click Reset Scans)", skippedRecent)
+		}
 		return fmt.Errorf("no open rooms selected for tour")
 	}
 	sort.Slice(queue, func(i, j int) bool {
@@ -401,6 +481,8 @@ func (a *App) StartAutoTour() error {
 				a.mu.Lock()
 				if cur, ok := a.tourRooms[room.RoomID]; ok {
 					cur.Status = reason
+					cur.LastScanned = time.Now().Format("15:04:05")
+					cur.LastScannedAt = time.Now().Unix()
 					a.tourRooms[room.RoomID] = cur
 				}
 				a.mu.Unlock()
@@ -432,6 +514,7 @@ func (a *App) StartAutoTour() error {
 					cur.Status = "Done (0 stands)"
 					cur.StandsFound = 0
 					cur.LastScanned = time.Now().Format("15:04:05")
+					cur.LastScannedAt = time.Now().Unix()
 					a.tourRooms[room.RoomID] = cur
 				}
 				a.mu.Unlock()
@@ -472,6 +555,7 @@ func (a *App) StartAutoTour() error {
 				cur.Status = fmt.Sprintf("Done (%d stands)", stallCount)
 				cur.StandsFound = stallCount
 				cur.LastScanned = time.Now().Format("15:04:05")
+				cur.LastScannedAt = time.Now().Unix()
 				a.tourRooms[room.RoomID] = cur
 			}
 			a.mu.Unlock()

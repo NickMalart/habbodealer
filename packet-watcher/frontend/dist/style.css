@@ -954,53 +954,59 @@ footer {
   }
 }
 
-.market-table th:nth-child(1) { width: 64px; }
-.market-table th:nth-child(2) { width: 215px; }
-.market-table th:nth-child(3) { width: 130px; }
-.market-table th:nth-child(4) { width: 145px; }
-.market-table th:nth-child(5) { width: auto; }
-.market-table th:nth-child(6) { width: 105px; }
-.price-pill { display: inline-block; padding: 2px 8px; border-radius: 6px; font-weight: 700; font-size: 12px; color: #09251b; background: var(--out); }
+.market-table th:nth-child(1) { width: 52px; }
+.market-table th:nth-child(2) { width: 180px; }
+.market-table th:nth-child(3) { width: 185px; }
+.market-table th:nth-child(4) { width: 135px; }
+.market-table th:nth-child(5) { width: 120px; }
+.market-table th:nth-child(6) { width: auto; }
+.market-table th:nth-child(7) { width: 195px; }
 
-.market-table th:nth-child(3) { width: 165px; }
-.flips-table th:nth-child(1) { width: 88px; }
-.flips-table th:nth-child(2) { width: 95px; }
-.flips-table th:nth-child(3) { width: 185px; }
+.flips-table th:nth-child(1) { width: 72px; }
+.flips-table th:nth-child(2) { width: 78px; }
+.flips-table th:nth-child(3) { width: 205px; }
 .flips-table th:nth-child(4) { width: auto; }
 .flips-table th:nth-child(5) { width: auto; }
-.flips-table th:nth-child(6) { width: 155px; }
-.profit-pill { display: inline-block; padding: 2px 8px; border-radius: 6px; font-weight: 800; font-size: 12px; color: #09251b; background: var(--out); font-variant-numeric: tabular-nums; }
-.spread-pill { display: inline-block; padding: 2px 8px; border-radius: 6px; font-weight: 800; font-size: 12px; color: #2b1d05; background: var(--warn); font-variant-numeric: tabular-nums; }
+.flips-table th:nth-child(6) { width: 215px; }
 
-.market-table th:nth-child(1) { width: 58px; }
-.market-table th:nth-child(2) { width: 210px; }
-.market-table th:nth-child(3) { width: 225px; }
-.market-table th:nth-child(4) { width: 135px; }
-.market-table th:nth-child(5) { width: auto; }
-.market-table th:nth-child(6) { width: 102px; }
 .market-table td, .flips-table td {
   white-space: normal;
   overflow: visible;
   text-overflow: clip;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   line-height: 1.35;
+}
+.market-table td:nth-child(7), .flips-table td:nth-child(6) {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+.market-table td button, .flips-table td button, .tour-table td button, .inline-btns button {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+  flex-shrink: 0;
+}
+.inline-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: nowrap;
 }
 .price-pill {
   display: inline-block;
   max-width: 100%;
   white-space: normal;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   line-height: 1.3;
   padding: 3px 8px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 12px;
+  color: #09251b;
+  background: var(--out);
 }
-
-.market-table th:nth-child(1) { width: 52px; }
-.market-table th:nth-child(2) { width: 185px; }
-.market-table th:nth-child(3) { width: 195px; }
-.market-table th:nth-child(4) { width: 145px; }
-.market-table th:nth-child(5) { width: 120px; }
-.market-table th:nth-child(6) { width: auto; }
-.market-table th:nth-child(7) { width: 96px; }
+.profit-pill { display: inline-block; padding: 2px 8px; border-radius: 6px; font-weight: 800; font-size: 12px; color: #09251b; background: var(--out); font-variant-numeric: tabular-nums; }
+.spread-pill { display: inline-block; padding: 2px 8px; border-radius: 6px; font-weight: 800; font-size: 12px; color: #2b1d05; background: var(--warn); font-variant-numeric: tabular-nums; }
 .bobba-good { display: inline-block; padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 11px; color: #071824; background: var(--accent); }
 .bobba-over { color: var(--muted); font-size: 11px; }
 
@@ -1011,3 +1017,157 @@ footer {
 .tour-table th:nth-child(5) { width: 165px; }
 .tour-table th:nth-child(6) { width: 120px; }
 .tour-table td { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+
+/* Zero layout shift: floating toast + fixed-width status pills */
+.toast {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  z-index: 999;
+  pointer-events: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(20, 42, 62, .96);
+  border: 1px solid #4883b5;
+  color: #e4f5ff;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .45);
+  max-width: 420px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#tourStatus {
+  width: 260px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#marketCurrentRoom {
+  width: 220px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#bobbaBadge {
+  width: 195px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#scanStallsBtn {
+  width: 210px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#checkBobbaAllBtn {
+  width: 195px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bobba-cell-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.bobba-not-found {
+  font-size: 11px;
+  color: var(--muted);
+}
+.bobba-force-btn {
+  padding: 2px 6px !important;
+  font-size: 11px !important;
+  min-height: 0 !important;
+}
+#tourStartBtn {
+  width: 165px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+header {
+  flex-wrap: nowrap;
+}
+.flips-table-panel {
+  flex: 1 1 0;
+  min-height: 180px;
+}
+.flip-detail-panel {
+  flex: 0 0 auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(16, 24, 34, .97);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.flip-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.flip-detail-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.flip-detail-summary {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #cfe6fb;
+}
+.flip-math-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: #eef6ff;
+  background: rgba(25, 42, 62, .75);
+  border: 1px solid #355476;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.flip-detail-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+}
+.flip-step-card {
+  border: 1px solid #263648;
+  border-radius: 8px;
+  background: rgba(12, 19, 28, .92);
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.flip-step-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.flip-step-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #f0f7ff;
+  line-height: 1.35;
+}
+.flip-step-detail {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.35;
+}
