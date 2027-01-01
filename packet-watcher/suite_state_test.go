@@ -376,3 +376,82 @@ func TestItemToItemChainAndSwapFlips(t *testing.T) {
 		t.Fatalf("expected 1 chain flip (+20c, room 10 -> 20 -> 30), got: %+v", flips)
 	}
 }
+
+func TestChangeTrickBuyStandAndSplitBuyAndSnipeAndShopSpread(t *testing.T) {
+	records := []MarketOfferRecord{
+		// 1. Change-trick buy-stand: pays 50c bar for 10c change + 1x Water Garden (= 40c net)
+		{
+			RoomID: 101, RoomName: "Cheap Room", Stock: 2,
+			ClassName: "water_garden", Name: "Water Garden",
+			PriceNum: 30, PriceText: "30c", IsCoinOffer: false, ExchangeIsCoin: true,
+		},
+		{
+			RoomID: 102, RoomName: "Change Buyer", Stock: 3,
+			ClassName: "cf_50_goldbar", IsCoinOffer: true, OfferCoinValue: 50,
+			PriceText: "10c (1x 10c) + 1x Water Garden", ExchangeIsCoin: false,
+			ExchangeClass: "cf_10_coin_gold", ExchangeQty: 1, ExchangeReqCount: 2,
+		},
+		// 2. Floor snipe + Own shop spread on Dragon Egg (3 sellers: 15c, 25c, 30c + buy-stand at 20c)
+		{
+			RoomID: 201, RoomName: "Old Room", Stock: 2,
+			ClassName: "spyro", Name: "Dragon Egg",
+			PriceNum: 15, PriceText: "15c", IsCoinOffer: false, ExchangeIsCoin: true,
+		},
+		{
+			RoomID: 202, RoomName: "Mid Shop", Stock: 4,
+			ClassName: "spyro", Name: "Dragon Egg",
+			PriceNum: 25, PriceText: "25c", IsCoinOffer: false, ExchangeIsCoin: true,
+		},
+		{
+			RoomID: 203, RoomName: "High Shop", Stock: 4,
+			ClassName: "spyro", Name: "Dragon Egg",
+			PriceNum: 30, PriceText: "30c", IsCoinOffer: false, ExchangeIsCoin: true,
+		},
+		{
+			RoomID: 204, RoomName: "Egg Buyer", Stock: 5,
+			ClassName: "cf_20_sack", IsCoinOffer: true, OfferCoinValue: 20,
+			PriceText: "1x Dragon Egg", ExchangeIsCoin: false,
+			ExchangeClass: "spyro", ExchangeQty: 1,
+		},
+		// 3. Own shop spread on Holo-girl (buy-stand 20c, sellers at 35c & 40c)
+		{
+			RoomID: 301, RoomName: "Holo Seller 1", Stock: 2,
+			ClassName: "redhologram", Name: "Holo-girl",
+			PriceNum: 35, PriceText: "35c", IsCoinOffer: false, ExchangeIsCoin: true,
+		},
+		{
+			RoomID: 302, RoomName: "Holo Seller 2", Stock: 2,
+			ClassName: "redhologram", Name: "Holo-girl",
+			PriceNum: 40, PriceText: "40c", IsCoinOffer: false, ExchangeIsCoin: true,
+		},
+		{
+			RoomID: 303, RoomName: "Holo Buyer", Stock: 5,
+			ClassName: "cf_20_sack", IsCoinOffer: true, OfferCoinValue: 20,
+			PriceText: "1x Holo-girl", ExchangeIsCoin: false,
+			ExchangeClass: "redhologram", ExchangeQty: 1,
+		},
+	}
+
+	flips := computeMarketFlips(records)
+	var foundChangeArb, foundSnipe, foundShop bool
+	for _, f := range flips {
+		if f.Kind == "arbitrage" && f.ClassName == "water_garden" && f.ProfitCredits == 10 && f.TotalProfit == 20 && f.MaxRepeats == 2 {
+			foundChangeArb = true
+		}
+		if f.Kind == "market_snipe" && f.ClassName == "spyro" && f.ProfitCredits == 10 && f.HasLiquidExit && f.BuyStandBest == 20 {
+			foundSnipe = true
+		}
+		if f.Kind == "shop_spread" && f.ClassName == "redhologram" && f.BuyPrice == 22 && f.SellPrice == 34 && f.ProfitCredits == 12 {
+			foundShop = true
+		}
+	}
+	if !foundChangeArb {
+		t.Fatalf("expected change-trick arbitrage (+10c, total +20c) on water_garden, got: %+v", flips)
+	}
+	if !foundSnipe {
+		t.Fatalf("expected floor snipe (+10c below 2nd cheapest) on spyro, got: %+v", flips)
+	}
+	if !foundShop {
+		t.Fatalf("expected own shop spread (bid 22c, sell 34c, +12c) on redhologram, got: %+v", flips)
+	}
+}

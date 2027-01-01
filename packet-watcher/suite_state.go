@@ -111,6 +111,7 @@ type MarketOfferRecord struct {
 	ExchangeColorRaw string `json:"exchangeColorRaw"`
 	ExchangeQty      int    `json:"exchangeQty"`
 	ExchangeReqCount int    `json:"exchangeReqCount,omitempty"`
+	ExchangeCoinCost int    `json:"exchangeCoinCost,omitempty"`
 	BobbaValue       int    `json:"bobbaValue"`
 	BobbaDiff        int    `json:"bobbaDiff"`
 	BobbaDiffPct     int    `json:"bobbaDiffPct"`
@@ -132,15 +133,20 @@ type FlipStep struct {
 	StallID  int    `json:"stallId,omitempty"`
 }
 
-// MarketFlip represents a cross-room arbitrage or swap upgrade opportunity.
+// MarketFlip represents a cross-room arbitrage, swap upgrade, floor snipe, or shop spread opportunity.
 type MarketFlip struct {
 	Key           string     `json:"key"`
 	Archived      bool       `json:"archived"`
-	Kind          string     `json:"kind"` // "arbitrage", "chain", "swap"
+	Kind          string     `json:"kind"` // "arbitrage", "chain", "swap", "market_snipe", "bobba_under", "shop_spread"
 	ItemName      string     `json:"itemName"`
 	ClassName     string     `json:"className"`
 	ColorHex      string     `json:"colorHex"`
 	ProfitCredits int        `json:"profitCredits"`
+	TotalProfit   int        `json:"totalProfit,omitempty"`
+	MaxRepeats    int        `json:"maxRepeats,omitempty"`
+	ROIPct        int        `json:"roiPct,omitempty"`
+	HasLiquidExit bool       `json:"hasLiquidExit,omitempty"`
+	BuyStandBest  int        `json:"buyStandBest,omitempty"`
 	IsGuaranteed  bool       `json:"isGuaranteed"`
 	Summary       string     `json:"summary"`
 	Steps         []FlipStep `json:"steps"`
@@ -1568,6 +1574,79 @@ func isMultiRequirementOffer(r MarketOfferRecord) bool {
 	return strings.Contains(r.PriceText, " + ")
 }
 
+// extractSingleItemAndCoinReq resolves offers that require either:
+//  - 1 non-coin item (qty >= 1) with 0 coins, OR
+//  - 1 non-coin item (qty >= 1) + coin change (e.g. "10c (1x 10c) + 1x Water Garden").
+// Returns (className, colorRaw, qty, coinCost, ok).
+func extractSingleItemAndCoinReq(r MarketOfferRecord) (string, string, int, int, bool) {
+	if r.ExchangeIsCoin {
+		return "", "", 0, 0, false
+	}
+	// Fast path: pure single-item requirement
+	if !isMultiRequirementOffer(r) && r.ExchangeClass != "" && r.ExchangeQty > 0 {
+		if _, isCoin := coinUnitValue(r.ExchangeClass); !isCoin {
+			return r.ExchangeClass, r.ExchangeColorRaw, r.ExchangeQty, r.ExchangeCoinCost, true
+		}
+	}
+	// Mixed item + coin requirement parsed from live packet
+	if r.ExchangeCoinCost > 0 && r.ExchangeClass != "" && r.ExchangeQty > 0 {
+		if _, isCoin := coinUnitValue(r.ExchangeClass); !isCoin {
+			return r.ExchangeClass, r.ExchangeColorRaw, r.ExchangeQty, r.ExchangeCoinCost, true
+		}
+	}
+	// Fallback for persisted records in market_records.local.json whose PriceText is
+	// e.g. "10c (1x 10c) + 1x Water Garden" or "1x Dragon Rug + 1c (1x 1c)".
+	if !strings.Contains(r.PriceText, " + ") {
+		return "", "", 0, 0, false
+	}
+	parts := strings.Split(r.PriceText, " + ")
+	coinTotal := 0
+	itemQty := 0
+	itemName := ""
+	nonCoinCount := 0
+	for _, raw := range parts {
+		p := strings.TrimSpace(raw)
+		if p == "" {
+			continue
+		}
+		// Coin part formatted like "10c (1x 10c)" or "50c"
+		if idx := strings.Index(p, "c"); idx > 0 {
+			numStr := strings.TrimSpace(p[:idx])
+			if v, err := strconv.Atoi(numStr); err == nil && v > 0 {
+				rest := strings.TrimSpace(p[idx+1:])
+				if rest == "" || strings.HasPrefix(rest, "(") {
+					coinTotal += v
+					continue
+				}
+			}
+		}
+		// Item part formatted like "1x Water Garden"
+		if xIdx := strings.Index(p, "x "); xIdx > 0 {
+			if q, err := strconv.Atoi(strings.TrimSpace(p[:xIdx])); err == nil && q > 0 {
+				nonCoinCount++
+				itemQty = q
+				itemName = strings.TrimSpace(p[xIdx+2:])
+				continue
+			}
+		}
+		return "", "", 0, 0, false
+	}
+	if nonCoinCount != 1 || itemQty <= 0 || itemName == "" {
+		return "", "", 0, 0, false
+	}
+	// If ExchangeClass is already a non-coin class, prefer it; otherwise use itemName as fallback key.
+	cls := r.ExchangeClass
+	col := r.ExchangeColorRaw
+	if cls == "" {
+		cls = itemName
+		col = ""
+	} else if _, isCoin := coinUnitValue(cls); isCoin {
+		cls = itemName
+		col = ""
+	}
+	return cls, col, itemQty, coinTotal, true
+}
+
 func computeMarketFlips(records []MarketOfferRecord) []MarketFlip {
 	return computeMarketFlipsWithArchive(records, nil)
 }
@@ -1577,9 +1656,46 @@ func computeMarketFlipsWithArchive(records []MarketOfferRecord, archived map[str
 		cls   string
 		color string
 	}
+	type resolvedBuy struct {
+		rec        MarketOfferRecord
+		itemKey    itemKey
+		reqQty     int
+		coinChange int
+		netPayout  int // OfferCoinValue - coinChange
+	}
+	type resolvedSwap struct {
+		rec      MarketOfferRecord
+		inKey    itemKey
+		outKey   itemKey
+		reqQty   int
+		coinCost int
+	}
+
+	// Build name -> itemKey lookup from coin-sell records so persisted mixed offers
+	// whose ExchangeClass was a coin can still match their real item class.
+	nameToKey := make(map[string]itemKey)
+	for _, r := range records {
+		if r.RoomID <= 0 || r.Stock <= 0 || r.IsCoinOffer || r.ClassName == "" {
+			continue
+		}
+		nLow := strings.ToLower(strings.TrimSpace(r.Name))
+		if nLow != "" {
+			if _, exists := nameToKey[nLow]; !exists {
+				nameToKey[nLow] = itemKey{cls: strings.ToLower(r.ClassName), color: normalizeColorKey(r.ColorRaw)}
+			}
+		}
+	}
+	resolveItemKey := func(cls, col string) itemKey {
+		low := strings.ToLower(strings.TrimSpace(cls))
+		if mapped, ok := nameToKey[low]; ok && col == "" {
+			return mapped
+		}
+		return itemKey{cls: low, color: normalizeColorKey(col)}
+	}
+
 	sellOffers := make(map[itemKey][]MarketOfferRecord) // stands selling item for coins
-	buyOffers := make(map[itemKey][]MarketOfferRecord)  // stands paying coins for item
-	var swapOffers []MarketOfferRecord                  // stands swapping 1 furni -> 1 furni
+	buyOffers := make(map[itemKey][]resolvedBuy)        // stands paying coins for item (incl. change-trick!)
+	var swapOffers []resolvedSwap                       // stands swapping item (+ optional coins) -> item
 
 	for _, r := range records {
 		if r.RoomID <= 0 || r.Stock <= 0 {
@@ -1588,11 +1704,45 @@ func computeMarketFlipsWithArchive(records []MarketOfferRecord, archived map[str
 		if !r.IsCoinOffer && r.ExchangeIsCoin && r.PriceNum > 0 {
 			k := itemKey{cls: strings.ToLower(r.ClassName), color: normalizeColorKey(r.ColorRaw)}
 			sellOffers[k] = append(sellOffers[k], r)
-		} else if r.IsCoinOffer && !r.ExchangeIsCoin && !isMultiRequirementOffer(r) && r.ExchangeClass != "" && r.ExchangeQty > 0 && r.OfferCoinValue > 0 {
-			k := itemKey{cls: strings.ToLower(r.ExchangeClass), color: normalizeColorKey(r.ExchangeColorRaw)}
-			buyOffers[k] = append(buyOffers[k], r)
-		} else if !r.IsCoinOffer && !r.ExchangeIsCoin && !isMultiRequirementOffer(r) && r.ExchangeClass != "" && r.ExchangeQty > 0 {
-			swapOffers = append(swapOffers, r)
+		} else if r.IsCoinOffer && !r.ExchangeIsCoin && r.OfferCoinValue > 0 {
+			if cls, col, qty, coinChange, ok := extractSingleItemAndCoinReq(r); ok && qty > 0 {
+				netPayout := r.OfferCoinValue - coinChange
+				if netPayout > 0 {
+					k := resolveItemKey(cls, col)
+					buyOffers[k] = append(buyOffers[k], resolvedBuy{
+						rec:        r,
+						itemKey:    k,
+						reqQty:     qty,
+						coinChange: coinChange,
+						netPayout:  netPayout,
+					})
+				}
+			}
+		} else if !r.IsCoinOffer && !r.ExchangeIsCoin {
+			if cls, col, qty, coinCost, ok := extractSingleItemAndCoinReq(r); ok && qty > 0 {
+				inK := resolveItemKey(cls, col)
+				outK := itemKey{cls: strings.ToLower(r.ClassName), color: normalizeColorKey(r.ColorRaw)}
+				swapOffers = append(swapOffers, resolvedSwap{
+					rec:      r,
+					inKey:    inK,
+					outKey:   outK,
+					reqQty:   qty,
+					coinCost: coinCost,
+				})
+			}
+		}
+	}
+
+	// Track highest per-unit buy-stand payout for every item so we can flag liquid exits.
+	bestBuyUnit := make(map[itemKey]int, len(buyOffers))
+	buyCashPool := make(map[itemKey]int, len(buyOffers))
+	for k, blist := range buyOffers {
+		for _, b := range blist {
+			unit := b.netPayout / b.reqQty
+			if unit > bestBuyUnit[k] {
+				bestBuyUnit[k] = unit
+			}
+			buyCashPool[k] += b.netPayout * b.rec.Stock
 		}
 	}
 
@@ -1629,6 +1779,7 @@ func computeMarketFlipsWithArchive(records []MarketOfferRecord, archived map[str
 	}
 
 	// 1. Direct coin arbitrage (FLIP): buy from a sell-stand in Room A, sell into a buy-stand in Room B.
+	// Supports single-item buy-stands, bulk buy-stands (e.g. 50c for 4x Majestic), and change-trick buy-stands (e.g. 50c for 10c + 1x item).
 	for k, sellers := range sellOffers {
 		buyers := buyOffers[k]
 		if len(buyers) == 0 {
@@ -1636,26 +1787,45 @@ func computeMarketFlipsWithArchive(records []MarketOfferRecord, archived map[str
 		}
 		for _, s := range sellers {
 			for _, b := range buyers {
-				if s.RoomID == b.RoomID {
+				if s.RoomID == b.rec.RoomID {
 					continue // never flip inside the same room
 				}
-				sellPayout := b.OfferCoinValue / b.ExchangeQty
-				profit := sellPayout - s.PriceNum
+				if s.Stock < b.reqQty {
+					continue
+				}
+				bundleCost := s.PriceNum * b.reqQty
+				profit := b.netPayout - bundleCost
 				if profit <= 0 {
 					continue
 				}
+				repeats := s.Stock / b.reqQty
+				if b.rec.Stock < repeats {
+					repeats = b.rec.Stock
+				}
+				if repeats < 1 {
+					repeats = 1
+				}
+				changeNote := ""
+				if b.coinChange > 0 {
+					changeNote = fmt.Sprintf(" (stand pays %dc minus %dc change = %dc net)", b.rec.OfferCoinValue, b.coinChange, b.netPayout)
+				}
+				buyQtyLabel := fmt.Sprintf("%dx %s", b.reqQty, s.Name)
 				flips = append(flips, MarketFlip{
 					Kind:          "arbitrage",
 					ItemName:      s.Name,
 					ClassName:     s.ClassName,
 					ColorHex:      s.ColorHex,
 					ProfitCredits: profit,
+					TotalProfit:   profit * repeats,
+					MaxRepeats:    repeats,
+					HasLiquidExit: true,
+					BuyStandBest:  b.netPayout / b.reqQty,
 					IsGuaranteed:  true,
-					Summary:       fmt.Sprintf("Instant cash flip: spend %dc to buy 1x %s, then immediately drop it into another room's buy-stand for %dc. You walk away with +%dc in coins right away.", s.PriceNum, s.Name, sellPayout, profit),
+					Summary:       fmt.Sprintf("Instant cash flip: spend %dc to buy %s (%dc ea), then immediately drop it into another room's buy-stand for %dc%s. Walk away with +%dc instant (%dx repeatable = +%dc total).", bundleCost, buyQtyLabel, s.PriceNum, b.netPayout, changeNote, profit, repeats, profit*repeats),
 					Steps: []FlipStep{
 						{
 							Action:   "BUY",
-							Title:    fmt.Sprintf("1x %s — %dc", s.Name, s.PriceNum),
+							Title:    fmt.Sprintf("%s — %dc (%dc ea)", buyQtyLabel, bundleCost, s.PriceNum),
 							Detail:   fmt.Sprintf("%s • %s • %d in stock", s.RoomName, stallLabel(s.StallName, s.StallID), s.Stock),
 							RoomID:   s.RoomID,
 							RoomName: s.RoomName,
@@ -1663,79 +1833,199 @@ func computeMarketFlipsWithArchive(records []MarketOfferRecord, archived map[str
 						},
 						{
 							Action:   "SELL",
-							Title:    fmt.Sprintf("Sell for %dc (+%dc instant)", sellPayout, profit),
-							Detail:   fmt.Sprintf("%s • %s • %d left", b.RoomName, stallLabel(b.StallName, b.StallID), b.Stock),
-							RoomID:   b.RoomID,
-							RoomName: b.RoomName,
-							StallID:  b.StallID,
+							Title:    fmt.Sprintf("Sell for %dc (+%dc instant)%s", b.netPayout, profit, changeNote),
+							Detail:   fmt.Sprintf("%s • %s • %d left", b.rec.RoomName, stallLabel(b.rec.StallName, b.rec.StallID), b.rec.Stock),
+							RoomID:   b.rec.RoomID,
+							RoomName: b.rec.RoomName,
+							StallID:  b.rec.StallID,
 						},
 					},
-					BuyPrice:      s.PriceNum,
-					BuyPriceText:  fmt.Sprintf("Pay %dc", s.PriceNum),
+					BuyPrice:      bundleCost,
+					BuyPriceText:  fmt.Sprintf("Pay %dc", bundleCost),
 					BuyStock:      s.Stock,
 					BuyRoomID:     s.RoomID,
 					BuyRoomName:   s.RoomName,
 					BuyRoomOwner:  s.RoomOwner,
 					BuyStallID:    s.StallID,
 					BuyStallName:  s.StallName,
-					SellPrice:     sellPayout,
-					SellPriceText: fmt.Sprintf("Pays %dc instantly", sellPayout),
-					SellStock:     b.Stock,
-					SellRoomID:    b.RoomID,
-					SellRoomName:  b.RoomName,
-					SellRoomOwner: b.RoomOwner,
-					SellStallID:   b.StallID,
-					SellStallName: b.StallName,
+					SellPrice:     b.netPayout,
+					SellPriceText: fmt.Sprintf("Pays %dc instantly", b.netPayout),
+					SellStock:     b.rec.Stock,
+					SellRoomID:    b.rec.RoomID,
+					SellRoomName:  b.rec.RoomName,
+					SellRoomOwner: b.rec.RoomOwner,
+					SellStallID:   b.rec.StallID,
+					SellStallName: b.rec.StallName,
+				})
+			}
+		}
+
+		// 1b. Split-buy across 2 cheapest rooms when a bulk buy-stand wants 2+ units and no single cheap seller has enough stock.
+		if len(sellers) >= 2 {
+			sortedSellers := append([]MarketOfferRecord(nil), sellers...)
+			sort.Slice(sortedSellers, func(i, j int) bool {
+				return sortedSellers[i].PriceNum < sortedSellers[j].PriceNum
+			})
+			for _, b := range buyers {
+				if b.reqQty < 2 {
+					continue
+				}
+				var s1, s2 *MarketOfferRecord
+				for i := range sortedSellers {
+					cand := &sortedSellers[i]
+					if cand.RoomID == b.rec.RoomID {
+						continue
+					}
+					if s1 == nil {
+						if cand.Stock < b.reqQty {
+							s1 = cand
+						} else {
+							break // single seller already covered in loop 1
+						}
+					} else if cand.RoomID != s1.RoomID {
+						if s1.Stock+cand.Stock >= b.reqQty {
+							s2 = cand
+							break
+						}
+					}
+				}
+				if s1 == nil || s2 == nil {
+					continue
+				}
+				need2 := b.reqQty - s1.Stock
+				totalCost := s1.PriceNum*s1.Stock + s2.PriceNum*need2
+				profit := b.netPayout - totalCost
+				if profit <= 0 {
+					continue
+				}
+				flips = append(flips, MarketFlip{
+					Kind:          "arbitrage",
+					ItemName:      fmt.Sprintf("%dx %s (Split-Buy)", b.reqQty, s1.Name),
+					ClassName:     s1.ClassName,
+					ColorHex:      s1.ColorHex,
+					ProfitCredits: profit,
+					TotalProfit:   profit,
+					MaxRepeats:    1,
+					HasLiquidExit: true,
+					BuyStandBest:  b.netPayout / b.reqQty,
+					IsGuaranteed:  true,
+					Summary:       fmt.Sprintf("Split-buy instant flip: buy %dx %s in %s (%dc ea) + %dx in %s (%dc ea) = %dc total, then bundle into buy-stand for %dc (+%dc instant).", s1.Stock, s1.Name, s1.RoomName, s1.PriceNum, need2, s2.RoomName, s2.PriceNum, totalCost, b.netPayout, profit),
+					Steps: []FlipStep{
+						{
+							Action:   "BUY",
+							Title:    fmt.Sprintf("%dx %s — %dc (%dc ea)", s1.Stock, s1.Name, s1.PriceNum*s1.Stock, s1.PriceNum),
+							Detail:   fmt.Sprintf("%s • %s • %d in stock", s1.RoomName, stallLabel(s1.StallName, s1.StallID), s1.Stock),
+							RoomID:   s1.RoomID,
+							RoomName: s1.RoomName,
+							StallID:  s1.StallID,
+						},
+						{
+							Action:   "BUY",
+							Title:    fmt.Sprintf("%dx %s — %dc (%dc ea)", need2, s2.Name, s2.PriceNum*need2, s2.PriceNum),
+							Detail:   fmt.Sprintf("%s • %s • %d in stock", s2.RoomName, stallLabel(s2.StallName, s2.StallID), s2.Stock),
+							RoomID:   s2.RoomID,
+							RoomName: s2.RoomName,
+							StallID:  s2.StallID,
+						},
+						{
+							Action:   "SELL",
+							Title:    fmt.Sprintf("Bundle %dx for %dc (+%dc instant)", b.reqQty, b.netPayout, profit),
+							Detail:   fmt.Sprintf("%s • %s • %d left", b.rec.RoomName, stallLabel(b.rec.StallName, b.rec.StallID), b.rec.Stock),
+							RoomID:   b.rec.RoomID,
+							RoomName: b.rec.RoomName,
+							StallID:  b.rec.StallID,
+						},
+					},
+					BuyPrice:      totalCost,
+					BuyPriceText:  fmt.Sprintf("Pay %dc (2 rooms)", totalCost),
+					BuyStock:      s1.Stock,
+					BuyRoomID:     s1.RoomID,
+					BuyRoomName:   s1.RoomName,
+					BuyRoomOwner:  s1.RoomOwner,
+					BuyStallID:    s1.StallID,
+					BuyStallName:  s1.StallName,
+					SellPrice:     b.netPayout,
+					SellPriceText: fmt.Sprintf("Pays %dc instantly", b.netPayout),
+					SellStock:     b.rec.Stock,
+					SellRoomID:    b.rec.RoomID,
+					SellRoomName:  b.rec.RoomName,
+					SellRoomOwner: b.rec.RoomOwner,
+					SellStallID:   b.rec.StallID,
+					SellStallName: b.rec.StallName,
 				})
 			}
 		}
 	}
 
 	// Index swaps by their input item so we can also discover 2-hop swap chains (A -> B -> C).
-	swapsByIn := make(map[itemKey][]MarketOfferRecord)
+	swapsByIn := make(map[itemKey][]resolvedSwap)
 	for _, sw := range swapOffers {
-		inK := itemKey{cls: strings.ToLower(sw.ExchangeClass), color: normalizeColorKey(sw.ExchangeColorRaw)}
-		swapsByIn[inK] = append(swapsByIn[inK], sw)
+		swapsByIn[sw.inKey] = append(swapsByIn[sw.inKey], sw)
 	}
 
 	// 2. Item-to-Item 1-hop & 2-hop Chains and Swap Upgrades
 	seenSwapSig := make(map[string]bool)
-	for _, sw := range swapOffers {
-		inKey := itemKey{cls: strings.ToLower(sw.ExchangeClass), color: normalizeColorKey(sw.ExchangeColorRaw)}
-		outKey := itemKey{cls: strings.ToLower(sw.ClassName), color: normalizeColorKey(sw.ColorRaw)}
+	for _, swInfo := range swapOffers {
+		sw := swInfo.rec
+		inKey := swInfo.inKey
+		outKey := swInfo.outKey
 
 		inSellers := sellOffers[inKey]
 		outBuyers := buyOffers[outKey]
 		foundChain := false
 
-		// 2a. 1-hop instant coin CHAIN: Buy A -> Swap for B -> Sell B to Buy-Stand for coins.
+		coinAddNote := ""
+		if swInfo.coinCost > 0 {
+			coinAddNote = fmt.Sprintf(" + %dc", swInfo.coinCost)
+		}
+
+		// 2a. 1-hop instant coin CHAIN: Buy A -> Swap (+ optional coins) for B -> Sell B to Buy-Stand for coins.
 		for _, s := range inSellers {
 			if s.RoomID == sw.RoomID {
 				continue
 			}
-			totalCost := s.PriceNum * sw.ExchangeQty
 			for _, b := range outBuyers {
-				if b.RoomID == sw.RoomID || b.RoomID == s.RoomID {
+				if b.rec.RoomID == sw.RoomID || b.rec.RoomID == s.RoomID {
 					continue
 				}
-				payout := b.OfferCoinValue / b.ExchangeQty
+				neededSwaps := b.reqQty
+				neededInput := swInfo.reqQty * neededSwaps
+				if s.Stock < neededInput || sw.Stock < neededSwaps {
+					continue
+				}
+				totalCost := s.PriceNum*neededInput + swInfo.coinCost*neededSwaps
+				payout := b.netPayout
 				profit := payout - totalCost
 				if profit <= 0 {
 					continue
 				}
+				repeats := s.Stock / neededInput
+				if sw.Stock/neededSwaps < repeats {
+					repeats = sw.Stock / neededSwaps
+				}
+				if b.rec.Stock < repeats {
+					repeats = b.rec.Stock
+				}
+				if repeats < 1 {
+					repeats = 1
+				}
 				foundChain = true
 				flips = append(flips, MarketFlip{
 					Kind:          "chain",
-					ItemName:      fmt.Sprintf("%dx %s → %s", sw.ExchangeQty, s.Name, sw.Name),
+					ItemName:      fmt.Sprintf("%dx %s%s → %s", neededInput, s.Name, coinAddNote, sw.Name),
 					ClassName:     sw.ClassName,
 					ColorHex:      sw.ColorHex,
 					ProfitCredits: profit,
+					TotalProfit:   profit * repeats,
+					MaxRepeats:    repeats,
+					HasLiquidExit: true,
+					BuyStandBest:  payout / b.reqQty,
 					IsGuaranteed:  true,
-					Summary:       fmt.Sprintf("Instant coin chain: spend %dc on %dx %s, swap them for 1x %s, then cash out that %s into a buy-stand for %dc (+%dc guaranteed).", totalCost, sw.ExchangeQty, s.Name, sw.Name, sw.Name, payout, profit),
+					Summary:       fmt.Sprintf("Instant coin chain: spend %dc on %dx %s%s, swap for %dx %s, then cash out into a buy-stand for %dc (+%dc guaranteed).", totalCost, neededInput, s.Name, coinAddNote, neededSwaps, sw.Name, payout, profit),
 					Steps: []FlipStep{
 						{
 							Action:   "BUY",
-							Title:    fmt.Sprintf("%dx %s — %dc (%dc ea)", sw.ExchangeQty, s.Name, totalCost, s.PriceNum),
+							Title:    fmt.Sprintf("%dx %s — %dc (%dc ea)", neededInput, s.Name, s.PriceNum*neededInput, s.PriceNum),
 							Detail:   fmt.Sprintf("%s • %s • %d in stock", s.RoomName, stallLabel(s.StallName, s.StallID), s.Stock),
 							RoomID:   s.RoomID,
 							RoomName: s.RoomName,
@@ -1743,7 +2033,7 @@ func computeMarketFlipsWithArchive(records []MarketOfferRecord, archived map[str
 						},
 						{
 							Action:   "SWAP",
-							Title:    fmt.Sprintf("Give %dx %s → Get 1x %s", sw.ExchangeQty, s.Name, sw.Name),
+							Title:    fmt.Sprintf("Give %dx %s%s → Get %dx %s", neededInput, s.Name, coinAddNote, neededSwaps, sw.Name),
 							Detail:   fmt.Sprintf("%s • %s • %d in stock", sw.RoomName, stallLabel(sw.StallName, sw.StallID), sw.Stock),
 							RoomID:   sw.RoomID,
 							RoomName: sw.RoomName,
@@ -1752,10 +2042,10 @@ func computeMarketFlipsWithArchive(records []MarketOfferRecord, archived map[str
 						{
 							Action:   "SELL",
 							Title:    fmt.Sprintf("Sell for %dc (+%dc instant)", payout, profit),
-							Detail:   fmt.Sprintf("%s • %s • %d left", b.RoomName, stallLabel(b.StallName, b.StallID), b.Stock),
-							RoomID:   b.RoomID,
-							RoomName: b.RoomName,
-							StallID:  b.StallID,
+							Detail:   fmt.Sprintf("%s • %s • %d left", b.rec.RoomName, stallLabel(b.rec.StallName, b.rec.StallID), b.rec.Stock),
+							RoomID:   b.rec.RoomID,
+							RoomName: b.rec.RoomName,
+							StallID:  b.rec.StallID,
 						},
 					},
 					BuyPrice:      totalCost,
@@ -1768,23 +2058,23 @@ func computeMarketFlipsWithArchive(records []MarketOfferRecord, archived map[str
 					BuyStallName:  s.StallName,
 					SellPrice:     payout,
 					SellPriceText: fmt.Sprintf("Pays %dc instantly", payout),
-					SellStock:     b.Stock,
-					SellRoomID:    b.RoomID,
-					SellRoomName:  b.RoomName,
-					SellRoomOwner: b.RoomOwner,
-					SellStallID:   b.StallID,
-					SellStallName: b.StallName,
+					SellStock:     b.rec.Stock,
+					SellRoomID:    b.rec.RoomID,
+					SellRoomName:  b.rec.RoomName,
+					SellRoomOwner: b.rec.RoomOwner,
+					SellStallID:   b.rec.StallID,
+					SellStallName: b.rec.StallName,
 				})
 			}
 		}
 
 		// 2b. 1-hop Market-priced SWAP upgrade:
-		// Buy qty*A at cheapest Sell-Stand -> Swap for B -> B's cheapest market price is higher than what you paid.
+		// Buy qty*A at cheapest Sell-Stand -> Swap (+ optional coins) for B -> B's cheapest market price is higher than what you paid.
 		cheapestIn := cheapestSellerNotIn(inKey, sw.RoomID, 0)
 		if !foundChain && cheapestIn != nil {
 			cheapestOut := cheapestSellerNotIn(outKey, sw.RoomID, 0)
 			if cheapestOut != nil {
-				totalCost := cheapestIn.PriceNum * sw.ExchangeQty
+				totalCost := cheapestIn.PriceNum*swInfo.reqQty + swInfo.coinCost
 				estValue := cheapestOut.PriceNum
 				profit := estValue - totalCost
 				if profit > 0 {
@@ -1798,16 +2088,18 @@ func computeMarketFlipsWithArchive(records []MarketOfferRecord, archived map[str
 						seenSwapSig[sig] = true
 						flips = append(flips, MarketFlip{
 							Kind:          "swap",
-							ItemName:      fmt.Sprintf("%dx %s → %s", sw.ExchangeQty, cheapestIn.Name, sw.Name),
+							ItemName:      fmt.Sprintf("%dx %s%s → %s", swInfo.reqQty, cheapestIn.Name, coinAddNote, sw.Name),
 							ClassName:     sw.ClassName,
 							ColorHex:      sw.ColorHex,
 							ProfitCredits: profit,
+							HasLiquidExit: bestBuyUnit[outKey] > 0,
+							BuyStandBest:  bestBuyUnit[outKey],
 							IsGuaranteed:  false,
 							Summary:       fmt.Sprintf("You spend %dc total and end up holding 1x %s. Nobody else is selling %s for less than %dc%s — so if you resell it yourself in your own stand or trade for ~%dc, you make ~+%dc profit (not instant; you have to resell the item).", totalCost, sw.Name, sw.Name, estValue, bobbaNote, estValue, profit),
 							Steps: []FlipStep{
 								{
 									Action:   "BUY",
-									Title:    fmt.Sprintf("%dx %s — %dc (%dc ea)", sw.ExchangeQty, cheapestIn.Name, totalCost, cheapestIn.PriceNum),
+									Title:    fmt.Sprintf("%dx %s — %dc (%dc ea)", swInfo.reqQty, cheapestIn.Name, cheapestIn.PriceNum*swInfo.reqQty, cheapestIn.PriceNum),
 									Detail:   fmt.Sprintf("%s • %s • %d in stock", cheapestIn.RoomName, stallLabel(cheapestIn.StallName, cheapestIn.StallID), cheapestIn.Stock),
 									RoomID:   cheapestIn.RoomID,
 									RoomName: cheapestIn.RoomName,
@@ -1815,7 +2107,7 @@ func computeMarketFlipsWithArchive(records []MarketOfferRecord, archived map[str
 								},
 								{
 									Action:   "SWAP",
-									Title:    fmt.Sprintf("Give %dx %s → Get 1x %s", sw.ExchangeQty, cheapestIn.Name, sw.Name),
+									Title:    fmt.Sprintf("Give %dx %s%s → Get 1x %s", swInfo.reqQty, cheapestIn.Name, coinAddNote, sw.Name),
 									Detail:   fmt.Sprintf("%s • %s • %d in stock", sw.RoomName, stallLabel(sw.StallName, sw.StallID), sw.Stock),
 									RoomID:   sw.RoomID,
 									RoomName: sw.RoomName,
@@ -1854,27 +2146,31 @@ func computeMarketFlipsWithArchive(records []MarketOfferRecord, archived map[str
 
 		// 2c. 2-hop Swap Chain: Buy A -> Swap A->B (sw) -> Swap B->C (sw2) -> Sell C (instant CHAIN) or Value C (SWAP).
 		if cheapestIn != nil {
-			for _, sw2 := range swapsByIn[outKey] {
+			for _, sw2Info := range swapsByIn[outKey] {
+				sw2 := sw2Info.rec
 				if sw2.RoomID == cheapestIn.RoomID {
 					continue
 				}
-				out2Key := itemKey{cls: strings.ToLower(sw2.ClassName), color: normalizeColorKey(sw2.ColorRaw)}
+				out2Key := sw2Info.outKey
 				if out2Key == inKey {
 					continue // skip trivial back-and-forth
 				}
-				totalQtyA := sw.ExchangeQty * sw2.ExchangeQty
-				if totalQtyA <= 0 || totalQtyA > 20 || cheapestIn.Stock < totalQtyA || sw.Stock < sw2.ExchangeQty {
+				totalQtyA := swInfo.reqQty * sw2Info.reqQty
+				if totalQtyA <= 0 || totalQtyA > 20 || cheapestIn.Stock < totalQtyA || sw.Stock < sw2Info.reqQty {
 					continue
 				}
-				totalCost := cheapestIn.PriceNum * totalQtyA
+				totalCost := cheapestIn.PriceNum*totalQtyA + swInfo.coinCost*sw2Info.reqQty + sw2Info.coinCost
 
 				// Check if C has a direct coin Buy-Stand (instant 2-hop CHAIN!)
 				hitInstant2Hop := false
 				for _, b := range buyOffers[out2Key] {
-					if b.RoomID == cheapestIn.RoomID || b.RoomID == sw.RoomID || b.RoomID == sw2.RoomID {
+					if b.rec.RoomID == cheapestIn.RoomID || b.rec.RoomID == sw.RoomID || b.rec.RoomID == sw2.RoomID {
 						continue
 					}
-					payout := b.OfferCoinValue / b.ExchangeQty
+					if b.reqQty != 1 {
+						continue
+					}
+					payout := b.netPayout
 					profit := payout - totalCost
 					if profit <= 0 {
 						continue
@@ -1886,36 +2182,42 @@ func computeMarketFlipsWithArchive(records []MarketOfferRecord, archived map[str
 						ClassName:     sw2.ClassName,
 						ColorHex:      sw2.ColorHex,
 						ProfitCredits: profit,
+						HasLiquidExit: true,
+						BuyStandBest:  payout,
 						IsGuaranteed:  true,
-						Summary:       fmt.Sprintf("2-hop instant coin chain: buy %dx %s for %dc, swap to %dx %s, swap to %s, then sell for %dc (+%dc guaranteed).", totalQtyA, cheapestIn.Name, totalCost, sw2.ExchangeQty, sw.Name, sw2.Name, payout, profit),
+						Summary:       fmt.Sprintf("2-hop instant coin chain: buy %dx %s for %dc, swap to %dx %s, swap to %s, then sell for %dc (+%dc guaranteed).", totalQtyA, cheapestIn.Name, totalCost, sw2Info.reqQty, sw.Name, sw2.Name, payout, profit),
 						Steps: []FlipStep{
 							{
 								Action:   "BUY",
-								Title:    fmt.Sprintf("Buy %dx %s for %dc (%dc each)", totalQtyA, cheapestIn.Name, totalCost, cheapestIn.PriceNum),
+								Title:    fmt.Sprintf("Buy %dx %s for %dc (%dc each)", totalQtyA, cheapestIn.Name, cheapestIn.PriceNum*totalQtyA, cheapestIn.PriceNum),
 								Detail:   fmt.Sprintf("%s • %s • Stock: %dx", stallLabel(cheapestIn.StallName, cheapestIn.StallID), roomLabel(cheapestIn.RoomName, cheapestIn.RoomOwner, cheapestIn.RoomID), cheapestIn.Stock),
 								RoomID:   cheapestIn.RoomID,
 								RoomName: cheapestIn.RoomName,
+								StallID:  cheapestIn.StallID,
 							},
 							{
 								Action:   "SWAP",
-								Title:    fmt.Sprintf("Swap %dx %s → %dx %s", totalQtyA, cheapestIn.Name, sw2.ExchangeQty, sw.Name),
+								Title:    fmt.Sprintf("Swap %dx %s%s → %dx %s", totalQtyA, cheapestIn.Name, coinAddNote, sw2Info.reqQty, sw.Name),
 								Detail:   fmt.Sprintf("%s • %s • Stock: %dx", stallLabel(sw.StallName, sw.StallID), roomLabel(sw.RoomName, sw.RoomOwner, sw.RoomID), sw.Stock),
 								RoomID:   sw.RoomID,
 								RoomName: sw.RoomName,
+								StallID:  sw.StallID,
 							},
 							{
 								Action:   "SWAP",
-								Title:    fmt.Sprintf("Swap %dx %s → 1x %s", sw2.ExchangeQty, sw.Name, sw2.Name),
+								Title:    fmt.Sprintf("Swap %dx %s → 1x %s", sw2Info.reqQty, sw.Name, sw2.Name),
 								Detail:   fmt.Sprintf("%s • %s • Stock: %dx", stallLabel(sw2.StallName, sw2.StallID), roomLabel(sw2.RoomName, sw2.RoomOwner, sw2.RoomID), sw2.Stock),
 								RoomID:   sw2.RoomID,
 								RoomName: sw2.RoomName,
+								StallID:  sw2.StallID,
 							},
 							{
 								Action:   "SELL",
-								Title:    fmt.Sprintf("Sell 1x %s for %dc (%s)", sw2.Name, payout, b.Name),
-								Detail:   fmt.Sprintf("%s • %s • Stand stock: %dx", stallLabel(b.StallName, b.StallID), roomLabel(b.RoomName, b.RoomOwner, b.RoomID), b.Stock),
-								RoomID:   b.RoomID,
-								RoomName: b.RoomName,
+								Title:    fmt.Sprintf("Sell 1x %s for %dc (%s)", sw2.Name, payout, b.rec.Name),
+								Detail:   fmt.Sprintf("%s • %s • Stand stock: %dx", stallLabel(b.rec.StallName, b.rec.StallID), roomLabel(b.rec.RoomName, b.rec.RoomOwner, b.rec.RoomID), b.rec.Stock),
+								RoomID:   b.rec.RoomID,
+								RoomName: b.rec.RoomName,
+								StallID:  b.rec.StallID,
 							},
 						},
 						BuyPrice:      totalCost,
@@ -1924,14 +2226,16 @@ func computeMarketFlipsWithArchive(records []MarketOfferRecord, archived map[str
 						BuyRoomID:     cheapestIn.RoomID,
 						BuyRoomName:   cheapestIn.RoomName,
 						BuyRoomOwner:  cheapestIn.RoomOwner,
+						BuyStallID:    cheapestIn.StallID,
 						BuyStallName:  cheapestIn.StallName,
 						SellPrice:     payout,
 						SellPriceText: fmt.Sprintf("%dc", payout),
-						SellStock:     b.Stock,
-						SellRoomID:    b.RoomID,
-						SellRoomName:  b.RoomName,
-						SellRoomOwner: b.RoomOwner,
-						SellStallName: b.StallName,
+						SellStock:     b.rec.Stock,
+						SellRoomID:    b.rec.RoomID,
+						SellRoomName:  b.rec.RoomName,
+						SellRoomOwner: b.rec.RoomOwner,
+						SellStallID:   b.rec.StallID,
+						SellStallName: b.rec.StallName,
 					})
 				}
 
@@ -1951,29 +2255,34 @@ func computeMarketFlipsWithArchive(records []MarketOfferRecord, archived map[str
 									ClassName:     sw2.ClassName,
 									ColorHex:      sw2.ColorHex,
 									ProfitCredits: profit,
+									HasLiquidExit: bestBuyUnit[out2Key] > 0,
+									BuyStandBest:  bestBuyUnit[out2Key],
 									IsGuaranteed:  false,
 									Summary:       fmt.Sprintf("2-hop swap upgrade: buy %dx %s (%dc), swap to %s, then swap to %s — worth %dc at cheapest market listing (+%dc est).", totalQtyA, cheapestIn.Name, totalCost, sw.Name, sw2.Name, estValue, profit),
 									Steps: []FlipStep{
 										{
 											Action:   "BUY",
-											Title:    fmt.Sprintf("Buy %dx %s for %dc (%dc each)", totalQtyA, cheapestIn.Name, totalCost, cheapestIn.PriceNum),
+											Title:    fmt.Sprintf("Buy %dx %s for %dc (%dc each)", totalQtyA, cheapestIn.Name, cheapestIn.PriceNum*totalQtyA, cheapestIn.PriceNum),
 											Detail:   fmt.Sprintf("%s • %s • Stock: %dx", stallLabel(cheapestIn.StallName, cheapestIn.StallID), roomLabel(cheapestIn.RoomName, cheapestIn.RoomOwner, cheapestIn.RoomID), cheapestIn.Stock),
 											RoomID:   cheapestIn.RoomID,
 											RoomName: cheapestIn.RoomName,
+											StallID:  cheapestIn.StallID,
 										},
 										{
 											Action:   "SWAP",
-											Title:    fmt.Sprintf("Swap %dx %s → %dx %s", totalQtyA, cheapestIn.Name, sw2.ExchangeQty, sw.Name),
+											Title:    fmt.Sprintf("Swap %dx %s%s → %dx %s", totalQtyA, cheapestIn.Name, coinAddNote, sw2Info.reqQty, sw.Name),
 											Detail:   fmt.Sprintf("%s • %s • Stock: %dx", stallLabel(sw.StallName, sw.StallID), roomLabel(sw.RoomName, sw.RoomOwner, sw.RoomID), sw.Stock),
 											RoomID:   sw.RoomID,
 											RoomName: sw.RoomName,
+											StallID:  sw.StallID,
 										},
 										{
 											Action:   "SWAP",
-											Title:    fmt.Sprintf("Swap %dx %s → 1x %s", sw2.ExchangeQty, sw.Name, sw2.Name),
+											Title:    fmt.Sprintf("Swap %dx %s → 1x %s", sw2Info.reqQty, sw.Name, sw2.Name),
 											Detail:   fmt.Sprintf("%s • %s • Stock: %dx", stallLabel(sw2.StallName, sw2.StallID), roomLabel(sw2.RoomName, sw2.RoomOwner, sw2.RoomID), sw2.Stock),
 											RoomID:   sw2.RoomID,
 											RoomName: sw2.RoomName,
+											StallID:  sw2.StallID,
 										},
 										{
 											Action:   "VALUE",
@@ -1981,6 +2290,7 @@ func computeMarketFlipsWithArchive(records []MarketOfferRecord, archived map[str
 											Detail:   fmt.Sprintf("Cheapest other listing seen at %dc in %s", estValue, roomLabel(cheapestOut2.RoomName, cheapestOut2.RoomOwner, cheapestOut2.RoomID)),
 											RoomID:   cheapestOut2.RoomID,
 											RoomName: cheapestOut2.RoomName,
+											StallID:  cheapestOut2.StallID,
 										},
 									},
 									BuyPrice:      totalCost,
@@ -1989,6 +2299,7 @@ func computeMarketFlipsWithArchive(records []MarketOfferRecord, archived map[str
 									BuyRoomID:     cheapestIn.RoomID,
 									BuyRoomName:   cheapestIn.RoomName,
 									BuyRoomOwner:  cheapestIn.RoomOwner,
+									BuyStallID:    cheapestIn.StallID,
 									BuyStallName:  cheapestIn.StallName,
 									SellPrice:     estValue,
 									SellPriceText: fmt.Sprintf("2-hop swap • Cheapest market: %dc", estValue),
@@ -1996,6 +2307,7 @@ func computeMarketFlipsWithArchive(records []MarketOfferRecord, archived map[str
 									SellRoomID:    sw2.RoomID,
 									SellRoomName:  sw2.RoomName,
 									SellRoomOwner: sw2.RoomOwner,
+									SellStallID:   sw2.StallID,
 									SellStallName: sw2.StallName,
 								})
 							}
@@ -2006,14 +2318,16 @@ func computeMarketFlipsWithArchive(records []MarketOfferRecord, archived map[str
 		}
 
 		// 3. Bobba-valued Item-to-Item Swap fallback (when both sides have known Bobba values).
-		if !foundChain && sw.BobbaValue > 0 && sw.EffectiveCost > 0 && sw.BobbaDiff > 0 {
+		if !foundChain && swInfo.coinCost == 0 && sw.BobbaValue > 0 && sw.EffectiveCost > 0 && sw.BobbaDiff > 0 {
 			exName := formatFurniClassName(sw.ExchangeClass)
 			flips = append(flips, MarketFlip{
 				Kind:          "swap",
-				ItemName:      fmt.Sprintf("%dx %s → %s", sw.ExchangeQty, exName, sw.Name),
+				ItemName:      fmt.Sprintf("%dx %s → %s", swInfo.reqQty, exName, sw.Name),
 				ClassName:     sw.ClassName,
 				ColorHex:      sw.ColorHex,
 				ProfitCredits: sw.BobbaDiff,
+				HasLiquidExit: bestBuyUnit[outKey] > 0,
+				BuyStandBest:  bestBuyUnit[outKey],
 				IsGuaranteed:  false,
 				Summary:       fmt.Sprintf("Bobba-valued swap: trade %s (Bobba ~%dc) for %s (Bobba ~%dc) for an estimated +%dc value gain.", sw.PriceText, sw.EffectiveCost, sw.Name, sw.BobbaValue, sw.BobbaDiff),
 				Steps: []FlipStep{
@@ -2023,6 +2337,7 @@ func computeMarketFlipsWithArchive(records []MarketOfferRecord, archived map[str
 						Detail:   fmt.Sprintf("%s • %s • Stock: %dx", stallLabel(sw.StallName, sw.StallID), roomLabel(sw.RoomName, sw.RoomOwner, sw.RoomID), sw.Stock),
 						RoomID:   sw.RoomID,
 						RoomName: sw.RoomName,
+						StallID:  sw.StallID,
 					},
 					{
 						Action: "VALUE",
@@ -2036,6 +2351,7 @@ func computeMarketFlipsWithArchive(records []MarketOfferRecord, archived map[str
 				BuyRoomID:     sw.RoomID,
 				BuyRoomName:   sw.RoomName,
 				BuyRoomOwner:  sw.RoomOwner,
+				BuyStallID:    sw.StallID,
 				BuyStallName:  sw.StallName,
 				SellPrice:     sw.BobbaValue,
 				SellPriceText: fmt.Sprintf("Get %s (Bobba ~%dc)", sw.Name, sw.BobbaValue),
@@ -2043,7 +2359,177 @@ func computeMarketFlipsWithArchive(records []MarketOfferRecord, archived map[str
 		}
 	}
 
-	// 4. Bobba Under Value (bobba_under): coin-priced stands selling below imported Bobba guide value.
+	// 4. Market Floor Snipes (market_snipe): cheapest listing across >=3 distinct rooms is at least
+	// 10c AND >=15% below the 2nd-cheapest room's listing (catches forgotten-room steals even without Bobba!).
+	for k, sellers := range sellOffers {
+		// Pick cheapest offer per distinct room
+		byRoom := make(map[int]MarketOfferRecord)
+		for _, s := range sellers {
+			if prev, ok := byRoom[s.RoomID]; !ok || s.PriceNum < prev.PriceNum {
+				byRoom[s.RoomID] = s
+			}
+		}
+		if len(byRoom) < 3 {
+			continue
+		}
+		roomList := make([]MarketOfferRecord, 0, len(byRoom))
+		for _, s := range byRoom {
+			roomList = append(roomList, s)
+		}
+		sort.Slice(roomList, func(i, j int) bool {
+			if roomList[i].PriceNum != roomList[j].PriceNum {
+				return roomList[i].PriceNum < roomList[j].PriceNum
+			}
+			return roomList[i].RoomID < roomList[j].RoomID
+		})
+		cheapest := roomList[0]
+		second := roomList[1]
+		med := roomList[len(roomList)/2].PriceNum
+		diff := second.PriceNum - cheapest.PriceNum
+		if diff < 10 || second.PriceNum <= 0 || (diff*100)/second.PriceNum < 15 {
+			continue
+		}
+		liquidNote := ""
+		if bestBuyUnit[k] > 0 {
+			liquidNote = fmt.Sprintf(" • Active buy-stand pays %dc", bestBuyUnit[k])
+		}
+		flips = append(flips, MarketFlip{
+			Kind:          "market_snipe",
+			ItemName:      cheapest.Name,
+			ClassName:     cheapest.ClassName,
+			ColorHex:      cheapest.ColorHex,
+			ProfitCredits: diff,
+			TotalProfit:   diff * cheapest.Stock,
+			MaxRepeats:    cheapest.Stock,
+			HasLiquidExit: bestBuyUnit[k] > 0,
+			BuyStandBest:  bestBuyUnit[k],
+			IsGuaranteed:  false,
+			Summary:       fmt.Sprintf("Floor snipe: %s is listed at %dc in %s, while the next cheapest of %d rooms is %dc (median %dc) — %dc below floor%s.", cheapest.Name, cheapest.PriceNum, cheapest.RoomName, len(roomList), second.PriceNum, med, diff, liquidNote),
+			Steps: []FlipStep{
+				{
+					Action:   "BUY",
+					Title:    fmt.Sprintf("1x %s — %dc", cheapest.Name, cheapest.PriceNum),
+					Detail:   fmt.Sprintf("%s • %s • %d in stock", cheapest.RoomName, stallLabel(cheapest.StallName, cheapest.StallID), cheapest.Stock),
+					RoomID:   cheapest.RoomID,
+					RoomName: cheapest.RoomName,
+					StallID:  cheapest.StallID,
+				},
+				{
+					Action:   "RESELL",
+					Title:    fmt.Sprintf("2nd cheapest room: %dc (+%dc below floor)", second.PriceNum, diff),
+					Detail:   fmt.Sprintf("%s • Median %dc across %d rooms%s", second.RoomName, med, len(roomList), liquidNote),
+					RoomID:   second.RoomID,
+					RoomName: second.RoomName,
+					StallID:  second.StallID,
+				},
+			},
+			BuyPrice:      cheapest.PriceNum,
+			BuyPriceText:  fmt.Sprintf("Pay %dc", cheapest.PriceNum),
+			BuyStock:      cheapest.Stock,
+			BuyRoomID:     cheapest.RoomID,
+			BuyRoomName:   cheapest.RoomName,
+			BuyRoomOwner:  cheapest.RoomOwner,
+			BuyStallID:    cheapest.StallID,
+			BuyStallName:  cheapest.StallName,
+			SellPrice:     second.PriceNum,
+			SellPriceText: fmt.Sprintf("Floor %dc (med %dc)", second.PriceNum, med),
+			SellRoomID:    second.RoomID,
+			SellRoomName:  second.RoomName,
+			SellRoomOwner: second.RoomOwner,
+			SellStallID:   second.StallID,
+			SellStallName: second.StallName,
+		})
+	}
+
+	// 5. Own Shop Ideas (shop_spread): liquid items with active buy-stands and a wide bid-ask spread
+	// where you can run your own Buy-Stand (beating the highest buyer by 1-2c) and resell at the floor.
+	for k, blist := range buyOffers {
+		sellers := sellOffers[k]
+		if len(sellers) < 2 || len(blist) == 0 {
+			continue
+		}
+		var bestBuyer resolvedBuy
+		bestUnit := 0
+		for _, b := range blist {
+			u := b.netPayout / b.reqQty
+			if u > bestUnit {
+				bestUnit = u
+				bestBuyer = b
+			}
+		}
+		var cheapestSell MarketOfferRecord
+		for i, s := range sellers {
+			if i == 0 || s.PriceNum < cheapestSell.PriceNum {
+				cheapestSell = s
+			}
+		}
+		if bestUnit <= 0 || cheapestSell.PriceNum <= bestUnit {
+			continue
+		}
+		spread := cheapestSell.PriceNum - bestUnit
+		if spread < 5 || (spread*100)/cheapestSell.PriceNum < 15 {
+			continue
+		}
+		suggestBuy := bestUnit + 1
+		if spread >= 15 {
+			suggestBuy = bestUnit + 2
+		}
+		suggestSell := cheapestSell.PriceNum
+		if spread >= 10 {
+			suggestSell = cheapestSell.PriceNum - 1
+		}
+		estMargin := suggestSell - suggestBuy
+		if estMargin < 3 {
+			continue
+		}
+		flips = append(flips, MarketFlip{
+			Kind:          "shop_spread",
+			ItemName:      cheapestSell.Name,
+			ClassName:     cheapestSell.ClassName,
+			ColorHex:      cheapestSell.ColorHex,
+			ProfitCredits: estMargin,
+			HasLiquidExit: true,
+			BuyStandBest:  bestUnit,
+			IsGuaranteed:  false,
+			Summary:       fmt.Sprintf("Own shop spread: %s has %dc in active buy-stands (top bid %dc) and cheapest sell-stand is %dc. Set your own Buy-Stand at %dc and Sell-Stand at %dc for +%dc per flip.", cheapestSell.Name, buyCashPool[k], bestUnit, cheapestSell.PriceNum, suggestBuy, suggestSell, estMargin),
+			Steps: []FlipStep{
+				{
+					Action:   "BUY",
+					Title:    fmt.Sprintf("Set YOUR Buy-Stand at %dc (beats top bid %dc)", suggestBuy, bestUnit),
+					Detail:   fmt.Sprintf("Top competing buyer: %s (%dc total cash across %d buy-stand(s))", bestBuyer.rec.RoomName, buyCashPool[k], len(blist)),
+					RoomID:   bestBuyer.rec.RoomID,
+					RoomName: bestBuyer.rec.RoomName,
+					StallID:  bestBuyer.rec.StallID,
+				},
+				{
+					Action:   "RESELL",
+					Title:    fmt.Sprintf("Set YOUR Sell-Stand at %dc (+%dc margin)", suggestSell, estMargin),
+					Detail:   fmt.Sprintf("Current lowest seller: %dc in %s (%d total listings)", cheapestSell.PriceNum, cheapestSell.RoomName, len(sellers)),
+					RoomID:   cheapestSell.RoomID,
+					RoomName: cheapestSell.RoomName,
+					StallID:  cheapestSell.StallID,
+				},
+			},
+			BuyPrice:      suggestBuy,
+			BuyPriceText:  fmt.Sprintf("Bid %dc (top %dc)", suggestBuy, bestUnit),
+			BuyStock:      len(blist),
+			BuyRoomID:     bestBuyer.rec.RoomID,
+			BuyRoomName:   bestBuyer.rec.RoomName,
+			BuyRoomOwner:  bestBuyer.rec.RoomOwner,
+			BuyStallID:    bestBuyer.rec.StallID,
+			BuyStallName:  bestBuyer.rec.StallName,
+			SellPrice:     suggestSell,
+			SellPriceText: fmt.Sprintf("Sell %dc (%dc pool)", suggestSell, buyCashPool[k]),
+			SellStock:     len(sellers),
+			SellRoomID:    cheapestSell.RoomID,
+			SellRoomName:  cheapestSell.RoomName,
+			SellRoomOwner: cheapestSell.RoomOwner,
+			SellStallID:   cheapestSell.StallID,
+			SellStallName: cheapestSell.StallName,
+		})
+	}
+
+	// 6. Bobba Under Value (bobba_under): coin-priced stands selling below imported Bobba guide value.
 	for _, r := range records {
 		if r.RoomID <= 0 || r.Stock <= 0 || r.IsCoinOffer || !r.ExchangeIsCoin || r.PriceNum <= 0 {
 			continue
@@ -2051,9 +2537,13 @@ func computeMarketFlipsWithArchive(records []MarketOfferRecord, archived map[str
 		if r.BobbaValue <= 0 || r.BobbaDiff <= 0 {
 			continue
 		}
+		k := itemKey{cls: strings.ToLower(r.ClassName), color: normalizeColorKey(r.ColorRaw)}
 		valueDetail := "Based on imported Bobba CSV guide value"
 		if r.MarketMedian > 0 {
 			valueDetail = fmt.Sprintf("Live market avg: %dc across %d room(s)", r.MarketMedian, r.MarketRoomCount)
+		}
+		if bestBuyUnit[k] > 0 {
+			valueDetail += fmt.Sprintf(" • Active buy-stand pays %dc", bestBuyUnit[k])
 		}
 		flips = append(flips, MarketFlip{
 			Kind:          "bobba_under",
@@ -2061,6 +2551,10 @@ func computeMarketFlipsWithArchive(records []MarketOfferRecord, archived map[str
 			ClassName:     r.ClassName,
 			ColorHex:      r.ColorHex,
 			ProfitCredits: r.BobbaDiff,
+			TotalProfit:   r.BobbaDiff * r.Stock,
+			MaxRepeats:    r.Stock,
+			HasLiquidExit: bestBuyUnit[k] > 0,
+			BuyStandBest:  bestBuyUnit[k],
 			IsGuaranteed:  false,
 			Summary:       fmt.Sprintf("Listed below Bobba value: buy 1x %s for %dc (Bobba %dc, +%dc / %d%% below).", r.Name, r.PriceNum, r.BobbaValue, r.BobbaDiff, r.BobbaDiffPct),
 			Steps: []FlipStep{
@@ -2093,12 +2587,21 @@ func computeMarketFlipsWithArchive(records []MarketOfferRecord, archived map[str
 
 	for i := range flips {
 		f := &flips[i]
+		if f.MaxRepeats <= 0 {
+			f.MaxRepeats = 1
+		}
+		if f.TotalProfit <= 0 {
+			f.TotalProfit = f.ProfitCredits * f.MaxRepeats
+		}
+		if f.BuyPrice > 0 {
+			f.ROIPct = (f.ProfitCredits * 100) / f.BuyPrice
+		}
 		f.Key = fmt.Sprintf("%s|%s|%d|%d|%d|%d", f.Kind, strings.ToLower(f.ClassName), f.BuyRoomID, f.BuyStallID, f.SellRoomID, f.SellStallID)
 		if archived != nil && archived[f.Key] {
 			f.Archived = true
 		}
 	}
-	order := map[string]int{"arbitrage": 0, "chain": 1, "swap": 2, "bobba_under": 3}
+	order := map[string]int{"arbitrage": 0, "chain": 1, "market_snipe": 2, "shop_spread": 3, "swap": 4, "bobba_under": 5}
 	sort.Slice(flips, func(i, j int) bool {
 		if order[flips[i].Kind] != order[flips[j].Kind] {
 			return order[flips[i].Kind] < order[flips[j].Kind]
@@ -2174,10 +2677,12 @@ func parseSingleMarketOffer(data []byte, pos int) (MarketOfferRecord, int, bool)
 	var priceParts []string
 	var coinBreakdown []string
 	priceNum := 0
+	coinReqTotal := 0
 	allExchangeCoins := exCount > 0
 	firstExClass := ""
 	firstExColor := ""
 	firstExQty := 0
+	nonCoinCount := 0
 	for i := 0; i < exCount; i++ {
 		exClass, q1, b1 := readShockwaveInString(data, cur)
 		exQty, q2, b2 := readVL64(data, q1)
@@ -2188,7 +2693,14 @@ func parseSingleMarketOffer(data []byte, pos int) (MarketOfferRecord, int, bool)
 		label, num, isCoin := formatExchangePrice(exClass, exQty)
 		if !isCoin {
 			allExchangeCoins = false
+			nonCoinCount++
+			if firstExClass == "" {
+				firstExClass = exClass
+				firstExColor = exCol
+				firstExQty = exQty
+			}
 		} else {
+			coinReqTotal += num
 			priceNum += num
 			if unitVal, ok := coinUnitValue(exClass); ok {
 				coinBreakdown = append(coinBreakdown, fmt.Sprintf("%dx %dc", exQty, unitVal))
@@ -2196,16 +2708,15 @@ func parseSingleMarketOffer(data []byte, pos int) (MarketOfferRecord, int, bool)
 				coinBreakdown = append(coinBreakdown, fmt.Sprintf("%dc", num))
 			}
 		}
-		if i == 0 {
-			firstExClass = exClass
-			firstExColor = exCol
-			firstExQty = exQty
-			if !isCoin {
-				priceNum = num
-			}
+		if i == 0 && !isCoin {
+			priceNum = num
 		}
 		priceParts = append(priceParts, label)
 		cur = q3
+	}
+	if allExchangeCoins && exCount > 0 && firstExClass == "" {
+		// Preserve coin-only exchange metadata
+		firstExQty = priceNum
 	}
 	kind := "Wall"
 	if strings.HasPrefix(strings.ToUpper(strings.TrimSpace(otype)), "S") {
@@ -2219,6 +2730,10 @@ func parseSingleMarketOffer(data []byte, pos int) (MarketOfferRecord, int, bool)
 		priceText = "—"
 	}
 	offerCoinVal, isCoinOffer := coinUnitValue(cls)
+	exCoinCost := 0
+	if !allExchangeCoins && nonCoinCount == 1 && coinReqTotal > 0 {
+		exCoinCost = coinReqTotal
+	}
 	return MarketOfferRecord{
 		OfferID:          offerID,
 		Stock:            stock,
@@ -2236,6 +2751,7 @@ func parseSingleMarketOffer(data []byte, pos int) (MarketOfferRecord, int, bool)
 		ExchangeColorRaw: firstExColor,
 		ExchangeQty:      firstExQty,
 		ExchangeReqCount: exCount,
+		ExchangeCoinCost: exCoinCost,
 	}, cur, true
 }
 

@@ -455,10 +455,19 @@
             <option value="all">All profit opportunities</option>
             <option value="arbitrage">Instant Coin Flips (FLIP)</option>
             <option value="chain">Instant Swap Chains (CHAIN)</option>
+            <option value="market_snipe">Floor Snipes (SNIPE)</option>
+            <option value="shop_spread">Own Shop Ideas (SHOP)</option>
             <option value="swap">Market / Bobba Swaps (SWAP)</option>
             <option value="bobba_under">Bobba Under Value (BOBBA)</option>
           </select>
+          <select id="flipsSort" title="Sort profit opportunities">
+            <option value="default">Sort: Category + Profit</option>
+            <option value="profit">Sort: Highest Profit (1x)</option>
+            <option value="total">Sort: Highest Total (× Stock)</option>
+            <option value="roi">Sort: Best ROI %</option>
+          </select>
           <input id="flipsSearch" class="flex-1" type="search" placeholder="Filter by item name, room, or owner…">
+          <label class="check" title="Only show items with an active cash buy-stand exit (hide dead rares)"><input id="flipsLiquidOnly" type="checkbox"> Liquid Only</label>
           <label class="check"><input id="flipsShowArchived" type="checkbox"> <span id="flipsArchivedLabel">Archived (0)</span></label>
           <span id="flipsStats" class="curr-pill">0 offers scanned</span>
         </section>
@@ -466,6 +475,8 @@
           <button type="button" class="small" data-flip-section="all">All (0)</button>
           <button type="button" class="small secondary" data-flip-section="arbitrage">Instant Flips (0)</button>
           <button type="button" class="small secondary" data-flip-section="chain">Swap Chains (0)</button>
+          <button type="button" class="small secondary" data-flip-section="market_snipe">Floor Snipes (0)</button>
+          <button type="button" class="small secondary" data-flip-section="shop_spread">Own Shop Ideas (0)</button>
           <button type="button" class="small secondary" data-flip-section="swap">Swaps (0)</button>
           <button type="button" class="small secondary" data-flip-section="bobba_under">Bobba Under Value (0)</button>
         </section>
@@ -487,7 +498,7 @@
               <strong id="flipDetailTitle">Click any row above to see the step-by-step plan</strong>
               <span id="flipDetailProfit" class="profit-pill" hidden>+0c</span>
             </div>
-            <span id="flipDetailHint" class="muted">FLIP &amp; CHAIN = instant coins • SWAP = buy cheaper &amp; resell • BOBBA = listed under Bobba value</span>
+            <span id="flipDetailHint" class="muted">FLIP &amp; CHAIN = instant cash • SNIPE = deep below 2nd-cheapest room • SHOP = run your own buy+sell stand • SWAP = trade up • BOBBA = below Bobba</span>
           </div>
           <div id="flipDetailSteps" class="flip-detail-steps"></div>
         </section>
@@ -555,6 +566,7 @@
       <section id="view-stallfinder" class="view">
         <section class="toolbar compact" aria-label="Stall finder controls">
           <button id="scanRoomFurniStallsBtn" type="button" title="Scan hotel stalls (OUT 1307) for every item currently shown in the list below">Scan List (0)</button>
+          <button id="scanBuyStandStallsBtn" type="button" title="Scan hotel stalls (OUT 1307) ONLY for liquid items that have active cash buy-stands — finds forgotten rooms fast!">Scan Buy-Stand Items (0)</button>
           <button id="scanBobbaStallsBtn" type="button" class="secondary" title="Scan hotel stalls (OUT 1307) for all saved items that have a Bobba value">Scan Bobba Rares (0)</button>
           <button id="stopRoomFurniStallsBtn" type="button" class="secondary" hidden>Stop</button>
           <label class="check"><input id="stallFinderRoomOnly" type="checkbox"> Current room only</label>
