@@ -59,6 +59,27 @@ type App struct {
 	marketRecords       []MarketOfferRecord
 	lastMarketStallID   int
 	lastMarketStallName string
+	autoScanStalls      bool
+	scanningStalls      bool
+	scanStatusText      string
+	scanGen             uint64
+	silentScanStalls    map[int]bool
+	bobbaAPIKey         string
+	bobbaConfigPath     string
+	bobbaCachePath      string
+	marketRecordsPath   string
+	bobbaAutoLookup     bool
+	bobbaRateLimited    bool
+	bobbaCache          map[string]BobbaCacheEntry
+	bobbaPending        map[string]bool
+	bobbaQueue          chan string
+	roomTourPath        string
+	tourRooms           map[int]TourRoom
+	tourRunning         bool
+	tourStatusText      string
+	tourGen             uint64
+	activeObjectsSeq    uint64
+	tourEntryDenied     bool
 	activity            ActivityState
 	tasks               TasksState
 	messengerLog        []MessengerEntry
@@ -66,25 +87,32 @@ type App struct {
 
 func NewApp(ext *g.Ext) *App {
 	return &App{
-		ext:        ext,
-		history:    make([]capturedPacket, 0, historyLimit),
-		nextID:     1,
-		lastError:  "",
-		roomUsers:  make(map[int]RoomUser),
-		inventory:  make(map[int]InventoryItem),
-		roomFurni:  make(map[string]RoomFurniItem),
-		tradeState: TradeState{Status: "No active trade"},
+		ext:              ext,
+		history:          make([]capturedPacket, 0, historyLimit),
+		nextID:           1,
+		lastError:        "",
+		roomUsers:        make(map[int]RoomUser),
+		inventory:        make(map[int]InventoryItem),
+		roomFurni:        make(map[string]RoomFurniItem),
+		silentScanStalls: make(map[int]bool),
+		bobbaCache:       make(map[string]BobbaCacheEntry),
+		bobbaPending:     make(map[string]bool),
+		tourRooms:        make(map[int]TourRoom),
+		tradeState:       TradeState{Status: "No active trade"},
 	}
 }
 
 func (a *App) startup(ctx context.Context) {
 	a.ctx = ctx
+	a.initBobba()
+	a.initRoomTour()
 	go a.runExt()
 }
 
 func (a *App) setupExt() {
 	a.registerActionHeaders()
 	a.registerSuiteHeaders()
+	a.registerTourHeaders()
 
 	a.ext.Activated(func() {
 		if a.ctx != nil {

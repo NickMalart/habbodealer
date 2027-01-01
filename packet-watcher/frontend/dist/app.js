@@ -10,6 +10,7 @@ const state = {
   loading: false,
   generation: 0,
   room: { users: [], userCount: 0, chatFeed: [], trade: { status: "No active trade", offers: [] } },
+  tour: { rooms: [], totalCount: 0, selectedCount: 0, running: false, statusText: "" },
   suite: {
     currencies: {},
     inventory: [],
@@ -36,7 +37,7 @@ const ui = {
   navPacketsCount: el("navPacketsCount"), navUsersCount: el("navUsersCount"),
   navTradeState: el("navTradeState"), navInvCount: el("navInvCount"),
   navFurniCount: el("navFurniCount"), navFeedCount: el("navFeedCount"),
-  navModCount: el("navModCount"), navMarketCount: el("navMarketCount"), navFlipsCount: el("navFlipsCount"), navMsgCount: el("navMsgCount"),
+  navModCount: el("navModCount"), navMarketCount: el("navMarketCount"), navFlipsCount: el("navFlipsCount"), navTourCount: el("navTourCount"), navMsgCount: el("navMsgCount"),
   quickRefreshUsers: el("quickRefreshUsers"), quickWave: el("quickWave"), quickCloseTrade: el("quickCloseTrade"),
 
   pause: el("pause"), clear: el("clear"), direction: el("direction"), filter: el("filter"),
@@ -70,9 +71,21 @@ const ui = {
   bannedList: el("bannedList"), watchlistChips: el("watchlistChips"), modAlerts: el("modAlerts"),
 
   marketSearch: el("marketSearch"), marketSort: el("marketSort"), marketCurrentRoom: el("marketCurrentRoom"),
+  bobbaBadge: el("bobbaBadge"), scanStallsBtn: el("scanStallsBtn"), autoScanStalls: el("autoScanStalls"),
+  autoBobbaLookup: el("autoBobbaLookup"), belowBobbaOnly: el("belowBobbaOnly"),
   clearMarketBtn: el("clearMarketBtn"), marketRows: el("marketRows"), marketEmpty: el("marketEmpty"),
+  saveSnapBtn: el("saveSnapBtn"), snapSelect: el("snapSelect"), compareSnapBtn: el("compareSnapBtn"),
+  restoreSnapBtn: el("restoreSnapBtn"), closeCompareBtn: el("closeCompareBtn"),
+  marketLivePanel: el("marketLivePanel"), marketComparePanel: el("marketComparePanel"),
+  compareRows: el("compareRows"), compareEmpty: el("compareEmpty"),
 
   flipsKind: el("flipsKind"), flipsSearch: el("flipsSearch"), flipsRows: el("flipsRows"), flipsEmpty: el("flipsEmpty"),
+
+  tourKeywords: el("tourKeywords"), tourSearchBtn: el("tourSearchBtn"), tourStartBtn: el("tourStartBtn"),
+  tourStatus: el("tourStatus"), tourFilter: el("tourFilter"), tourFilterText: el("tourFilterText"),
+  tourSelectVisBtn: el("tourSelectVisBtn"), tourUnselectAllBtn: el("tourUnselectAllBtn"),
+  tourAddId: el("tourAddId"), tourAddBtn: el("tourAddBtn"), tourClearBtn: el("tourClearBtn"),
+  tourRows: el("tourRows"), tourEmpty: el("tourEmpty"),
 
   msgSearch: el("msgSearch"), clearMsgBtn: el("clearMsgBtn"), msgRows: el("msgRows"), msgEmpty: el("msgEmpty")
 };
@@ -728,16 +741,53 @@ function renderModeration() {
 function renderMarket() {
   const list = (state.suite && state.suite.market) || [];
   const cur = (state.suite && state.suite.currentRoom) || {};
+  const stallCount = Number((state.suite && state.suite.roomStallCount) || 0);
+  const scanning = !!(state.suite && state.suite.scanningStalls);
+  const scanText = (state.suite && state.suite.scanStatusText) || "";
+
   ui.navMarketCount.textContent = String(list.length);
+  if (ui.scanStallsBtn) {
+    ui.scanStallsBtn.textContent = scanning
+      ? `Stop (${scanText || "Scanning…"})`
+      : `Scan Room Stands (${stallCount})`;
+    ui.scanStallsBtn.classList.toggle("active", scanning);
+    ui.scanStallsBtn.disabled = !scanning && stallCount === 0;
+  }
+  if (ui.autoScanStalls) {
+    ui.autoScanStalls.checked = !!(state.suite && state.suite.autoScanStalls);
+  }
+  if (ui.autoBobbaLookup) {
+    ui.autoBobbaLookup.checked = !!(state.suite && state.suite.bobbaAutoLookup);
+  }
+  if (ui.bobbaBadge) {
+    const ok = !!(state.suite && state.suite.bobbaConfigured);
+    const limited = !!(state.suite && state.suite.bobbaRateLimited);
+    const cached = Number((state.suite && state.suite.bobbaCached) || 0);
+    const pending = Number((state.suite && state.suite.bobbaPending) || 0);
+    if (!ok) {
+      ui.bobbaBadge.textContent = "Bobba: No API key";
+    } else if (limited) {
+      ui.bobbaBadge.textContent = `Bobba: Daily limit (50/50) • ${cached} cached`;
+    } else {
+      ui.bobbaBadge.textContent = `Bobba: ${cached} cached${pending ? ` (${pending} checking…)` : ""}`;
+    }
+  }
   ui.marketCurrentRoom.textContent = cur.id
     ? `Room: ${cur.name || "#" + cur.id} (${cur.owner || "—"})`
     : "Room: —";
 
   const q = ui.marketSearch.value.trim().toLowerCase();
+  const belowOnly = !!(ui.belowBobbaOnly && ui.belowBobbaOnly.checked);
   const sortMode = ui.marketSort ? ui.marketSort.value : "newest";
-  let visible = list.filter(m => !q || `${m.name} ${m.className} ${m.priceText} ${m.stallName} ${m.roomName} ${m.roomOwner} ${m.roomId}`.toLowerCase().includes(q));
+  let visible = list.filter(m => {
+    if (belowOnly && !(m.bobbaValue > 0 && m.bobbaDiff > 0)) return false;
+    if (!q) return true;
+    return `${m.name} ${m.className} ${m.priceText} ${m.stallName} ${m.roomName} ${m.roomOwner} ${m.roomId}`.toLowerCase().includes(q);
+  });
   visible = [...visible];
-  if (sortMode === "price-asc") {
+  if (sortMode === "bobba-diff") {
+    visible.sort((a, b) => (b.bobbaDiff || -999999) - (a.bobbaDiff || -999999));
+  } else if (sortMode === "price-asc") {
     visible.sort((a, b) => (a.priceNum || 0) - (b.priceNum || 0));
   } else if (sortMode === "stock-desc") {
     visible.sort((a, b) => (b.stock || 0) - (a.stock || 0));
@@ -768,6 +818,44 @@ function renderMarket() {
     pill.textContent = m.priceText || "—";
     priceCell.appendChild(pill);
     row.appendChild(priceCell);
+
+    const bobbaCell = document.createElement("td");
+    if (m.bobbaValue > 0) {
+      const valEl = document.createElement("div");
+      valEl.textContent = `${m.bobbaValue}c`;
+      bobbaCell.appendChild(valEl);
+      if (m.bobbaDiff > 0) {
+        const diffEl = document.createElement("span");
+        diffEl.className = "bobba-good";
+        diffEl.textContent = `+${m.bobbaDiff}c (${m.bobbaDiffPct}% below)`;
+        bobbaCell.appendChild(diffEl);
+      } else if (m.bobbaDiff < 0) {
+        const diffEl = document.createElement("div");
+        diffEl.className = "bobba-over";
+        diffEl.textContent = `${m.bobbaDiff}c over`;
+        bobbaCell.appendChild(diffEl);
+      }
+    } else if (!m.isCoinOffer && m.name) {
+      const checkBtn = document.createElement("button");
+      checkBtn.type = "button";
+      checkBtn.className = "small secondary";
+      checkBtn.textContent = "Check";
+      checkBtn.title = "Look up on Bobba.me";
+      checkBtn.addEventListener("click", async () => {
+        const api = backend();
+        if (!api) return;
+        try {
+          await api.LookupBobbaItem(m.name);
+          showToast(`Checking ${m.name} on Bobba.me…`);
+        } catch (e) {
+          showToast(String(e));
+        }
+      });
+      bobbaCell.appendChild(checkBtn);
+    } else {
+      bobbaCell.textContent = "—";
+    }
+    row.appendChild(bobbaCell);
 
     addCell(row, m.stallName || `Stand #${m.stallId || "?"}`);
 
@@ -823,15 +911,15 @@ function renderFlips() {
 
     const typeCell = document.createElement("td");
     const typePill = document.createElement("span");
-    typePill.className = f.kind === "arbitrage" ? "kind-pill dice" : "kind-pill shout";
-    typePill.textContent = f.kind === "arbitrage" ? "FLIP" : "DEAL";
+    typePill.className = f.kind === "arbitrage" ? "kind-pill dice" : "kind-pill chat";
+    typePill.textContent = f.kind === "arbitrage" ? "FLIP" : "BOBBA";
     typeCell.appendChild(typePill);
     row.appendChild(typeCell);
 
     const profCell = document.createElement("td");
     const profPill = document.createElement("span");
-    profPill.className = f.kind === "arbitrage" ? "profit-pill" : "spread-pill";
-    profPill.textContent = f.kind === "arbitrage" ? `+${f.profitCredits}c` : `-${f.profitCredits}c`;
+    profPill.className = f.kind === "arbitrage" ? "profit-pill" : "bobba-good";
+    profPill.textContent = `+${f.profitCredits}c`;
     profCell.appendChild(profPill);
     row.appendChild(profCell);
 
@@ -848,8 +936,10 @@ function renderFlips() {
     row.appendChild(itemCell);
 
     addCell(row, `${f.buyPriceText} (${f.buyStock}x) • ${f.buyRoomName || "#" + f.buyRoomId}`);
-    const sellPrefix = f.kind === "arbitrage" ? `Pays ${f.sellPriceText}` : `Other sells ${f.sellPriceText}`;
-    addCell(row, `${sellPrefix} • ${f.sellRoomName || "#" + f.sellRoomId}`);
+    const sellLabel = f.kind === "arbitrage"
+      ? `Pays ${f.sellPriceText} • ${f.sellRoomName || "#" + f.sellRoomId}`
+      : `${f.sellPriceText}`;
+    addCell(row, sellLabel);
 
     const actCell = document.createElement("td");
     const btns = document.createElement("div");
@@ -863,16 +953,19 @@ function renderFlips() {
       if (!api) return;
       try { await api.GoToRoom(f.buyRoomId); showToast(`Going to buy room #${f.buyRoomId}…`); } catch (e) { showToast(String(e)); }
     });
-    const sellBtn = document.createElement("button");
-    sellBtn.type = "button";
-    sellBtn.className = "small secondary";
-    sellBtn.textContent = f.kind === "arbitrage" ? "Go Sell" : "Other";
-    sellBtn.addEventListener("click", async () => {
-      const api = backend();
-      if (!api) return;
-      try { await api.GoToRoom(f.sellRoomId); showToast(`Going to room #${f.sellRoomId}…`); } catch (e) { showToast(String(e)); }
-    });
-    btns.append(buyBtn, sellBtn);
+    btns.appendChild(buyBtn);
+    if (f.kind === "arbitrage" && f.sellRoomId > 0) {
+      const sellBtn = document.createElement("button");
+      sellBtn.type = "button";
+      sellBtn.className = "small secondary";
+      sellBtn.textContent = "Go Sell";
+      sellBtn.addEventListener("click", async () => {
+        const api = backend();
+        if (!api) return;
+        try { await api.GoToRoom(f.sellRoomId); showToast(`Going to sell room #${f.sellRoomId}…`); } catch (e) { showToast(String(e)); }
+      });
+      btns.appendChild(sellBtn);
+    }
     actCell.appendChild(btns);
     row.appendChild(actCell);
 
@@ -880,6 +973,88 @@ function renderFlips() {
   }
   ui.flipsRows.replaceChildren(frag);
   ui.flipsEmpty.hidden = visible.length !== 0;
+}
+
+// --- ROOM FINDER & AUTO-TOUR VIEW ---
+
+function getVisibleTourRooms() {
+  const rooms = (state.tour && state.tour.rooms) || [];
+  const mode = ui.tourFilter ? ui.tourFilter.value : "all";
+  const q = (ui.tourFilterText ? ui.tourFilterText.value : "").trim().toLowerCase();
+  return rooms.filter(r => {
+    if (mode === "open" && r.door && r.door !== "open") return false;
+    if (mode === "empty" && r.userCount !== 0) return false;
+    if (mode === "unscanned" && r.lastScanned) return false;
+    if (mode === "selected" && !r.selected) return false;
+    if (!q) return true;
+    return `${r.name} ${r.owner} ${r.roomId} ${r.description}`.toLowerCase().includes(q);
+  });
+}
+
+function renderTour() {
+  const t = state.tour || { rooms: [], totalCount: 0, selectedCount: 0, running: false, statusText: "" };
+  ui.navTourCount.textContent = t.running ? "LIVE" : String(t.totalCount || 0);
+  if (ui.tourStartBtn) {
+    ui.tourStartBtn.textContent = t.running ? "Stop Auto-Tour" : `Start Auto-Tour (${t.selectedCount || 0})`;
+    ui.tourStartBtn.classList.toggle("active", !!t.running);
+    ui.tourStartBtn.disabled = !t.running && !(t.selectedCount > 0);
+  }
+  if (ui.tourStatus) {
+    ui.tourStatus.textContent = t.statusText || (t.running ? "Running…" : "Idle");
+  }
+
+  const visible = getVisibleTourRooms();
+  const frag = document.createDocumentFragment();
+  for (const r of visible) {
+    const row = document.createElement("tr");
+
+    const chkCell = document.createElement("td");
+    chkCell.style.textAlign = "center";
+    const chk = document.createElement("input");
+    chk.type = "checkbox";
+    chk.checked = !!r.selected;
+    chk.addEventListener("change", async () => {
+      const api = backend();
+      if (api) await api.SetTourRoomSelected(r.roomId, !!chk.checked);
+    });
+    chkCell.appendChild(chk);
+    row.appendChild(chkCell);
+
+    addCell(row, `${r.name || "Room #" + r.roomId} (#${r.roomId})`);
+    addCell(row, r.owner || "—");
+    const doorTag = r.door && r.door !== "open" ? ` • ${r.door}` : "";
+    addCell(row, `${r.userCount}/${r.maxUsers || "?"}${doorTag}`, "num");
+    addCell(row, r.status || "Pending");
+
+    const actCell = document.createElement("td");
+    const btns = document.createElement("div");
+    btns.className = "inline-btns";
+    const goBtn = document.createElement("button");
+    goBtn.type = "button";
+    goBtn.className = "small";
+    goBtn.textContent = "Go";
+    goBtn.addEventListener("click", async () => {
+      const api = backend();
+      if (!api) return;
+      try { await api.GoToRoom(r.roomId); showToast(`Going to ${r.name || "#" + r.roomId}…`); } catch (e) { showToast(String(e)); }
+    });
+    const rmBtn = document.createElement("button");
+    rmBtn.type = "button";
+    rmBtn.className = "small secondary";
+    rmBtn.textContent = "×";
+    rmBtn.title = "Remove from list";
+    rmBtn.addEventListener("click", async () => {
+      const api = backend();
+      if (api) await api.RemoveTourRoom(r.roomId);
+    });
+    btns.append(goBtn, rmBtn);
+    actCell.appendChild(btns);
+    row.appendChild(actCell);
+
+    frag.appendChild(row);
+  }
+  ui.tourRows.replaceChildren(frag);
+  ui.tourEmpty.hidden = visible.length !== 0;
 }
 
 // --- MESSENGER VIEW ---
@@ -915,11 +1090,12 @@ async function refresh() {
   const generation = state.generation;
   state.loading = true;
   try {
-    const [status, incoming, room, suite] = await Promise.all([
+    const [status, incoming, room, suite, tour] = await Promise.all([
       api.GetStatus(),
       api.GetPackets(state.lastID),
       api.GetRoomState(),
-      api.GetSuiteState()
+      api.GetSuiteState(),
+      api.GetTourState()
     ]);
     if (generation !== state.generation) return;
     state.status = status || {};
@@ -945,6 +1121,10 @@ async function refresh() {
       renderMarket();
       renderFlips();
       renderMessenger();
+    }
+    if (tour) {
+      state.tour = tour;
+      renderTour();
     }
     renderStatus();
   } catch (error) {
@@ -1029,12 +1209,235 @@ ui.refreshBansBtn.addEventListener("click", async () => { const api = backend();
 ui.watchAddBtn.addEventListener("click", async () => { const api = backend(); const name = ui.watchAddInput.value.trim(); if (api && name) { await api.AddWatchlistUser(name); ui.watchAddInput.value = ""; showToast(`Watching ${name}`); } });
 ui.marketSearch.addEventListener("input", renderMarket);
 ui.marketSort.addEventListener("change", renderMarket);
-ui.clearMarketBtn.addEventListener("click", async () => { const api = backend(); if (api) { await api.ClearMarketLog(); state.suite.market = []; state.suite.marketFlips = []; renderMarket(); renderFlips(); } });
+if (ui.belowBobbaOnly) ui.belowBobbaOnly.addEventListener("change", renderMarket);
+ui.scanStallsBtn.addEventListener("click", async () => {
+  const api = backend();
+  if (!api) return;
+  if (state.suite && state.suite.scanningStalls) {
+    await api.StopStallScan();
+    showToast("Stopped stand scan");
+    return;
+  }
+  try {
+    await api.ScanRoomStalls();
+    showToast("Scanning all market stands in room…");
+  } catch (e) {
+    showToast(String(e));
+  }
+});
+ui.autoScanStalls.addEventListener("change", async () => {
+  const api = backend();
+  if (!api) return;
+  const enabled = !!ui.autoScanStalls.checked;
+  await api.SetAutoScanStalls(enabled);
+  showToast(enabled ? "Auto-scan stands enabled" : "Auto-scan stands disabled");
+});
+ui.autoBobbaLookup.addEventListener("change", async () => {
+  const api = backend();
+  if (!api) return;
+  const enabled = !!ui.autoBobbaLookup.checked;
+  await api.SetBobbaAutoLookup(enabled);
+  showToast(enabled ? "Auto Bobba lookup enabled" : "Auto Bobba lookup paused (manual Check only)");
+});
+ui.clearMarketBtn.addEventListener("click", async () => {
+  const api = backend();
+  if (!api) return;
+  const count = ((state.suite && state.suite.market) || []).length;
+  const ok = window.confirm(
+    count > 0
+      ? `Archive your ${count} recorded market items into a saved snapshot and start a fresh list?\n\nYou can restore or compare this snapshot anytime from the Snapshots dropdown.`
+      : "Clear the recorded market list?"
+  );
+  if (!ok) return;
+  try {
+    const meta = await api.ArchiveAndClearMarket();
+    state.suite.market = [];
+    state.suite.marketFlips = [];
+    renderMarket();
+    renderFlips();
+    await refreshSnapshots();
+    showToast(meta && meta.id ? `Archived to snapshot "${meta.label}" and cleared` : "Cleared recorded market");
+  } catch (e) {
+    showToast(`Archive failed: ${e}`);
+  }
+});
+
+async function refreshSnapshots() {
+  const api = backend();
+  if (!api || !ui.snapSelect) return;
+  try {
+    const list = (await api.ListMarketSnapshots()) || [];
+    const prev = ui.snapSelect.value;
+    ui.snapSelect.innerHTML = "";
+    if (!list.length) {
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = "Saved snapshots (none yet)";
+      ui.snapSelect.appendChild(opt);
+      ui.compareSnapBtn.disabled = true;
+      ui.restoreSnapBtn.disabled = true;
+      return;
+    }
+    for (const s of list) {
+      const opt = document.createElement("option");
+      opt.value = s.id;
+      opt.textContent = `${s.label} • ${s.itemCount} items (${s.roomCount} rooms)`;
+      ui.snapSelect.appendChild(opt);
+    }
+    if (prev && list.some(s => s.id === prev)) {
+      ui.snapSelect.value = prev;
+    }
+    ui.compareSnapBtn.disabled = !ui.snapSelect.value;
+    ui.restoreSnapBtn.disabled = !ui.snapSelect.value;
+  } catch (_) {}
+}
+
+ui.saveSnapBtn.addEventListener("click", async () => {
+  const api = backend();
+  if (!api) return;
+  try {
+    const meta = await api.SaveMarketSnapshot("");
+    await refreshSnapshots();
+    showToast(`Saved snapshot "${meta.label}" (${meta.itemCount} items)`);
+  } catch (e) {
+    showToast(`Save failed: ${e}`);
+  }
+});
+
+ui.compareSnapBtn.addEventListener("click", async () => {
+  const api = backend();
+  const id = ui.snapSelect && ui.snapSelect.value;
+  if (!api || !id) return;
+  try {
+    const rows = (await api.CompareMarketSnapshot(id)) || [];
+    const frag = document.createDocumentFragment();
+    for (const r of rows) {
+      const tr = document.createElement("tr");
+      const stCell = document.createElement("td");
+      const pill = document.createElement("span");
+      pill.className = r.status === "dropped" ? "kind-pill dice" : (r.status === "increased" ? "kind-pill shout" : "kind-pill chat");
+      pill.textContent = r.status.toUpperCase();
+      stCell.appendChild(pill);
+      tr.appendChild(stCell);
+
+      const diffCell = document.createElement("td");
+      if (r.diff !== 0) {
+        const dp = document.createElement("span");
+        dp.className = r.diff < 0 ? "profit-pill" : "spread-pill";
+        dp.textContent = r.diff < 0 ? `${r.diff}c` : `+${r.diff}c`;
+        diffCell.appendChild(dp);
+      } else {
+        diffCell.textContent = "—";
+      }
+      tr.appendChild(diffCell);
+
+      const itemCell = document.createElement("td");
+      if (r.colorHex) {
+        const dot = document.createElement("span");
+        dot.className = "color-dot";
+        dot.style.backgroundColor = r.colorHex;
+        dot.style.marginRight = "6px";
+        itemCell.appendChild(dot);
+      }
+      itemCell.appendChild(document.createTextNode(r.itemName || r.className));
+      tr.appendChild(itemCell);
+
+      addCell(tr, r.oldPrice || "—");
+      addCell(tr, r.newPrice || "—");
+      addCell(tr, r.roomName || (r.roomId ? `Room #${r.roomId}` : "—"));
+      frag.appendChild(tr);
+    }
+    ui.compareRows.replaceChildren(frag);
+    ui.compareEmpty.hidden = rows.length !== 0;
+    ui.marketLivePanel.hidden = true;
+    ui.marketComparePanel.hidden = false;
+    ui.closeCompareBtn.hidden = false;
+  } catch (e) {
+    showToast(`Compare failed: ${e}`);
+  }
+});
+
+ui.closeCompareBtn.addEventListener("click", () => {
+  ui.marketComparePanel.hidden = true;
+  ui.marketLivePanel.hidden = false;
+  ui.closeCompareBtn.hidden = true;
+});
+
+ui.restoreSnapBtn.addEventListener("click", async () => {
+  const api = backend();
+  const id = ui.snapSelect && ui.snapSelect.value;
+  if (!api || !id) return;
+  if (!window.confirm("Restore this snapshot into your live Market Watcher list? (Current unsaved live items will be replaced.)")) return;
+  try {
+    const n = await api.RestoreMarketSnapshot(id);
+    ui.marketComparePanel.hidden = true;
+    ui.marketLivePanel.hidden = false;
+    ui.closeCompareBtn.hidden = true;
+    showToast(`Restored ${n} items from snapshot`);
+  } catch (e) {
+    showToast(`Restore failed: ${e}`);
+  }
+});
 if (ui.flipsKind) ui.flipsKind.addEventListener("change", renderFlips);
 ui.flipsSearch.addEventListener("input", renderFlips);
+ui.tourSearchBtn.addEventListener("click", async () => {
+  const api = backend();
+  if (!api) return;
+  try {
+    await api.SearchMarketRooms(ui.tourKeywords.value);
+    showToast("Searching Navigator for matching rooms…");
+  } catch (e) { showToast(String(e)); }
+});
+ui.tourStartBtn.addEventListener("click", async () => {
+  const api = backend();
+  if (!api) return;
+  if (state.tour && state.tour.running) {
+    await api.StopAutoTour();
+    showToast("Stopped Auto-Tour");
+    return;
+  }
+  try {
+    await api.StartAutoTour();
+    showToast("Auto-Tour started!");
+  } catch (e) { showToast(String(e)); }
+});
+ui.tourFilter.addEventListener("change", renderTour);
+ui.tourFilterText.addEventListener("input", renderTour);
+ui.tourSelectVisBtn.addEventListener("click", async () => {
+  const api = backend();
+  if (!api) return;
+  const ids = getVisibleTourRooms().map(r => r.roomId);
+  await api.SelectTourRoomsBulk(ids, true);
+  showToast(`Selected ${ids.length} rooms`);
+});
+ui.tourUnselectAllBtn.addEventListener("click", async () => {
+  const api = backend();
+  if (!api) return;
+  const ids = ((state.tour && state.tour.rooms) || []).map(r => r.roomId);
+  await api.SelectTourRoomsBulk(ids, false);
+  showToast("Unselected all rooms");
+});
+ui.tourAddBtn.addEventListener("click", async () => {
+  const api = backend();
+  if (!api) return;
+  const id = parseInt(ui.tourAddId.value, 10) || 0;
+  try {
+    await api.AddTourRoomManual(id, "");
+    ui.tourAddId.value = "";
+    showToast(`Added Room #${id}`);
+  } catch (e) { showToast(String(e)); }
+});
+ui.tourClearBtn.addEventListener("click", async () => {
+  const api = backend();
+  if (!api) return;
+  if (!window.confirm("Clear all rooms from the Room Tour list?")) return;
+  await api.ClearTourRooms();
+  showToast("Cleared room tour list");
+});
 ui.msgSearch.addEventListener("input", renderMessenger);
 ui.clearMsgBtn.addEventListener("click", async () => { const api = backend(); if (api) { await api.ClearMessengerLog(); state.suite.messenger = []; renderMessenger(); } });
 
 renderStatus(); renderPackets(); renderDetails(); renderRoomUsers(); renderFeed(); renderTrade();
 refresh();
+refreshSnapshots();
 setInterval(refresh, 400);

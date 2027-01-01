@@ -239,3 +239,84 @@ func TestMarketArbitrageAndSpreadFlips(t *testing.T) {
 		}
 	}
 }
+
+func TestBobbaValueEnrichmentAndSnipe(t *testing.T) {
+	app := NewApp(nil)
+	app.mu.Lock()
+	app.bobbaAPIKey = "test-key"
+	app.bobbaCache["fire dragon lamp"] = BobbaCacheEntry{
+		Name:      "Fire Dragon Lamp",
+		Found:     true,
+		Value:     235,
+		FetchedAt: time.Now().Unix(),
+	}
+	app.marketRecords = []MarketOfferRecord{
+		{
+			Key: "166434:1:1", RoomID: 166434, RoomName: "Cool Shop", RoomOwner: "mertinop",
+			Stock: 4, ClassName: "rare_dragonlamp*0", Name: "Fire Dragon Lamp",
+			PriceNum: 220, PriceText: "220c (2x 10c + 4x 50c)", ExchangeIsCoin: true,
+		},
+	}
+	app.mu.Unlock()
+
+	st := app.GetSuiteState()
+	if !st.BobbaConfigured || st.BobbaCached != 1 {
+		t.Fatalf("unexpected bobba status: cfg=%v cached=%d", st.BobbaConfigured, st.BobbaCached)
+	}
+	if len(st.Market) != 1 || st.Market[0].BobbaValue != 235 || st.Market[0].BobbaDiff != 15 {
+		t.Fatalf("unexpected bobba enrichment: %+v", st.Market)
+	}
+	if len(st.MarketFlips) != 0 {
+		t.Fatalf("bobba guide values should stay in Market Watcher, not create fake flips: %+v", st.MarketFlips)
+	}
+}
+
+func TestFlatResultsAndRoomTourList(t *testing.T) {
+	app := NewApp(nil)
+	now := time.Now()
+
+	// Classic Shockwave IN 55 FLAT_RESULTS (\r lines, \t cols)
+	payload := []byte("166434\tCOOL SHOP\tmertinop\topen\t127.0.0.1\t40001\t12\t25\tRares & Furni\r999001\tOld Forgotten Shop\tOldPlayer\topen\t127.0.0.1\t40001\t0\t25\tCheap rares\r999002\tLocked Vault\tAdmin\tpassword\t127.0.0.1\t40001\t0\t25\tPrivate\r")
+	app.capturePacket(g.In, 1, 55, "FLAT_RESULTS", payload, now)
+
+	ts := app.GetTourState()
+	if ts.TotalCount != 3 || ts.SelectedCnt != 2 {
+		t.Fatalf("got total=%d selected=%d, want total=3 selected=2 (open rooms auto-selected, password room unselected)", ts.TotalCount, ts.SelectedCnt)
+	}
+
+	// Add manual room and remove locked room
+	if err := app.AddTourRoomManual(777123, "My Custom Shop"); err != nil {
+		t.Fatal(err)
+	}
+	app.RemoveTourRoom(999002)
+	app.SetTourRoomSelected(166434, false)
+
+	ts = app.GetTourState()
+	if ts.TotalCount != 3 || ts.SelectedCnt != 2 {
+		t.Fatalf("after add/remove/unselect: total=%d selected=%d, want 3 / 2", ts.TotalCount, ts.SelectedCnt)
+	}
+}
+
+func TestCompareMarketListsDetectsDropsIncreasesNewAndRemoved(t *testing.T) {
+	oldList := []MarketOfferRecord{
+		{ClassName: "rare_dragonlamp*0", Name: "Fire Dragon Lamp", ColorRaw: "#ff0000", PriceNum: 250, PriceText: "250c", ExchangeIsCoin: true, RoomID: 1, RoomName: "Shop A"},
+		{ClassName: "club_sofa", Name: "Club sofa", ColorRaw: "", PriceNum: 40, PriceText: "40c", ExchangeIsCoin: true, RoomID: 1, RoomName: "Shop A"},
+		{ClassName: "old_item", Name: "Old Item", ColorRaw: "", PriceNum: 10, PriceText: "10c", ExchangeIsCoin: true, RoomID: 1, RoomName: "Shop A"},
+	}
+	newList := []MarketOfferRecord{
+		{ClassName: "rare_dragonlamp*0", Name: "Fire Dragon Lamp", ColorRaw: "#ff0000", PriceNum: 220, PriceText: "220c", ExchangeIsCoin: true, RoomID: 2, RoomName: "Shop B"},
+		{ClassName: "club_sofa", Name: "Club sofa", ColorRaw: "", PriceNum: 55, PriceText: "55c", ExchangeIsCoin: true, RoomID: 2, RoomName: "Shop B"},
+		{ClassName: "new_rare", Name: "New Rare", ColorRaw: "", PriceNum: 90, PriceText: "90c", ExchangeIsCoin: true, RoomID: 2, RoomName: "Shop B"},
+	}
+
+	rows := compareMarketLists(oldList, newList)
+	if len(rows) != 4 {
+		t.Fatalf("got %d compare rows, want 4: %+v", len(rows), rows)
+	}
+	if rows[0].Status != "dropped" || rows[0].Diff != -30 || rows[0].ItemName != "Fire Dragon Lamp" {
+		t.Fatalf("expected Fire Dragon Lamp dropped -30c first, got: %+v", rows[0])
+	}
+	if rows[1].Status != "increased" || rows[1].Diff != 15 || rows[1].ItemName != "Club sofa" {
+		t.Fatalf("expected Club sofa increased +15c second, got: %+v", rows[1])
+	}
+}

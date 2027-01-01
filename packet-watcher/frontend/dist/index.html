@@ -69,6 +69,10 @@
         <span>Profit Flips</span>
         <span id="navFlipsCount" class="nav-count">0</span>
       </button>
+      <button type="button" class="nav-btn" data-view="tour">
+        <span>Room Tour</span>
+        <span id="navTourCount" class="nav-count">0</span>
+      </button>
       <button type="button" class="nav-btn" data-view="messenger">
         <span>Messenger</span>
         <span id="navMsgCount" class="nav-count">0</span>
@@ -345,28 +349,57 @@
       <!-- VIEW 8: MARKETPLACE WATCHER -->
       <section id="view-market" class="view">
         <section class="toolbar" aria-label="Market controls">
+          <button id="scanStallsBtn" type="button">Scan Room Stands (0)</button>
+          <label class="check"><input id="autoScanStalls" type="checkbox"> Auto-scan on room enter</label>
+          <label class="check"><input id="autoBobbaLookup" type="checkbox" checked> Auto-check Bobba</label>
+          <label class="check"><input id="belowBobbaOnly" type="checkbox"> Below Bobba only</label>
           <label class="search">Search recorded stand items
             <input id="marketSearch" type="search" placeholder="Item name, price, stand, room, or owner">
           </label>
           <label>Sort
             <select id="marketSort">
               <option value="newest">Newest seen</option>
+              <option value="bobba-diff">Best below Bobba value</option>
               <option value="price-asc">Lowest price</option>
               <option value="stock-desc">Highest stock</option>
             </select>
           </label>
+          <span id="bobbaBadge" class="curr-pill">Bobba: —</span>
           <span id="marketCurrentRoom" class="curr-pill">Room: —</span>
-          <button id="clearMarketBtn" type="button" class="secondary">Clear Recorded</button>
+          <button id="clearMarketBtn" type="button" class="secondary">Archive &amp; Clear</button>
         </section>
-        <section class="packet-panel feed-panel">
+
+        <section class="toolbar compact" aria-label="Market snapshots and compare">
+          <button id="saveSnapBtn" type="button" class="small secondary">Save Snapshot</button>
+          <select id="snapSelect">
+            <option value="">Saved snapshots (none yet)</option>
+          </select>
+          <button id="compareSnapBtn" type="button" class="small secondary" disabled>Compare vs Live</button>
+          <button id="restoreSnapBtn" type="button" class="small secondary" disabled>Restore Snapshot</button>
+          <button id="closeCompareBtn" type="button" class="small" hidden>Back to Live Market</button>
+        </section>
+
+        <section id="marketLivePanel" class="packet-panel feed-panel">
           <div class="table-wrap">
             <table class="market-table">
               <thead>
-                <tr><th>Stock</th><th>Item</th><th>Price</th><th>Stand</th><th>Room &amp; Owner</th><th>Go Back</th></tr>
+                <tr><th>Stock</th><th>Item</th><th>Price</th><th>Bobba Value</th><th>Stand</th><th>Room &amp; Owner</th><th>Go Back</th></tr>
               </thead>
               <tbody id="marketRows"></tbody>
             </table>
-            <div id="marketEmpty" class="empty">Click any Market Stand in-game to record its items, prices, stock, and room location here.</div>
+            <div id="marketEmpty" class="empty">Click any Market Stand in-game or hit "Scan Room Stands" to record items, prices, stock, and room location here.</div>
+          </div>
+        </section>
+
+        <section id="marketComparePanel" class="packet-panel feed-panel" hidden>
+          <div class="table-wrap">
+            <table class="flips-table">
+              <thead>
+                <tr><th>Change</th><th>Diff</th><th>Item</th><th>Snapshot Price</th><th>Live Price</th><th>Room</th></tr>
+              </thead>
+              <tbody id="compareRows"></tbody>
+            </table>
+            <div id="compareEmpty" class="empty">No price differences between this snapshot and your current live market.</div>
           </div>
         </section>
       </section>
@@ -377,7 +410,7 @@
           <label class="search">Filter item or room
             <input id="flipsSearch" type="search" placeholder="Item name, room, or owner">
           </label>
-          <span class="muted">Real instant flips only: buy from a sell-stand in one room → sell to a buy-stand in another room</span>
+          <span class="muted">Guaranteed instant flips only: buy from a sell-stand in one room → sell to a buy-stand in another room</span>
         </section>
         <section class="packet-panel feed-panel">
           <div class="table-wrap">
@@ -387,7 +420,45 @@
               </thead>
               <tbody id="flipsRows"></tbody>
             </table>
-            <div id="flipsEmpty" class="empty">No instant profit flips found yet. Visit both selling stands and buying stands across different rooms to detect real flips.</div>
+            <div id="flipsEmpty" class="empty">No instant profit flips found yet. Visit both selling stands and buying stands across different rooms to spot real flips.</div>
+          </div>
+        </section>
+      </section>
+
+      <!-- VIEW 10: ROOM FINDER & AUTO-TOUR -->
+      <section id="view-tour" class="view">
+        <section class="toolbar compact" aria-label="Room search and tour">
+          <input id="tourKeywords" class="flex-1" type="text" value="market, shop, trade, rare, swap, stall" placeholder="Keywords (comma separated)">
+          <button id="tourSearchBtn" type="button">Find Rooms</button>
+          <button id="tourStartBtn" type="button">Start Auto-Tour (0)</button>
+          <span id="tourStatus" class="curr-pill">Idle</span>
+        </section>
+
+        <section class="toolbar compact" aria-label="Filter and manage room list">
+          <select id="tourFilter">
+            <option value="all">All rooms</option>
+            <option value="open">Open doors only</option>
+            <option value="empty">Empty / quiet (0 users)</option>
+            <option value="unscanned">Not scanned yet</option>
+            <option value="selected">Selected only</option>
+          </select>
+          <input id="tourFilterText" class="flex-1" type="search" placeholder="Filter by room name, owner, or ID…">
+          <button id="tourSelectVisBtn" type="button" class="small secondary">Select Visible</button>
+          <button id="tourUnselectAllBtn" type="button" class="small secondary">Unselect All</button>
+          <input id="tourAddId" class="qty-input" style="width:92px" type="number" placeholder="Room ID">
+          <button id="tourAddBtn" type="button" class="small secondary">+ Add</button>
+          <button id="tourClearBtn" type="button" class="small secondary">Clear List</button>
+        </section>
+
+        <section class="packet-panel feed-panel">
+          <div class="table-wrap">
+            <table class="tour-table">
+              <thead>
+                <tr><th>Tour</th><th>Room</th><th>Owner</th><th>Users / Door</th><th>Status</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="tourRows"></tbody>
+            </table>
+            <div id="tourEmpty" class="empty">Click "Find Rooms" to search for market/trade rooms (including empty forgotten shops), then check the ones you want and hit "Start Auto-Tour".</div>
           </div>
         </section>
       </section>

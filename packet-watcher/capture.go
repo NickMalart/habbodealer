@@ -48,6 +48,19 @@ func (a *App) handlePacket(e *g.Intercept) {
 		return
 	}
 	a.capturePacket(e.Dir(), e.Sequence(), e.Packet.Header.Value, e.Name(), e.Packet.Data, time.Now())
+
+	// Silently suppress the in-game OPEN_MARKET(1260) popup ONLY for stalls currently
+	// being auto-scanned by ScanRoomStalls (manual clicks open normally).
+	if e.Dir() == g.In && e.Packet.Header.Value == 1260 {
+		if stallID, _, ok := readVL64(e.Packet.Data, 0); ok {
+			a.mu.RLock()
+			silent := a.silentScanStalls[stallID]
+			a.mu.RUnlock()
+			if silent {
+				e.Block()
+			}
+		}
+	}
 }
 
 // capturePacket copies bytes before returning to G-Earth. It also updates live
@@ -55,6 +68,7 @@ func (a *App) handlePacket(e *g.Intercept) {
 func (a *App) capturePacket(dir g.Direction, sequence int, header uint16, name string, data []byte, capturedAt time.Time) {
 	a.observeRoomPacket(dir, header, data, capturedAt)
 	a.observeSuitePacket(dir, header, data, capturedAt)
+	a.observeTourPacket(dir, header, data, capturedAt)
 
 	a.mu.RLock()
 	paused := a.paused

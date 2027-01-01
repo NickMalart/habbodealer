@@ -57,9 +57,11 @@ type RoomFurniItem struct {
 	X         int    `json:"x"`
 	Y         int    `json:"y"`
 	Z         string `json:"z"`
-	State     string `json:"state"`
-	IsDice    bool   `json:"isDice"`
-	DiceFace  int    `json:"diceFace"`
+	State         string `json:"state"`
+	IsDice        bool   `json:"isDice"`
+	DiceFace      int    `json:"diceFace"`
+	IsMarketStall bool   `json:"isMarketStall"`
+	StallSign     string `json:"stallSign,omitempty"`
 }
 
 // BannedUser represents a user banned from the current room (IN 943).
@@ -106,6 +108,10 @@ type MarketOfferRecord struct {
 	ExchangeClass    string `json:"exchangeClass"`
 	ExchangeColorRaw string `json:"exchangeColorRaw"`
 	ExchangeQty      int    `json:"exchangeQty"`
+	BobbaValue       int    `json:"bobbaValue"`
+	BobbaDiff        int    `json:"bobbaDiff"`
+	BobbaDiffPct     int    `json:"bobbaDiffPct"`
+	EffectiveCost    int    `json:"effectiveCost"`
 }
 
 // MarketFlip represents a cross-room arbitrage opportunity:
@@ -188,9 +194,18 @@ type SuiteState struct {
 	RoomFurni   []RoomFurniItem      `json:"roomFurni"`
 	DiceCount   int                  `json:"diceCount"`
 	Moderation  ModerationState      `json:"moderation"`
-	Market      []MarketOfferRecord  `json:"market"`
-	MarketFlips []MarketFlip         `json:"marketFlips"`
-	Messenger   []MessengerEntry     `json:"messenger"`
+	Market         []MarketOfferRecord `json:"market"`
+	MarketFlips    []MarketFlip        `json:"marketFlips"`
+	RoomStallCount int                 `json:"roomStallCount"`
+	AutoScanStalls bool                `json:"autoScanStalls"`
+	ScanningStalls  bool                `json:"scanningStalls"`
+	ScanStatusText  string              `json:"scanStatusText"`
+	BobbaConfigured  bool                `json:"bobbaConfigured"`
+	BobbaAutoLookup  bool                `json:"bobbaAutoLookup"`
+	BobbaRateLimited bool                `json:"bobbaRateLimited"`
+	BobbaCached      int                 `json:"bobbaCached"`
+	BobbaPending     int                 `json:"bobbaPending"`
+	Messenger        []MessengerEntry    `json:"messenger"`
 }
 
 func (a *App) registerSuiteHeaders() {
@@ -219,6 +234,8 @@ func (a *App) registerSuiteHeaders() {
 	h.Add("PW_GET_DERBY_LEADERBOARD", g.Header{Dir: g.Out, Value: 1121})
 	h.Add("PW_GET_DAILY_TASKS", g.Header{Dir: g.Out, Value: 1200})
 	h.Add("PW_CLAIM_DAILY_TASK", g.Header{Dir: g.Out, Value: 1201})
+	h.Add("PW_MARKET_STALL_OPEN", g.Header{Dir: g.Out, Value: 3410})
+	h.Add("PW_MARKET_STALL_CLOSE", g.Header{Dir: g.Out, Value: 3411})
 }
 
 func (a *App) observeSuitePacket(dir g.Direction, header uint16, data []byte, at time.Time) {
@@ -301,19 +318,49 @@ func (a *App) observeSuitePacket(dir g.Direction, header uint16, data []byte, at
 		}
 
 	// --- Room Furni & Dice ---
-	case 33: // ROOM_READY
+	case 18, 33: // CLC (room closed) / ROOM_READY
 		a.mu.Lock()
 		a.roomFurni = make(map[string]RoomFurniItem)
+		a.scanGen++
+		a.scanningStalls = false
+		a.scanStatusText = ""
+		a.silentScanStalls = make(map[int]bool)
 		a.mu.Unlock()
 
-	case 32: // ACTIVE_OBJECTS (floor furni list)
+	case 32: // ACTIVE_OBJECTS (full floor furni list for current room — replaces previous room's floor items)
 		items := parseActiveObjectsList(data)
-		if len(items) > 0 {
-			a.mu.Lock()
-			for _, it := range items {
-				a.roomFurni[it.ID] = it
+		hasStalls := false
+		a.mu.Lock()
+		// Cancel any scan from a previous room and clear previous floor furni.
+		a.scanGen++
+		a.scanningStalls = false
+		a.scanStatusText = ""
+		a.silentScanStalls = make(map[int]bool)
+		for k, f := range a.roomFurni {
+			if f.Kind == "Floor" {
+				delete(a.roomFurni, k)
 			}
-			a.mu.Unlock()
+		}
+		for _, it := range items {
+			a.roomFurni[it.ID] = it
+			if it.IsMarketStall {
+				hasStalls = true
+			}
+		}
+		autoScan := a.autoScanStalls && !a.tourRunning
+		myGen := a.scanGen
+		a.mu.Unlock()
+
+		if hasStalls && autoScan && a.ext != nil {
+			go func() {
+				time.Sleep(600 * time.Millisecond)
+				a.mu.RLock()
+				stillCurrent := a.scanGen == myGen && a.autoScanStalls
+				a.mu.RUnlock()
+				if stillCurrent {
+					_ = a.ScanRoomStalls()
+				}
+			}()
 		}
 
 	case 93, 95: // ACTIVEOBJECT_ADD / ACTIVEOBJECT_UPDATE
@@ -424,6 +471,12 @@ func (a *App) observeSuitePacket(dir g.Direction, header uint16, data []byte, at
 						if _, p5, ok5 := readShockwaveInString(data, p4); ok5 { // marker
 							if rname, _, ok6 := readShockwaveInString(data, p5); ok6 {
 								a.mu.Lock()
+								if a.currentRoom.ID != 0 && a.currentRoom.ID != flatID {
+									a.scanGen++
+									a.scanningStalls = false
+									a.scanStatusText = ""
+									a.silentScanStalls = make(map[int]bool)
+								}
 								a.currentRoom = RoomInfo{
 									ID:    flatID,
 									Name:  strings.TrimSpace(rname),
@@ -467,6 +520,15 @@ func (a *App) observeSuitePacket(dir g.Direction, header uint16, data []byte, at
 				a.upsertMarketRecordLocked(o)
 			}
 			a.mu.Unlock()
+			for _, o := range offers {
+				if o.Name != "" && !o.IsCoinOffer {
+					a.enqueueBobbaLookup(o.Name, false)
+				}
+				if o.ExchangeClass != "" && !o.ExchangeIsCoin {
+					a.enqueueBobbaLookup(formatFurniClassName(o.ExchangeClass), false)
+				}
+			}
+			a.saveMarketRecordsAsync()
 		}
 
 	case 1261: // MARKET_UPSERT_OFFER: single parse_market_offer
@@ -680,31 +742,57 @@ func (a *App) appendMessengerLocked(entry MessengerEntry) {
 // --- Parsers for StripInfo, ActiveObjects, DailyTasks ---
 
 func parseStripInfoItems(data []byte) []InventoryItem {
-	// 1. Try Keystone binary STRIPINFO: count (VL64) + items
+	// 1. Keystone binary STRIPINFO (140):
+	// count(vl64), then per stacked slot:
+	//   mainID(vl64), extraCount(vl64), extraIDs[extraCount](vl64),
+	//   objectPos(vl64), striptype(str "S"/"I"), templateID(vl64), shortStay(vl64), accountBound(vl64),
+	//   class(str),
+	//   if "S": dimX(vl64), dimY(vl64), colors(str)
+	//   if "I": props(str)
 	if cnt, pos, ok := readVL64(data, 0); ok && cnt > 0 && cnt <= 2000 {
 		items := make([]InventoryItem, 0, cnt)
 		okAll := true
 		for i := 0; i < cnt; i++ {
-			stripID, p1, b1 := readVL64(data, pos)
+			mainID, p1, b1 := readVL64(data, pos)
 			if !b1 {
 				okAll = false
 				break
 			}
-			// objectPos (VL64)
-			_, p2, b2 := readVL64(data, p1)
-			striptype, p3, b3 := readShockwaveInString(data, p2)
-			itemID, p4, b4 := readVL64(data, p3)
+			extraCnt, pCur, b2 := readVL64(data, p1)
+			if !b2 || extraCnt < 0 || extraCnt > 5000 {
+				okAll = false
+				break
+			}
+			ids := make([]int, 0, 1+extraCnt)
+			ids = append(ids, mainID)
+			for j := 0; j < extraCnt; j++ {
+				var eid int
+				if eid, pCur, ok = readVL64(data, pCur); !ok {
+					okAll = false
+					break
+				}
+				ids = append(ids, eid)
+			}
+			if !okAll {
+				break
+			}
+			if _, pCur, ok = readVL64(data, pCur); !ok { // objectPos
+				okAll = false
+				break
+			}
+			striptype, p3, b3 := readShockwaveInString(data, pCur)
+			_, p4, b4 := readVL64(data, p3) // templateId
 			_, p5, b5 := readVL64(data, p4) // shortStay
 			_, p6, b6 := readVL64(data, p5) // accountBound
 			cls, p7, b7 := readShockwaveInString(data, p6)
-			if !b2 || !b3 || !b4 || !b5 || !b6 || !b7 {
+			if !b3 || !b4 || !b5 || !b6 || !b7 {
 				okAll = false
 				break
 			}
 			pos = p7
 			kind := "Wall"
 			colors := ""
-			if strings.EqualFold(striptype, "s") {
+			if strings.HasPrefix(strings.ToUpper(strings.TrimSpace(striptype)), "S") {
 				kind = "Floor"
 				if _, pos, ok = readVL64(data, pos); !ok { // dimX
 					okAll = false
@@ -714,23 +802,28 @@ func parseStripInfoItems(data []byte) []InventoryItem {
 					okAll = false
 					break
 				}
-				if colors, pos, ok = readShockwaveInString(data, pos); !ok {
+				if colors, pos, ok = readShockwaveInString(data, pos); !ok { // colors
+					okAll = false
+					break
+				}
+			} else {
+				if _, pos, ok = readShockwaveInString(data, pos); !ok { // wall props
 					okAll = false
 					break
 				}
 			}
-			if _, pos, ok = readShockwaveInString(data, pos); !ok { // extra/custom data
-				okAll = false
-				break
+			displayName := formatFurniClassName(cls)
+			colorHex := primaryFurniColor(colors)
+			for _, id := range ids {
+				items = append(items, InventoryItem{
+					ItemID:    id,
+					StripID:   mainID,
+					Kind:      kind,
+					ClassName: cls,
+					Name:      displayName,
+					ColorHex:  colorHex,
+				})
 			}
-			items = append(items, InventoryItem{
-				ItemID:    itemID,
-				StripID:   stripID,
-				Kind:      kind,
-				ClassName: cls,
-				Name:      formatFurniClassName(cls),
-				ColorHex:  primaryFurniColor(colors),
-			})
 		}
 		if okAll && len(items) > 0 {
 			return items
@@ -856,6 +949,8 @@ func parseSingleActiveObjectKeystone(data []byte, pos int) (RoomFurniItem, int, 
 	if !ok {
 		return RoomFurniItem{}, pos, false
 	}
+	isStall := false
+	stallSign := ""
 	switch propsType {
 	case 1: // plantProps
 		for k := 0; k < 3; k++ {
@@ -864,7 +959,8 @@ func parseSingleActiveObjectKeystone(data []byte, pos int) (RoomFurniItem, int, 
 			}
 		}
 	case 2: // stallProps
-		if _, pCur, ok = readShockwaveInString(data, pCur); !ok { // signTitle
+		isStall = true
+		if stallSign, pCur, ok = readShockwaveInString(data, pCur); !ok { // signTitle
 			return RoomFurniItem{}, pos, false
 		}
 		var prodCount int
@@ -893,7 +989,12 @@ func parseSingleActiveObjectKeystone(data []byte, pos int) (RoomFurniItem, int, 
 		return RoomFurniItem{}, pos, false
 	}
 
-	return buildRoomFurniItem(idStr, cls, x, y, z, colors, stuffData), pCur, true
+	item := buildRoomFurniItem(idStr, cls, x, y, z, colors, stuffData)
+	if isStall || strings.Contains(strings.ToLower(cls), "market_stall") {
+		item.IsMarketStall = true
+		item.StallSign = strings.TrimSpace(stallSign)
+	}
+	return item, pCur, true
 }
 
 func parseSingleActiveObjectLegacy(data []byte, pos int) (RoomFurniItem, int, bool) {
@@ -1024,9 +1125,13 @@ func (a *App) GetSuiteState() SuiteState {
 	// Room furni list (dice first, then by name)
 	furni := make([]RoomFurniItem, 0, len(a.roomFurni))
 	diceCount := 0
+	stallCount := 0
 	for _, f := range a.roomFurni {
 		if f.IsDice {
 			diceCount++
+		}
+		if f.IsMarketStall {
+			stallCount++
 		}
 		furni = append(furni, f)
 	}
@@ -1040,7 +1145,38 @@ func (a *App) GetSuiteState() SuiteState {
 	banned := append([]BannedUser(nil), a.bannedUsers...)
 	watch := append([]string(nil), a.watchlist...)
 	alerts := append([]string(nil), a.modAlerts...)
-	market := append([]MarketOfferRecord(nil), a.marketRecords...)
+	market := make([]MarketOfferRecord, len(a.marketRecords))
+	copy(market, a.marketRecords)
+
+	// Enrich recorded market offers with cached Bobba.me guide values
+	for i := range market {
+		rec := &market[i]
+		if !rec.IsCoinOffer {
+			if entry, ok := a.lookupBobbaValueLocked(rec.Name); ok {
+				rec.BobbaValue = entry.Value
+			}
+		}
+		if rec.ExchangeIsCoin && rec.PriceNum > 0 {
+			rec.EffectiveCost = rec.PriceNum
+		} else if !rec.ExchangeIsCoin && rec.ExchangeClass != "" && rec.ExchangeQty > 0 {
+			exName := formatFurniClassName(rec.ExchangeClass)
+			if exEntry, ok := a.lookupBobbaValueLocked(exName); ok {
+				rec.EffectiveCost = exEntry.Value * rec.ExchangeQty
+			}
+		}
+		if rec.BobbaValue > 0 && rec.EffectiveCost > 0 {
+			rec.BobbaDiff = rec.BobbaValue - rec.EffectiveCost
+			rec.BobbaDiffPct = (rec.BobbaDiff * 100) / rec.BobbaValue
+		}
+	}
+
+	bobbaCached := 0
+	for _, e := range a.bobbaCache {
+		if e.Found {
+			bobbaCached++
+		}
+	}
+
 	messenger := append([]MessengerEntry(nil), a.messengerLog...)
 
 	return SuiteState{
@@ -1055,10 +1191,105 @@ func (a *App) GetSuiteState() SuiteState {
 			Watchlist:   watch,
 			Alerts:      alerts,
 		},
-		Market:      market,
-		MarketFlips: computeMarketFlips(market),
-		Messenger:   messenger,
+		Market:          market,
+		MarketFlips:     computeMarketFlips(market),
+		RoomStallCount:  stallCount,
+		AutoScanStalls:  a.autoScanStalls,
+		ScanningStalls:  a.scanningStalls,
+		ScanStatusText:  a.scanStatusText,
+		BobbaConfigured:  a.bobbaAPIKey != "",
+		BobbaAutoLookup:  a.bobbaAutoLookup,
+		BobbaRateLimited: a.bobbaRateLimited,
+		BobbaCached:      bobbaCached,
+		BobbaPending:     len(a.bobbaPending),
+		Messenger:        messenger,
 	}
+}
+
+func (a *App) SetAutoScanStalls(enabled bool) {
+	a.mu.Lock()
+	a.autoScanStalls = enabled
+	a.mu.Unlock()
+}
+
+func (a *App) StopStallScan() {
+	a.mu.Lock()
+	a.scanGen++
+	a.scanningStalls = false
+	a.scanStatusText = "Scan stopped"
+	a.silentScanStalls = make(map[int]bool)
+	a.mu.Unlock()
+}
+
+// ScanRoomStalls gently opens and closes each market stall in the current room
+// (~450ms per stall) while suppressing the in-game popup so every stand's full
+// stock and prices are recorded automatically.
+func (a *App) ScanRoomStalls() error {
+	if a.ext == nil {
+		return fmt.Errorf("not connected to G-Earth")
+	}
+
+	a.mu.Lock()
+	var stallIDs []int
+	for _, f := range a.roomFurni {
+		if !f.IsMarketStall {
+			continue
+		}
+		if id, err := strconv.Atoi(strings.TrimSpace(f.ID)); err == nil && id > 0 {
+			stallIDs = append(stallIDs, id)
+		}
+	}
+	sort.Ints(stallIDs)
+	if len(stallIDs) == 0 {
+		a.mu.Unlock()
+		return fmt.Errorf("no market stands found in this room")
+	}
+	a.scanGen++
+	myGen := a.scanGen
+	a.scanningStalls = true
+	a.scanStatusText = fmt.Sprintf("Scanning 0 / %d stands…", len(stallIDs))
+	a.silentScanStalls = make(map[int]bool, len(stallIDs))
+	for _, id := range stallIDs {
+		a.silentScanStalls[id] = true
+	}
+	a.mu.Unlock()
+
+	go func() {
+		total := len(stallIDs)
+		for idx, id := range stallIDs {
+			a.mu.Lock()
+			if a.scanGen != myGen {
+				a.mu.Unlock()
+				return
+			}
+			a.scanStatusText = fmt.Sprintf("Scanning %d / %d stands…", idx+1, total)
+			a.mu.Unlock()
+
+			payload := encodeVL64Payload(id)
+			a.ext.Send(g.Out.Id("PW_MARKET_STALL_OPEN"), payload)
+			time.Sleep(300 * time.Millisecond)
+
+			a.mu.RLock()
+			cancelled := a.scanGen != myGen
+			a.mu.RUnlock()
+			if cancelled {
+				return
+			}
+			a.ext.Send(g.Out.Id("PW_MARKET_STALL_CLOSE"), payload)
+			time.Sleep(150 * time.Millisecond)
+		}
+
+		// Brief grace window for any last in-flight OPEN_MARKET reply, then clear silent flags.
+		time.Sleep(350 * time.Millisecond)
+		a.mu.Lock()
+		if a.scanGen == myGen {
+			a.scanningStalls = false
+			a.scanStatusText = fmt.Sprintf("Scanned %d stands", total)
+			a.silentScanStalls = make(map[int]bool)
+		}
+		a.mu.Unlock()
+	}()
+	return nil
 }
 
 func coinUnitValue(className string) (int, bool) {
@@ -1105,6 +1336,7 @@ func computeMarketFlips(records []MarketOfferRecord) []MarketFlip {
 	var flips []MarketFlip
 
 	// Direct arbitrage ONLY: buy from a sell-stand in Room A, sell into a buy-stand in a DIFFERENT Room B.
+	// (Bobba.me guide values are shown as a reference gauge in Market Watcher, not as a guaranteed buyer.)
 	for k, sellers := range sellOffers {
 		buyers := buyOffers[k]
 		if len(buyers) == 0 {
@@ -1447,6 +1679,7 @@ func (a *App) ClearMarketLog() {
 	a.mu.Lock()
 	a.marketRecords = nil
 	a.mu.Unlock()
+	a.saveMarketRecordsAsync()
 }
 
 func (a *App) ClearMessengerLog() {

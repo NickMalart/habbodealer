@@ -993,3 +993,21 @@ footer {
   line-height: 1.3;
   padding: 3px 8px;
 }
+
+.market-table th:nth-child(1) { width: 52px; }
+.market-table th:nth-child(2) { width: 185px; }
+.market-table th:nth-child(3) { width: 195px; }
+.market-table th:nth-child(4) { width: 145px; }
+.market-table th:nth-child(5) { width: 120px; }
+.market-table th:nth-child(6) { width: auto; }
+.market-table th:nth-child(7) { width: 96px; }
+.bobba-good { display: inline-block; padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 11px; color: #071824; background: var(--accent); }
+.bobba-over { color: var(--muted); font-size: 11px; }
+
+.tour-table th:nth-child(1) { width: 52px; text-align: center; }
+.tour-table th:nth-child(2) { width: auto; }
+.tour-table th:nth-child(3) { width: 135px; }
+.tour-table th:nth-child(4) { width: 120px; }
+.tour-table th:nth-child(5) { width: 165px; }
+.tour-table th:nth-child(6) { width: 120px; }
+.tour-table td { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
