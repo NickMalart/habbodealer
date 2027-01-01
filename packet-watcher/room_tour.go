@@ -748,7 +748,11 @@ func (a *App) RemoveTourRoom(roomID int) {
 func (a *App) SetTourRoomSelected(roomID int, selected bool) {
 	a.mu.Lock()
 	if r, ok := a.tourRooms[roomID]; ok {
-		r.Selected = selected
+		if selected && (r.Door == "closed" || r.Door == "password") {
+			r.Selected = false
+		} else {
+			r.Selected = selected
+		}
 		a.tourRooms[roomID] = r
 	}
 	a.mu.Unlock()
@@ -759,7 +763,11 @@ func (a *App) SelectTourRoomsBulk(roomIDs []int, selected bool) {
 	a.mu.Lock()
 	for _, id := range roomIDs {
 		if r, ok := a.tourRooms[id]; ok {
-			r.Selected = selected
+			if selected && (r.Door == "closed" || r.Door == "password") {
+				r.Selected = false
+			} else {
+				r.Selected = selected
+			}
 			a.tourRooms[id] = r
 		}
 	}
@@ -802,6 +810,7 @@ func (a *App) StartAutoTour() error {
 			continue
 		}
 		if r.Door == "closed" || r.Door == "password" {
+			r.Selected = false
 			r.Status = "Skipped (" + r.Door + ")"
 			a.tourRooms[r.RoomID] = r
 			continue
@@ -882,6 +891,10 @@ func (a *App) StartAutoTour() error {
 					cur.Status = reason
 					cur.LastScanned = time.Now().Format("15:04:05")
 					cur.LastScannedAt = time.Now().Unix()
+					if denied {
+						cur.Door = "closed"
+						cur.Selected = false
+					}
 					a.tourRooms[room.RoomID] = cur
 				}
 				a.mu.Unlock()

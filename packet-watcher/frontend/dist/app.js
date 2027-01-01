@@ -77,7 +77,7 @@ const ui = {
 
   refreshInvBtn: el("refreshInvBtn"), invSearch: el("invSearch"), invRows: el("invRows"), invEmpty: el("invEmpty"),
   furniFilter: el("furniFilter"), furniSearch: el("furniSearch"), furniRows: el("furniRows"), furniEmpty: el("furniEmpty"),
-  scanRoomFurniStallsBtn: el("scanRoomFurniStallsBtn"), scanBobbaStallsBtn: el("scanBobbaStallsBtn"), stopRoomFurniStallsBtn: el("stopRoomFurniStallsBtn"),
+  scanRoomFurniStallsBtn: el("scanRoomFurniStallsBtn"), scanBuyStandStallsBtn: el("scanBuyStandStallsBtn"), scanBobbaStallsBtn: el("scanBobbaStallsBtn"), stopRoomFurniStallsBtn: el("stopRoomFurniStallsBtn"),
   stallFinderRoomOnly: el("stallFinderRoomOnly"), stallFinderSearch: el("stallFinderSearch"),
   stallFinderStatus: el("stallFinderStatus"), stallFinderRows: el("stallFinderRows"), stallFinderEmpty: el("stallFinderEmpty"),
   stallModal: el("stallModal"), stallModalIcon: el("stallModalIcon"), stallModalTitle: el("stallModalTitle"), stallModalMeta: el("stallModalMeta"),
@@ -105,7 +105,7 @@ const ui = {
   bobbaValuesStatus: el("bobbaValuesStatus"), bobbaValuesSearch: el("bobbaValuesSearch"),
   bobbaValuesRows: el("bobbaValuesRows"), bobbaValuesEmpty: el("bobbaValuesEmpty"),
 
-  flipsKind: el("flipsKind"), flipsSectionBar: el("flipsSectionBar"), flipsSearch: el("flipsSearch"), flipsShowArchived: el("flipsShowArchived"), flipsArchivedLabel: el("flipsArchivedLabel"),
+  flipsKind: el("flipsKind"), flipsSort: el("flipsSort"), flipsLiquidOnly: el("flipsLiquidOnly"), flipsSectionBar: el("flipsSectionBar"), flipsSearch: el("flipsSearch"), flipsShowArchived: el("flipsShowArchived"), flipsArchivedLabel: el("flipsArchivedLabel"),
   flipsRows: el("flipsRows"), flipsEmpty: el("flipsEmpty"),
   refreshFlipsBtn: el("refreshFlipsBtn"), flipsStats: el("flipsStats"),
   flipDetailBadge: el("flipDetailBadge"), flipDetailTitle: el("flipDetailTitle"),
@@ -1197,12 +1197,18 @@ function renderFlipDetail(f) {
   }
   ui.flipDetailHint.hidden = true;
   ui.flipDetailBadge.hidden = false;
-  ui.flipDetailBadge.className = f.isGuaranteed ? "kind-pill dice" : (f.kind === "bobba_under" ? "kind-pill shout" : "kind-pill chat");
-  ui.flipDetailBadge.textContent = f.isGuaranteed ? "INSTANT COINS" : (f.kind === "bobba_under" ? "BELOW BOBBA" : "RESELL SWAP");
+  ui.flipDetailBadge.className = f.isGuaranteed ? "kind-pill dice" : (f.kind === "market_snipe" || f.kind === "bobba_under" ? "kind-pill shout" : "kind-pill chat");
+  ui.flipDetailBadge.textContent = f.isGuaranteed ? "INSTANT COINS" : (f.kind === "market_snipe" ? "FLOOR SNIPE" : (f.kind === "shop_spread" ? "OWN SHOP IDEA" : (f.kind === "bobba_under" ? "BELOW BOBBA" : "RESELL SWAP")));
   ui.flipDetailTitle.textContent = `${f.itemName || f.className}  •  ${f.buyPrice}c → ${f.sellPrice}c`;
   ui.flipDetailProfit.hidden = false;
   ui.flipDetailProfit.className = f.isGuaranteed ? "profit-pill" : "bobba-good";
-  ui.flipDetailProfit.textContent = f.isGuaranteed ? `+${f.profitCredits}c instant` : (f.kind === "bobba_under" ? `+${f.profitCredits}c below Bobba` : `~+${f.profitCredits}c est`);
+  const roiPart = f.roiPct > 0 ? ` • ${f.roiPct}% ROI` : "";
+  const repPart = f.maxRepeats > 1 ? ` (×${f.maxRepeats} = +${f.totalProfit}c)` : "";
+  ui.flipDetailProfit.textContent = f.isGuaranteed
+    ? `+${f.profitCredits}c instant${repPart}${roiPart}`
+    : (f.kind === "market_snipe" ? `+${f.profitCredits}c below floor${repPart}${roiPart}`
+      : (f.kind === "shop_spread" ? `+${f.profitCredits}c/flip margin${roiPart}`
+        : (f.kind === "bobba_under" ? `+${f.profitCredits}c below Bobba${repPart}${roiPart}` : `~+${f.profitCredits}c est${roiPart}`)));
 
   const frag = document.createDocumentFragment();
   const steps = f.steps || [];
@@ -1311,14 +1317,18 @@ function renderFlips() {
     ui.flipsStats.textContent = `${allOffers.length} offers (${roomSet.size} rooms) • ${activeCount} flip${activeCount === 1 ? "" : "s"}`;
   }
   const kind = ui.flipsKind ? ui.flipsKind.value : "all";
+  const sortMode = ui.flipsSort ? ui.flipsSort.value : "default";
+  const liquidOnly = !!(ui.flipsLiquidOnly && ui.flipsLiquidOnly.checked);
   const q = (ui.flipsSearch ? ui.flipsSearch.value : "").trim().toLowerCase();
 
   if (ui.flipsSectionBar) {
-    const pool = list.filter(f => (showArchived ? f.archived : !f.archived));
+    const pool = list.filter(f => (showArchived ? f.archived : !f.archived) && (!liquidOnly || f.hasLiquidExit || f.isGuaranteed));
     const counts = {
       all: pool.length,
       arbitrage: pool.filter(f => f.kind === "arbitrage").length,
       chain: pool.filter(f => f.kind === "chain").length,
+      market_snipe: pool.filter(f => f.kind === "market_snipe").length,
+      shop_spread: pool.filter(f => f.kind === "shop_spread").length,
       swap: pool.filter(f => f.kind === "swap").length,
       bobba_under: pool.filter(f => f.kind === "bobba_under").length,
     };
@@ -1326,6 +1336,8 @@ function renderFlips() {
       all: "All",
       arbitrage: "Instant Flips",
       chain: "Swap Chains",
+      market_snipe: "Floor Snipes",
+      shop_spread: "Own Shop Ideas",
       swap: "Swaps",
       bobba_under: "Bobba Under Value",
     };
@@ -1338,10 +1350,19 @@ function renderFlips() {
 
   const visible = list.filter(f => {
     if (showArchived ? !f.archived : f.archived) return false;
+    if (liquidOnly && !f.hasLiquidExit && !f.isGuaranteed) return false;
     if (kind !== "all" && f.kind !== kind) return false;
     if (!q) return true;
     return `${f.itemName} ${f.className} ${f.summary || ""} ${f.buyRoomName} ${f.buyRoomOwner} ${f.sellRoomName} ${f.sellRoomOwner}`.toLowerCase().includes(q);
   });
+
+  if (sortMode === "profit") {
+    visible.sort((a, b) => (b.profitCredits || 0) - (a.profitCredits || 0));
+  } else if (sortMode === "total") {
+    visible.sort((a, b) => ((b.totalProfit || b.profitCredits || 0) - (a.totalProfit || a.profitCredits || 0)));
+  } else if (sortMode === "roi") {
+    visible.sort((a, b) => (b.roiPct || 0) - (a.roiPct || 0));
+  }
 
   let selectedFlip = null;
   const frag = document.createDocumentFragment();
@@ -1360,8 +1381,14 @@ function renderFlips() {
 
     const typeCell = document.createElement("td");
     const typePill = document.createElement("span");
-    typePill.className = f.kind === "arbitrage" ? "kind-pill dice" : (f.kind === "chain" || f.kind === "bobba_under" ? "kind-pill shout" : "kind-pill chat");
-    typePill.textContent = f.kind === "arbitrage" ? "FLIP" : (f.kind === "chain" ? "CHAIN" : (f.kind === "bobba_under" ? "BOBBA" : "SWAP"));
+    typePill.className = (f.kind === "arbitrage" || f.kind === "chain")
+      ? "kind-pill dice"
+      : (f.kind === "market_snipe" || f.kind === "bobba_under" ? "kind-pill shout" : "kind-pill chat");
+    typePill.textContent = f.kind === "arbitrage" ? "FLIP"
+      : (f.kind === "chain" ? "CHAIN"
+        : (f.kind === "market_snipe" ? "SNIPE"
+          : (f.kind === "shop_spread" ? "SHOP"
+            : (f.kind === "bobba_under" ? "BOBBA" : "SWAP"))));
     typeCell.appendChild(typePill);
     row.appendChild(typeCell);
 
@@ -1370,12 +1397,29 @@ function renderFlips() {
     profPill.className = (f.kind === "arbitrage" || f.kind === "chain") ? "profit-pill" : "bobba-good";
     profPill.textContent = `+${f.profitCredits}c`;
     profCell.appendChild(profPill);
+    const subBits = [];
+    if (f.maxRepeats > 1 && f.totalProfit > f.profitCredits) {
+      subBits.push(`×${f.maxRepeats} (+${f.totalProfit}c)`);
+    }
+    if (f.roiPct > 0) {
+      subBits.push(`${f.roiPct}%`);
+    }
+    if (subBits.length > 0) {
+      const sub = document.createElement("div");
+      sub.className = "muted";
+      sub.style.fontSize = "11px";
+      sub.textContent = subBits.join(" • ");
+      profCell.appendChild(sub);
+    }
     row.appendChild(profCell);
 
     row.appendChild(makeItemCell(f.itemName || f.className, f.className || f.itemName, f.colorHex, f.summary || `${f.itemName} (${f.className})`));
 
     addCell(row, `${f.buyPriceText} • ${f.buyRoomName || "#" + f.buyRoomId}`);
-    addCell(row, f.sellPriceText || "—");
+    const sellLabel = (f.buyStandBest > 0 && !f.isGuaranteed && f.kind !== "shop_spread")
+      ? `${f.sellPriceText || "—"} • Cash bid ${f.buyStandBest}c`
+      : (f.sellPriceText || "—");
+    addCell(row, sellLabel);
 
     const actCell = document.createElement("td");
     const btns = document.createElement("div");
@@ -1629,6 +1673,7 @@ function renderStallFinder() {
   const items = sf.items || [];
   const visible = getVisibleStallFinderItems();
   const bobbaItems = items.filter(it => it.bobbaValue > 0);
+  const buyStandItems = items.filter(it => it.buyStandBest > 0);
 
   if (ui.navStallFinderCount) {
     ui.navStallFinderCount.textContent = String(sf.totalCount || sf.currentRoomCount || 0);
@@ -1641,6 +1686,10 @@ function renderStallFinder() {
   if (ui.scanRoomFurniStallsBtn) {
     ui.scanRoomFurniStallsBtn.textContent = `Scan List (${visible.length})`;
     ui.scanRoomFurniStallsBtn.disabled = !!sf.scanning || visible.length === 0;
+  }
+  if (ui.scanBuyStandStallsBtn) {
+    ui.scanBuyStandStallsBtn.textContent = `Scan Buy-Stand Items (${buyStandItems.length})`;
+    ui.scanBuyStandStallsBtn.disabled = !!sf.scanning || buyStandItems.length === 0;
   }
   if (ui.scanBobbaStallsBtn) {
     ui.scanBobbaStallsBtn.textContent = `Scan Bobba Rares (${bobbaItems.length})`;
@@ -1733,7 +1782,7 @@ function getVisibleTourRooms() {
     if (mode === "open" && r.door && r.door !== "open") return false;
     if (mode === "has-stands" && !(r.standsFound > 0)) return false;
     if (mode === "empty" && r.userCount !== 0) return false;
-    if (mode === "unscanned" && r.lastScanned) return false;
+    if (mode === "unscanned" && (r.lastScanned || (r.door && r.door !== "open"))) return false;
     if (mode === "selected" && !r.selected) return false;
     if (!q) return true;
     return `${r.name} ${r.owner} ${r.roomId} ${r.description}`.toLowerCase().includes(q);
@@ -1779,9 +1828,12 @@ function renderTour() {
 
     const chkCell = document.createElement("td");
     chkCell.style.textAlign = "center";
+    const isLocked = r.door === "closed" || r.door === "password";
     const chk = document.createElement("input");
     chk.type = "checkbox";
-    chk.checked = !!r.selected;
+    chk.checked = !isLocked && !!r.selected;
+    chk.disabled = isLocked;
+    if (isLocked) chk.title = `Cannot enter (${r.door})`;
     chk.addEventListener("change", async () => {
       const api = backend();
       if (api) await api.SetTourRoomSelected(r.roomId, !!chk.checked);
@@ -2045,6 +2097,25 @@ if (ui.scanRoomFurniStallsBtn) {
     }
   });
 }
+if (ui.scanBuyStandStallsBtn) {
+  ui.scanBuyStandStallsBtn.addEventListener("click", async () => {
+    const api = backend();
+    if (!api || !api.QueryFurniStallsList) return;
+    const items = (state.stallFinder && state.stallFinder.items) || [];
+    const targets = items.filter(it => it.buyStandBest > 0).map(it => ({ kind: it.kind, objectId: it.objectId }));
+    if (!targets.length) {
+      showToast("No saved items with active cash buy-stands yet");
+      return;
+    }
+    try {
+      const n = await api.QueryFurniStallsList(targets);
+      if (ui.stopRoomFurniStallsBtn) ui.stopRoomFurniStallsBtn.hidden = false;
+      showToast(`Sniping hotel stalls for ${n} liquid buy-stand item${n === 1 ? "" : "s"} (~1/sec)…`);
+    } catch (e) {
+      showToast(String(e));
+    }
+  });
+}
 if (ui.scanBobbaStallsBtn) {
   ui.scanBobbaStallsBtn.addEventListener("click", async () => {
     const api = backend();
@@ -2271,6 +2342,8 @@ ui.importSnapBtn.addEventListener("click", async () => {
   }
 });
 if (ui.flipsKind) ui.flipsKind.addEventListener("change", () => { state.selectedFlipKey = null; renderFlips(); });
+if (ui.flipsSort) ui.flipsSort.addEventListener("change", () => { state.selectedFlipKey = null; renderFlips(); });
+if (ui.flipsLiquidOnly) ui.flipsLiquidOnly.addEventListener("change", () => { state.selectedFlipKey = null; renderFlips(); });
 if (ui.flipsSectionBar) {
   ui.flipsSectionBar.querySelectorAll("button[data-flip-section]").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -2382,9 +2455,11 @@ ui.tourFilterText.addEventListener("input", renderTour);
 ui.tourSelectVisBtn.addEventListener("click", async () => {
   const api = backend();
   if (!api) return;
-  const ids = getVisibleTourRooms().map(r => r.roomId);
+  const ids = getVisibleTourRooms()
+    .filter(r => !r.door || r.door === "open")
+    .map(r => r.roomId);
   await api.SelectTourRoomsBulk(ids, true);
-  showToast(`Selected ${ids.length} rooms`);
+  showToast(`Selected ${ids.length} open room${ids.length === 1 ? "" : "s"}`);
 });
 ui.tourUnselectAllBtn.addEventListener("click", async () => {
   const api = backend();
