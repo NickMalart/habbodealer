@@ -1884,13 +1884,21 @@ function renderTour() {
   if (ui.tourDiscoveryStatus) {
     if (discRunning) {
       ui.tourDiscoveryStatus.hidden = false;
-      ui.tourDiscoveryStatus.textContent = `${t.discoveryLabel || "Scanning"}: ${t.discoveryDone || 0}/${t.discoveryTotal || 0} (+${t.discoveryFound || 0} new)`;
-    } else if (t.discoveryTotal > 0 && t.discoveryDone > 0) {
+      const curNote = t.idScanCursor > 0 ? ` • at #${t.idScanCursor}` : "";
+      const prog = t.discoveryTotal > 0 ? `${t.discoveryDone || 0}/${t.discoveryTotal}` : `${t.discoveryDone || 0} checked`;
+      ui.tourDiscoveryStatus.textContent = `${t.discoveryLabel || "Scanning"}: ${prog}${curNote} (+${t.discoveryFound || 0} new)`;
+    } else if (t.discoveryDone > 0) {
       ui.tourDiscoveryStatus.hidden = false;
-      ui.tourDiscoveryStatus.textContent = `${t.discoveryLabel || "Done"}: ${t.discoveryDone}/${t.discoveryTotal} (+${t.discoveryFound || 0} new)`;
+      const curNote = t.idScanCursor > 0 ? ` • stopped at #${t.idScanCursor}` : "";
+      const prog = t.discoveryTotal > 0 ? `${t.discoveryDone}/${t.discoveryTotal}` : `${t.discoveryDone} checked`;
+      ui.tourDiscoveryStatus.textContent = `${t.discoveryLabel || "Done"}: ${prog}${curNote} (+${t.discoveryFound || 0} new)`;
     } else {
       ui.tourDiscoveryStatus.hidden = true;
     }
+  }
+  // Auto-populate Start ID with saved resume cursor when user isn't editing it
+  if (ui.tourScanStartId && !discRunning && t.idScanCursor > 0 && document.activeElement !== ui.tourScanStartId && !state.tourStartIdManuallyEdited) {
+    ui.tourScanStartId.value = String(t.idScanCursor + 1);
   }
 
   const visible = getVisibleTourRooms();
@@ -2502,6 +2510,9 @@ if (ui.tourCrawlOwnersBtn) {
     } catch (e) { showToast(String(e)); }
   });
 }
+if (ui.tourScanStartId) {
+  ui.tourScanStartId.addEventListener("input", () => { state.tourStartIdManuallyEdited = true; });
+}
 if (ui.tourScanIdsBtn) {
   ui.tourScanIdsBtn.addEventListener("click", async () => {
     const api = backend();
@@ -2509,11 +2520,14 @@ if (ui.tourScanIdsBtn) {
     const startId = parseInt(ui.tourScanStartId && ui.tourScanStartId.value, 10) || 0;
     const endId = parseInt(ui.tourScanEndId && ui.tourScanEndId.value, 10) || 0;
     const visitNew = !!(ui.tourScanVisitNew && ui.tourScanVisitNew.checked);
+    state.tourStartIdManuallyEdited = false;
     try {
-      const n = await api.ScanRoomIDRange(startId, endId, visitNew);
+      await api.ScanRoomIDRange(startId, endId, visitNew);
+      const fromLabel = startId <= 0 ? 1 : startId;
+      const toLabel = endId <= 0 ? "∞" : endId;
       showToast(visitNew
-        ? `Hunt & Visit started (${startId}–${endId}): entering each new open room as found…`
-        : `Scanning ${n} room IDs (${startId}–${endId}) via GETFLATINFO…`);
+        ? `Hunt & Visit started (#${fromLabel}–${toLabel}): entering each new open room as found…`
+        : `Continuous ID scan started (#${fromLabel}–${toLabel}) via GETFLATINFO…`);
     } catch (e) { showToast(String(e)); }
   });
 }

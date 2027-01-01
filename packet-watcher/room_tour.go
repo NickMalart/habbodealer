@@ -43,6 +43,7 @@ type TourState struct {
 	DiscoveryTotal   int        `json:"discoveryTotal"`
 	DiscoveryFound   int        `json:"discoveryFound"`
 	DiscoveryLabel   string     `json:"discoveryLabel"`
+	IDScanCursor     int        `json:"idScanCursor"`
 }
 
 // isStarterHotelRoom returns true for the default starter room ("Hotel Room")
@@ -54,8 +55,10 @@ func isStarterHotelRoom(name string) bool {
 func (a *App) initRoomTour() {
 	dir := bobbaDataDir()
 	path := filepath.Join(dir, "room_tour.local.json")
+	cursorPath := filepath.Join(dir, "room_tour_cursor.local.json")
 	a.mu.Lock()
 	a.roomTourPath = path
+	a.idScanCursorPath = cursorPath
 	if a.tourSkipMinutes == 0 {
 		a.tourSkipMinutes = 30
 	}
@@ -63,6 +66,17 @@ func (a *App) initRoomTour() {
 		a.tourRooms = make(map[int]TourRoom)
 	}
 	a.mu.Unlock()
+
+	if b, err := os.ReadFile(cursorPath); err == nil {
+		var cur struct {
+			LastID int `json:"lastId"`
+		}
+		if json.Unmarshal(b, &cur) == nil && cur.LastID > 0 {
+			a.mu.Lock()
+			a.idScanCursor = cur.LastID
+			a.mu.Unlock()
+		}
+	}
 
 	if b, err := os.ReadFile(path); err == nil {
 		var loaded []TourRoom
@@ -456,6 +470,7 @@ func (a *App) GetTourState() TourState {
 		DiscoveryTotal:   a.discoveryTotal,
 		DiscoveryFound:   a.discoveryFound,
 		DiscoveryLabel:   a.discoveryLabel,
+		IDScanCursor:     a.idScanCursor,
 	}
 }
 
@@ -798,28 +813,52 @@ func (a *App) visitAndScanSingleTourRoom(room TourRoom, isCancelled func() bool,
 	return !isCancelled()
 }
 
-// ScanRoomIDRange probes room IDs from startID..endID using OUT 21 (GETFLATINFO)
-// so even empty, unlisted, or uniquely named rooms are discovered via IN 54 (FLATINFO).
+func (a *App) saveIDScanCursorAsync(id int) {
+	a.mu.RLock()
+	path := a.idScanCursorPath
+	a.mu.RUnlock()
+	if path == "" || id <= 0 {
+		return
+	}
+	go func() {
+		if b, err := json.Marshal(struct {
+			LastID int `json:"lastId"`
+		}{LastID: id}); err == nil {
+			_ = os.WriteFile(path, b, 0600)
+		}
+	}()
+}
+
+// ScanRoomIDRange probes room IDs starting at startID (0 starts at 1) up to endID
+// (0 = continuous unlimited scan until Stop Discovery is clicked) using OUT 21 (GETFLATINFO).
 // When visitNew is true, whenever a brand-new open room is found it pauses probing,
 // enters & scans all market stands inside that room, then resumes probing.
 func (a *App) ScanRoomIDRange(startID int, endID int, visitNew bool) (int, error) {
 	if a.ext == nil {
 		return 0, fmt.Errorf("not connected to G-Earth")
 	}
-	if startID <= 0 || endID < startID {
+	if startID <= 0 {
+		startID = 1
+	}
+	unlimited := endID <= 0
+	if !unlimited && endID < startID {
 		return 0, fmt.Errorf("invalid room ID range (%d to %d)", startID, endID)
 	}
-	total := endID - startID + 1
-	if total > 10000 {
-		return 0, fmt.Errorf("range too large (%d IDs) — scan up to 10,000 IDs at a time", total)
+	total := 0
+	if !unlimited {
+		total = endID - startID + 1
 	}
 	if visitNew {
 		a.StopAutoTour()
 	}
 
-	baseLabel := fmt.Sprintf("ID Scan %d–%d", startID, endID)
+	rangeDesc := fmt.Sprintf("%d–∞", startID)
+	if !unlimited {
+		rangeDesc = fmt.Sprintf("%d–%d", startID, endID)
+	}
+	baseLabel := fmt.Sprintf("ID Scan %s", rangeDesc)
 	if visitNew {
-		baseLabel = fmt.Sprintf("Hunt & Visit %d–%d", startID, endID)
+		baseLabel = fmt.Sprintf("Hunt & Visit %s", rangeDesc)
 	}
 
 	a.mu.Lock()
@@ -837,7 +876,11 @@ func (a *App) ScanRoomIDRange(startID int, endID int, visitNew bool) (int, error
 
 	go func() {
 		defer recoverAndReport("ScanRoomIDRange")
+		lastProbed := startID - 1
 		defer func() {
+			if lastProbed > 0 {
+				a.saveIDScanCursorAsync(lastProbed)
+			}
 			a.mu.Lock()
 			if a.discoveryGen == gen {
 				a.discoveryRunning = false
@@ -851,7 +894,7 @@ func (a *App) ScanRoomIDRange(startID int, endID int, visitNew bool) (int, error
 			a.mu.RUnlock()
 			return c
 		}
-		for id := startID; id <= endID; id++ {
+		for id := startID; unlimited || id <= endID; id++ {
 			a.mu.Lock()
 			ok := a.discoveryGen == gen && a.ext != nil
 			_, alreadyKnown := a.tourRooms[id]
@@ -871,11 +914,16 @@ func (a *App) ScanRoomIDRange(startID int, endID int, visitNew bool) (int, error
 				return
 			}
 			a.ext.Send(g.Out.Id("PW_GETFLATINFO"), []byte(strconv.Itoa(id)))
+			lastProbed = id
 			a.mu.Lock()
 			if a.discoveryGen == gen {
 				a.discoveryDone = id - startID + 1
+				a.idScanCursor = id
 			}
 			a.mu.Unlock()
+			if id%10 == 0 {
+				a.saveIDScanCursorAsync(id)
+			}
 			time.Sleep(280 * time.Millisecond)
 
 			if visitNew && !alreadyKnown && !isCancelled() {

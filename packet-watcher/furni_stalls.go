@@ -150,23 +150,32 @@ func (a *App) recordFurniCatalogLocked(it RoomFurniItem) {
 }
 
 func (a *App) saveFurniCatalogAsync() {
-	a.mu.RLock()
-	path := a.furniCatalogPath
-	if path == "" {
-		a.mu.RUnlock()
+	a.mu.Lock()
+	if a.furniCatalogPath == "" || a.furniSavePending {
+		a.mu.Unlock()
 		return
 	}
-	list := make([]FurniCatalogItem, 0, len(a.furniCatalog))
-	for _, it := range a.furniCatalog {
-		list = append(list, it)
-	}
-	a.mu.RUnlock()
+	a.furniSavePending = true
+	a.mu.Unlock()
 
-	go func() {
+	time.AfterFunc(1200*time.Millisecond, func() {
+		a.mu.Lock()
+		a.furniSavePending = false
+		path := a.furniCatalogPath
+		if path == "" {
+			a.mu.Unlock()
+			return
+		}
+		list := make([]FurniCatalogItem, 0, len(a.furniCatalog))
+		for _, it := range a.furniCatalog {
+			list = append(list, it)
+		}
+		a.mu.Unlock()
+
 		if b, err := json.Marshal(list); err == nil {
 			_ = os.WriteFile(path, b, 0600)
 		}
-	}()
+	})
 }
 
 // buildCachedStallResultsLocked synthesizes StallLookupResult entries from

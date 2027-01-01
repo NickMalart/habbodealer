@@ -416,6 +416,9 @@ func (a *App) observeSuitePacket(dir g.Direction, header uint16, data []byte, at
 			}
 		}
 		a.mu.Unlock()
+		if len(items) > 0 {
+			a.saveFurniCatalogAsync()
+		}
 
 		if pendingLookupID != "" && a.ext != nil {
 			go func(k, id string) {
@@ -515,6 +518,7 @@ func (a *App) observeSuitePacket(dir g.Direction, header uint16, data []byte, at
 			a.pendingStallLookupObjID = ""
 		}
 		a.mu.Unlock()
+		a.saveFurniCatalogAsync()
 		if pendingLookupID != "" && a.ext != nil {
 			go func(k, id string) {
 				time.Sleep(350 * time.Millisecond)

@@ -108,6 +108,9 @@ type App struct {
 	discoveryLabel         string
 	probedFlatIDs          map[int]time.Time
 	tourSavePending        bool
+	furniSavePending       bool
+	idScanCursorPath       string
+	idScanCursor           int
 	activity               ActivityState
 	tasks                  TasksState
 	messengerLog           []MessengerEntry
