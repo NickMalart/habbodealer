@@ -95,6 +95,7 @@ func (a *App) registerActionHeaders() {
 	h.Add("PW_TRADE_OPEN", g.Header{Dir: g.Out, Value: 71})
 	h.Add("PW_WAVE", g.Header{Dir: g.Out, Value: 94})
 	h.Add("PW_TRADE_CONFIRM", g.Header{Dir: g.Out, Value: 402})
+	h.Add("PW_ORIGINS_FURNI_STALLS", g.Header{Dir: g.Out, Value: 1307})
 }
 
 func encodeVL64Payload(v int) []byte {

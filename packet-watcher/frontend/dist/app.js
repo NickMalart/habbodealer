@@ -32,7 +32,11 @@ const state = {
   bobbaValuesUpdated: "",
   bobbaValuesScanning: false,
   bobbaValuesBusyText: "",
-  bobbaValuesError: ""
+  bobbaValuesError: "",
+  stallFinder: { items: [], currentRoomCount: 0, totalCount: 0, currentRoomName: "", results: {}, lookupSeq: 0 },
+  stallModalClass: null,
+  stallModalItem: null,
+  stallModalWaitingSeq: 0
 };
 
 const el = id => document.getElementById(id);
@@ -45,7 +49,7 @@ const ui = {
   navTradeState: el("navTradeState"), navInvCount: el("navInvCount"),
   navFurniCount: el("navFurniCount"), navFeedCount: el("navFeedCount"),
   navModCount: el("navModCount"), navMarketCount: el("navMarketCount"), navBobbaCount: el("navBobbaCount"),
-  navFlipsCount: el("navFlipsCount"), navTourCount: el("navTourCount"), navMsgCount: el("navMsgCount"),
+  navFlipsCount: el("navFlipsCount"), navTourCount: el("navTourCount"), navStallFinderCount: el("navStallFinderCount"), navMsgCount: el("navMsgCount"),
   quickRefreshUsers: el("quickRefreshUsers"), quickWave: el("quickWave"), quickCloseTrade: el("quickCloseTrade"),
   exportMarketBundleBtn: el("exportMarketBundleBtn"), importMarketBundleBtn: el("importMarketBundleBtn"),
 
@@ -72,6 +76,12 @@ const ui = {
 
   refreshInvBtn: el("refreshInvBtn"), invSearch: el("invSearch"), invRows: el("invRows"), invEmpty: el("invEmpty"),
   furniFilter: el("furniFilter"), furniSearch: el("furniSearch"), furniRows: el("furniRows"), furniEmpty: el("furniEmpty"),
+  scanRoomFurniStallsBtn: el("scanRoomFurniStallsBtn"), scanBobbaStallsBtn: el("scanBobbaStallsBtn"), stopRoomFurniStallsBtn: el("stopRoomFurniStallsBtn"),
+  stallFinderRoomOnly: el("stallFinderRoomOnly"), stallFinderSearch: el("stallFinderSearch"),
+  stallFinderStatus: el("stallFinderStatus"), stallFinderRows: el("stallFinderRows"), stallFinderEmpty: el("stallFinderEmpty"),
+  stallModal: el("stallModal"), stallModalIcon: el("stallModalIcon"), stallModalTitle: el("stallModalTitle"), stallModalMeta: el("stallModalMeta"),
+  stallModalBobba: el("stallModalBobba"), stallModalRefresh: el("stallModalRefresh"), stallModalClose: el("stallModalClose"),
+  stallModalStatus: el("stallModalStatus"), stallModalRows: el("stallModalRows"), stallModalEmpty: el("stallModalEmpty"),
 
   feedKind: el("feedKind"), feedSearch: el("feedSearch"), clearFeedBtn: el("clearFeedBtn"),
   feedWrap: el("feedWrap"), feedRows: el("feedRows"), feedEmpty: el("feedEmpty"),
@@ -140,6 +150,92 @@ function addCell(row, value, className = "") {
   cell.title = value;
   if (className) cell.className = className;
   row.appendChild(cell);
+}
+
+// Batched offline furni icon cache (zero payload bloat on 400ms polls).
+const furniIconCache = new Map(); // lookupKey -> data URL or ""
+const pendingIconKeys = new Set();
+let iconFetchTimer = null;
+
+function flushIconRequests() {
+  iconFetchTimer = null;
+  if (pendingIconKeys.size === 0) return;
+  const api = backend();
+  if (!api || !api.GetFurniIcons) return;
+  const batch = Array.from(pendingIconKeys).slice(0, 120);
+  for (const k of batch) pendingIconKeys.delete(k);
+  if (pendingIconKeys.size > 0) {
+    iconFetchTimer = setTimeout(flushIconRequests, 60);
+  }
+  api.GetFurniIcons(batch).then(res => {
+    if (!res) return;
+    let anyLoaded = false;
+    for (const [k, url] of Object.entries(res)) {
+      furniIconCache.set(k, url || "");
+      if (url) anyLoaded = true;
+    }
+    if (anyLoaded) {
+      document.querySelectorAll("img[data-icon-key]").forEach(img => {
+        const k = img.dataset.iconKey;
+        const url = furniIconCache.get(k);
+        if (url) {
+          img.src = url;
+          img.hidden = false;
+          delete img.dataset.iconKey;
+          const dot = img.nextElementSibling;
+          if (dot && dot.classList && dot.classList.contains("icon-fallback-dot")) {
+            dot.hidden = true;
+          }
+        }
+      });
+    }
+  }).catch(() => { });
+}
+
+function requestFurniIcon(key) {
+  if (!key || furniIconCache.has(key)) return;
+  pendingIconKeys.add(key);
+  if (!iconFetchTimer) {
+    iconFetchTimer = setTimeout(flushIconRequests, 40);
+  }
+}
+
+function makeItemCell(label, lookupKey, colorHex, titleText) {
+  const td = document.createElement("td");
+  if (titleText) td.title = titleText;
+  const wrap = document.createElement("span");
+  wrap.className = "item-with-icon";
+
+  const key = String(lookupKey || "").trim();
+  const cached = key ? furniIconCache.get(key) : "";
+
+  const img = document.createElement("img");
+  img.className = "furni-icon-sm";
+  img.alt = "";
+  if (cached) {
+    img.src = cached;
+  } else {
+    img.hidden = true;
+    if (key && !furniIconCache.has(key)) {
+      img.dataset.iconKey = key;
+      requestFurniIcon(key);
+    }
+  }
+  wrap.appendChild(img);
+
+  if (colorHex) {
+    const dot = document.createElement("span");
+    dot.className = "color-dot icon-fallback-dot";
+    dot.style.backgroundColor = colorHex;
+    if (cached) dot.hidden = true;
+    wrap.appendChild(dot);
+  }
+
+  const txt = document.createElement("span");
+  txt.textContent = label || "—";
+  wrap.appendChild(txt);
+  td.appendChild(wrap);
+  return td;
 }
 
 function renderStatus() {
@@ -493,16 +589,7 @@ function renderTradeHand(force = false) {
     const row = document.createElement("tr");
     addCell(row, `${g.availQty}x`, "num");
 
-    const nameCell = document.createElement("td");
-    if (g.colorHex) {
-      const dot = document.createElement("span");
-      dot.className = "color-dot";
-      dot.style.backgroundColor = g.colorHex;
-      dot.style.marginRight = "6px";
-      nameCell.appendChild(dot);
-    }
-    nameCell.appendChild(document.createTextNode(g.name));
-    row.appendChild(nameCell);
+    row.appendChild(makeItemCell(g.name, g.className || g.name, g.colorHex, g.className));
 
     addCell(row, g.className, "preview");
 
@@ -575,16 +662,7 @@ function renderInventory() {
     const row = document.createElement("tr");
     addCell(row, `${g.quantity}x`, "num");
 
-    const nameCell = document.createElement("td");
-    if (g.colorHex) {
-      const dot = document.createElement("span");
-      dot.className = "color-dot";
-      dot.style.backgroundColor = g.colorHex;
-      dot.style.marginRight = "6px";
-      nameCell.appendChild(dot);
-    }
-    nameCell.appendChild(document.createTextNode(g.name));
-    row.appendChild(nameCell);
+    row.appendChild(makeItemCell(g.name, g.className || g.name, g.colorHex, g.className));
 
     addCell(row, g.className, "preview");
     addCell(row, g.kind);
@@ -613,7 +691,7 @@ function renderFurni() {
   for (const it of visible) {
     const row = document.createElement("tr");
     addCell(row, it.id, "num");
-    addCell(row, it.isDice ? `🎲 ${it.name}` : it.name);
+    row.appendChild(makeItemCell(it.isDice ? `🎲 ${it.name}` : it.name, it.className || it.name, it.colorHex, it.className));
     addCell(row, it.className, "preview");
     addCell(row, it.kind === "Floor" ? `${it.x}, ${it.y}` : "Wall", "num");
     addCell(row, it.state || "—", "num");
@@ -812,17 +890,7 @@ function renderMarket() {
     const row = document.createElement("tr");
     addCell(row, `${m.stock || 0}x`, "num");
 
-    const itemCell = document.createElement("td");
-    if (m.colorHex) {
-      const dot = document.createElement("span");
-      dot.className = "color-dot";
-      dot.style.backgroundColor = m.colorHex;
-      dot.style.marginRight = "6px";
-      itemCell.appendChild(dot);
-    }
-    itemCell.appendChild(document.createTextNode(m.name || m.className));
-    itemCell.title = `${m.name} (${m.className})`;
-    row.appendChild(itemCell);
+    row.appendChild(makeItemCell(m.name || m.className, m.className || m.name, m.colorHex, `${m.name} (${m.className})`));
 
     const priceCell = document.createElement("td");
     const pill = document.createElement("span");
@@ -970,7 +1038,7 @@ function renderBobbaValues() {
   const fragment = document.createDocumentFragment();
   for (const item of visible) {
     const row = document.createElement("tr");
-    addCell(row, item.name || "—");
+    row.appendChild(makeItemCell(item.name || "—", item.name || "", "", ""));
     const average = Number(item.avg);
     addCell(row, Number.isFinite(average) ? `${average.toLocaleString()} Habloons` : "—", "num");
     addCell(row, item.rel || "—");
@@ -1300,17 +1368,7 @@ function renderFlips() {
     profCell.appendChild(profPill);
     row.appendChild(profCell);
 
-    const itemCell = document.createElement("td");
-    if (f.colorHex) {
-      const dot = document.createElement("span");
-      dot.className = "color-dot";
-      dot.style.backgroundColor = f.colorHex;
-      dot.style.marginRight = "6px";
-      itemCell.appendChild(dot);
-    }
-    itemCell.appendChild(document.createTextNode(f.itemName || f.className));
-    itemCell.title = f.summary || `${f.itemName} (${f.className})`;
-    row.appendChild(itemCell);
+    row.appendChild(makeItemCell(f.itemName || f.className, f.className || f.itemName, f.colorHex, f.summary || `${f.itemName} (${f.className})`));
 
     addCell(row, `${f.buyPriceText} • ${f.buyRoomName || "#" + f.buyRoomId}`);
     addCell(row, f.sellPriceText || "—");
@@ -1391,6 +1449,255 @@ function renderFlips() {
     if (ui.flipsRows.firstChild) ui.flipsRows.firstChild.className = "selected";
   }
   renderFlipDetail(selectedFlip);
+}
+
+function renderStallModal() {
+  if (!ui.stallModal || !state.stallModalClass) return;
+  const clsLow = state.stallModalClass;
+  const item = state.stallModalItem || {};
+  const results = (state.stallFinder && state.stallFinder.results) || {};
+  const res = results[clsLow];
+
+  ui.stallModalTitle.textContent = (res && res.name) || item.name || item.className || "Stall Finder";
+  ui.stallModalMeta.textContent = `${item.className || (res && res.className) || ""} • ID #${item.objectId || (res && res.objectId) || "?"}`;
+  const iconUrl = (res && res.iconUrl) || item.iconUrl || "";
+  if (ui.stallModalIcon) {
+    if (iconUrl) {
+      ui.stallModalIcon.src = iconUrl;
+      ui.stallModalIcon.hidden = false;
+    } else {
+      ui.stallModalIcon.hidden = true;
+    }
+  }
+
+  const bobbaVal = (res && res.bobbaValue) || item.bobbaValue || 0;
+  if (bobbaVal > 0) {
+    ui.stallModalBobba.hidden = false;
+    ui.stallModalBobba.textContent = `Bobba: ${bobbaVal}c`;
+  } else {
+    ui.stallModalBobba.hidden = true;
+  }
+
+  const waiting = state.stallModalWaitingSeq > 0 && (!res || Number(res.seq || 0) <= state.stallModalWaitingSeq);
+  if (waiting) {
+    ui.stallModalStatus.textContent = `Searching hotel stalls for ${ui.stallModalTitle.textContent} (OUT 1307)…`;
+  } else if (res) {
+    const moreTxt = res.hasMore ? " (more exist)" : "";
+    ui.stallModalStatus.textContent = `Found ${res.totalStalls} stall${res.totalStalls === 1 ? "" : "s"}${moreTxt} • Updated ${res.updatedAt || "just now"}`;
+  } else {
+    ui.stallModalStatus.textContent = "Click Search Again to query hotel stalls.";
+  }
+
+  const offers = (res && res.offers) || [];
+  const frag = document.createDocumentFragment();
+  for (const off of offers) {
+    const tr = document.createElement("tr");
+    const priceTd = document.createElement("td");
+    const pill = document.createElement("span");
+    pill.className = "price-pill";
+    pill.textContent = off.priceText || "—";
+    priceTd.appendChild(pill);
+    tr.appendChild(priceTd);
+
+    const vsTd = document.createElement("td");
+    if (bobbaVal > 0 && off.isCoin && off.priceNum > 0) {
+      const diff = bobbaVal - off.priceNum;
+      if (diff > 0) {
+        const pct = Math.round((diff * 100) / bobbaVal);
+        const sp = document.createElement("span");
+        sp.className = "bobba-good";
+        sp.textContent = `+${diff}c (-${pct}%)`;
+        vsTd.appendChild(sp);
+      } else if (diff < 0) {
+        const sp = document.createElement("span");
+        sp.className = "bobba-over";
+        sp.textContent = `+${Math.abs(diff)}c over`;
+        vsTd.appendChild(sp);
+      } else {
+        vsTd.textContent = "At Bobba";
+      }
+    } else {
+      vsTd.textContent = "—";
+    }
+    tr.appendChild(vsTd);
+
+    addCell(tr, off.roomName || (off.roomId ? `Room #${off.roomId}` : "—"));
+    addCell(tr, off.owner || "—");
+
+    const jumpTd = document.createElement("td");
+    if (off.roomId > 0) {
+      const goBtn = document.createElement("button");
+      goBtn.type = "button";
+      goBtn.className = "small";
+      goBtn.textContent = "Go & Open";
+      goBtn.title = "Enter this room and automatically open the stall selling this item";
+      goBtn.addEventListener("click", async () => {
+        const api = backend();
+        if (!api) return;
+        try {
+          if (api.GoToRoomAndFindItemStall) {
+            const msg = await api.GoToRoomAndFindItemStall(off.roomId, clsLow);
+            showToast(msg || `Going to ${off.roomName || "Room #" + off.roomId}…`);
+          } else {
+            await api.GoToRoom(off.roomId);
+            showToast(`Going to ${off.roomName || "Room #" + off.roomId}…`);
+          }
+        } catch (e) {
+          showToast(String(e));
+        }
+      });
+      jumpTd.appendChild(goBtn);
+    } else {
+      jumpTd.textContent = "—";
+    }
+    tr.appendChild(jumpTd);
+    frag.appendChild(tr);
+  }
+  ui.stallModalRows.replaceChildren(frag);
+  ui.stallModalEmpty.hidden = offers.length !== 0;
+  if (offers.length === 0) {
+    ui.stallModalEmpty.textContent = waiting
+      ? "Waiting for server response (IN 1307)…"
+      : (res ? "No market stalls are currently selling this item." : "Click Search Again to query hotel stalls.");
+  }
+}
+
+async function openStallFinderModal(item, triggerQuery) {
+  if (!item || !ui.stallModal) return;
+  const clsLow = String(item.className || "").toLowerCase();
+  state.stallModalClass = clsLow;
+  state.stallModalItem = item;
+  ui.stallModal.hidden = false;
+  if (triggerQuery) {
+    state.stallModalWaitingSeq = Number((state.stallFinder && state.stallFinder.lookupSeq) || 0) || 1;
+    const existing = ((state.stallFinder && state.stallFinder.results) || {})[clsLow];
+    if (existing && existing.seq) {
+      state.stallModalWaitingSeq = existing.seq;
+    }
+    renderStallModal();
+    const api = backend();
+    if (api && api.QueryFurniStalls) {
+      try {
+        await api.QueryFurniStalls(item.kind, item.objectId);
+      } catch (e) {
+        state.stallModalWaitingSeq = 0;
+        showToast(String(e));
+      }
+    }
+  }
+  renderStallModal();
+}
+
+function closeStallFinderModal() {
+  state.stallModalClass = null;
+  state.stallModalItem = null;
+  state.stallModalWaitingSeq = 0;
+  if (ui.stallModal) ui.stallModal.hidden = true;
+}
+
+function getVisibleStallFinderItems() {
+  const items = (state.stallFinder && state.stallFinder.items) || [];
+  const roomOnly = !!(ui.stallFinderRoomOnly && ui.stallFinderRoomOnly.checked);
+  const q = (ui.stallFinderSearch ? ui.stallFinderSearch.value : "").trim().toLowerCase();
+  return items.filter(it => {
+    if (roomOnly && !it.inCurrentRoom) return false;
+    if (!q) return true;
+    return `${it.name} ${it.className} ${it.objectId} ${it.lastRoomName || ""}`.toLowerCase().includes(q);
+  });
+}
+
+function renderStallFinder() {
+  const sf = state.stallFinder || { items: [], currentRoomCount: 0, totalCount: 0 };
+  const items = sf.items || [];
+  const visible = getVisibleStallFinderItems();
+  const bobbaItems = items.filter(it => it.bobbaValue > 0);
+
+  if (ui.navStallFinderCount) {
+    ui.navStallFinderCount.textContent = String(sf.totalCount || sf.currentRoomCount || 0);
+  }
+  if (ui.stallFinderStatus) {
+    ui.stallFinderStatus.textContent = sf.scanning
+      ? `Scanning ${sf.scanDone || 0}/${sf.scanTotal || 0}…`
+      : `${sf.currentRoomCount || 0} in room • ${sf.totalCount || 0} saved`;
+  }
+  if (ui.scanRoomFurniStallsBtn) {
+    ui.scanRoomFurniStallsBtn.textContent = `Scan List (${visible.length})`;
+    ui.scanRoomFurniStallsBtn.disabled = !!sf.scanning || visible.length === 0;
+  }
+  if (ui.scanBobbaStallsBtn) {
+    ui.scanBobbaStallsBtn.textContent = `Scan Bobba Rares (${bobbaItems.length})`;
+    ui.scanBobbaStallsBtn.disabled = !!sf.scanning || bobbaItems.length === 0;
+  }
+  if (ui.stopRoomFurniStallsBtn) {
+    ui.stopRoomFurniStallsBtn.hidden = !sf.scanning;
+  }
+
+  const frag = document.createDocumentFragment();
+  for (const it of visible) {
+    const tr = document.createElement("tr");
+    tr.style.cursor = "pointer";
+    tr.addEventListener("click", () => openStallFinderModal(it, true));
+
+    const nameTd = document.createElement("td");
+    const wrap = document.createElement("div");
+    wrap.className = "sf-item-cell";
+    if (it.iconUrl) {
+      const img = document.createElement("img");
+      img.className = "furni-icon";
+      img.src = it.iconUrl;
+      img.alt = it.name || it.className || "";
+      wrap.appendChild(img);
+    } else if (it.colorHex) {
+      const dot = document.createElement("span");
+      dot.className = "color-dot";
+      dot.style.backgroundColor = it.colorHex;
+      wrap.appendChild(dot);
+    }
+    const nameSpan = document.createElement("span");
+    nameSpan.textContent = it.name || it.className;
+    wrap.appendChild(nameSpan);
+    nameTd.appendChild(wrap);
+    tr.appendChild(nameTd);
+
+    addCell(tr, it.className || "—", "preview");
+    addCell(tr, `#${it.objectId}`, "num");
+
+    const srcTd = document.createElement("td");
+    const srcPill = document.createElement("span");
+    srcPill.className = it.inCurrentRoom ? "profit-pill" : "bobba-over";
+    srcPill.textContent = it.inCurrentRoom ? "In Room" : (it.lastRoomName ? `Saved (${it.lastRoomName})` : "Saved");
+    srcTd.appendChild(srcPill);
+    tr.appendChild(srcTd);
+
+    addCell(tr, it.bobbaValue > 0 ? `${it.bobbaValue}c` : "—", "num");
+
+    const lastTd = document.createElement("td");
+    if (it.lastQueriedAt) {
+      lastTd.textContent = it.stallCount > 0
+        ? (it.lowestPrice > 0 ? `${it.stallCount} stalls • from ${it.lowestPrice}c` : `${it.stallCount} stalls`)
+        : "0 stalls";
+    } else {
+      lastTd.textContent = "—";
+    }
+    tr.appendChild(lastTd);
+
+    const actTd = document.createElement("td");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "small";
+    btn.textContent = "Find Stalls";
+    btn.addEventListener("click", ev => {
+      ev.stopPropagation();
+      openStallFinderModal(it, true);
+    });
+    actTd.appendChild(btn);
+    tr.appendChild(actTd);
+
+    frag.appendChild(tr);
+  }
+  if (ui.stallFinderRows) ui.stallFinderRows.replaceChildren(frag);
+  if (ui.stallFinderEmpty) ui.stallFinderEmpty.hidden = visible.length !== 0;
+  if (state.stallModalClass) renderStallModal();
 }
 
 // --- ROOM FINDER & AUTO-TOUR VIEW ---
@@ -1514,12 +1821,13 @@ async function refresh() {
   const generation = state.generation;
   state.loading = true;
   try {
-    const [status, incoming, room, suite, tour] = await Promise.all([
+    const [status, incoming, room, suite, tour, stallFinder] = await Promise.all([
       api.GetStatus(),
       api.GetPackets(state.lastID),
       api.GetRoomState(),
       api.GetSuiteState(),
-      api.GetTourState()
+      api.GetTourState(),
+      api.GetStallFinderState ? api.GetStallFinderState() : Promise.resolve(null)
     ]);
     if (generation !== state.generation) return;
     state.status = status || {};
@@ -1549,6 +1857,10 @@ async function refresh() {
       renderMarket();
       renderFlips();
       renderMessenger();
+    }
+    if (stallFinder) {
+      state.stallFinder = stallFinder;
+      renderStallFinder();
     }
     if (tour) {
       state.tour = tour;
@@ -1598,7 +1910,7 @@ if (ui.exportMarketBundleBtn) {
     try {
       const res = await api.ExportMarketBundle();
       if (res && res.path) {
-        showToast(`Exported bundle (${res.marketCount} offers, ${res.bobbaCount} Bobba, ${res.tourRoomCount} rooms)`);
+        showToast(`Exported bundle (${res.marketCount} offers, ${res.bobbaCount} Bobba, ${res.tourRoomCount} rooms, ${res.furniCount || 0} Stall Finder IDs)`);
       }
     } catch (e) {
       showToast(`Export bundle failed: ${e}`);
@@ -1610,14 +1922,14 @@ if (ui.importMarketBundleBtn) {
   ui.importMarketBundleBtn.addEventListener("click", async () => {
     const api = backend();
     if (!api || !api.ImportMarketBundle) return;
-    if (!window.confirm("Import a shared Market Bundle? This will replace your current Market Watcher offers, Bobba Values, Profit Flips archives, and Room Tour list.")) return;
+    if (!window.confirm("Import a shared Market Bundle? This will replace your current Market Watcher offers, Bobba Values, Profit Flips archives, Room Tour list, and Stall Finder IDs.")) return;
     try {
       const res = await api.ImportMarketBundle();
       if (res && res.path) {
         state.selectedFlipKey = null;
         await loadSavedBobbaValues();
         await refresh();
-        showToast(`Loaded bundle: ${res.marketCount} offers, ${res.bobbaCount} Bobba values, ${res.tourRoomCount} tour rooms`);
+        showToast(`Loaded bundle: ${res.marketCount} offers, ${res.bobbaCount} Bobba, ${res.tourRoomCount} rooms, ${res.furniCount || 0} Stall Finder IDs`);
       }
     } catch (e) {
       showToast(`Import bundle failed: ${e}`);
@@ -1663,6 +1975,65 @@ ui.tradeHandSearch.addEventListener("input", renderTradeHand);
 ui.invSearch.addEventListener("input", renderInventory);
 ui.furniFilter.addEventListener("change", renderFurni);
 ui.furniSearch.addEventListener("input", renderFurni);
+if (ui.stallFinderRoomOnly) ui.stallFinderRoomOnly.addEventListener("change", renderStallFinder);
+if (ui.stallFinderSearch) ui.stallFinderSearch.addEventListener("input", renderStallFinder);
+if (ui.stallModalClose) ui.stallModalClose.addEventListener("click", closeStallFinderModal);
+if (ui.stallModal) {
+  ui.stallModal.addEventListener("click", ev => {
+    if (ev.target === ui.stallModal) closeStallFinderModal();
+  });
+}
+if (ui.stallModalRefresh) {
+  ui.stallModalRefresh.addEventListener("click", () => {
+    if (state.stallModalItem) openStallFinderModal(state.stallModalItem, true);
+  });
+}
+document.addEventListener("keydown", ev => {
+  if (ev.key === "Escape" && state.stallModalClass) closeStallFinderModal();
+});
+if (ui.scanRoomFurniStallsBtn) {
+  ui.scanRoomFurniStallsBtn.addEventListener("click", async () => {
+    const api = backend();
+    if (!api || !api.QueryFurniStallsList) return;
+    const targets = getVisibleStallFinderItems().map(it => ({ kind: it.kind, objectId: it.objectId }));
+    if (!targets.length) return;
+    try {
+      const n = await api.QueryFurniStallsList(targets);
+      if (ui.stopRoomFurniStallsBtn) ui.stopRoomFurniStallsBtn.hidden = false;
+      showToast(`Scanning hotel stalls for ${n} item${n === 1 ? "" : "s"} (~1/sec)…`);
+    } catch (e) {
+      showToast(String(e));
+    }
+  });
+}
+if (ui.scanBobbaStallsBtn) {
+  ui.scanBobbaStallsBtn.addEventListener("click", async () => {
+    const api = backend();
+    if (!api || !api.QueryFurniStallsList) return;
+    const items = (state.stallFinder && state.stallFinder.items) || [];
+    const targets = items.filter(it => it.bobbaValue > 0).map(it => ({ kind: it.kind, objectId: it.objectId }));
+    if (!targets.length) {
+      showToast("No saved items with Bobba values yet");
+      return;
+    }
+    try {
+      const n = await api.QueryFurniStallsList(targets);
+      if (ui.stopRoomFurniStallsBtn) ui.stopRoomFurniStallsBtn.hidden = false;
+      showToast(`Scanning hotel stalls for ${n} Bobba rare${n === 1 ? "" : "s"} (~1/sec)…`);
+    } catch (e) {
+      showToast(String(e));
+    }
+  });
+}
+if (ui.stopRoomFurniStallsBtn) {
+  ui.stopRoomFurniStallsBtn.addEventListener("click", async () => {
+    const api = backend();
+    if (!api || !api.StopFurniStallScan) return;
+    await api.StopFurniStallScan();
+    ui.stopRoomFurniStallsBtn.hidden = true;
+    showToast("Stopped room furni stall lookup");
+  });
+}
 ui.feedKind.addEventListener("change", renderFeed);
 ui.feedSearch.addEventListener("input", renderFeed);
 ui.clearFeedBtn.addEventListener("click", async () => { const api = backend(); if (api) { await api.ClearChatFeed(); state.room.chatFeed = []; renderFeed(); } });
@@ -1791,16 +2162,7 @@ ui.compareSnapBtn.addEventListener("click", async () => {
       }
       tr.appendChild(diffCell);
 
-      const itemCell = document.createElement("td");
-      if (r.colorHex) {
-        const dot = document.createElement("span");
-        dot.className = "color-dot";
-        dot.style.backgroundColor = r.colorHex;
-        dot.style.marginRight = "6px";
-        itemCell.appendChild(dot);
-      }
-      itemCell.appendChild(document.createTextNode(r.itemName || r.className));
-      tr.appendChild(itemCell);
+      tr.appendChild(makeItemCell(r.itemName || r.className, r.className || r.itemName, r.colorHex, r.className));
 
       addCell(tr, r.oldPrice || "—");
       addCell(tr, r.newPrice || "—");

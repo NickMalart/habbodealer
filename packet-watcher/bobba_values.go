@@ -56,18 +56,41 @@ func (a *App) initBobba() {
 	cachePath := filepath.Join(dir, "bobba_cache.local.json")
 	marketPath := filepath.Join(dir, "market_records.local.json")
 	archivedFlipsPath := filepath.Join(dir, "archived_flips.local.json")
+	furniCatalogPath := filepath.Join(dir, "furni_catalog.local.json")
 
 	a.mu.Lock()
 	a.bobbaCachePath = cachePath
 	a.marketRecordsPath = marketPath
 	a.archivedFlipsPath = archivedFlipsPath
+	a.furniCatalogPath = furniCatalogPath
 	if a.bobbaCache == nil {
 		a.bobbaCache = make(map[string]BobbaCacheEntry)
 	}
 	if a.archivedFlips == nil {
 		a.archivedFlips = make(map[string]bool)
 	}
+	if a.furniCatalog == nil {
+		a.furniCatalog = make(map[string]FurniCatalogItem)
+	}
+	if a.stallResultsByClass == nil {
+		a.stallResultsByClass = make(map[string]StallLookupResult)
+	}
 	a.mu.Unlock()
+
+	if b, err := os.ReadFile(furniCatalogPath); err == nil {
+		var loaded []FurniCatalogItem
+		if json.Unmarshal(b, &loaded) == nil {
+			a.mu.Lock()
+			for _, it := range loaded {
+				cls := strings.ToLower(strings.TrimSpace(it.ClassName))
+				if cls != "" && strings.TrimSpace(it.ObjectID) != "" {
+					it.Name = formatFurniClassName(it.ClassName)
+					a.furniCatalog[cls] = it
+				}
+			}
+			a.mu.Unlock()
+		}
+	}
 
 	if b, err := os.ReadFile(archivedFlipsPath); err == nil {
 		var loaded []string

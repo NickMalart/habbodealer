@@ -23,6 +23,7 @@ type MarketShareBundle struct {
 	BobbaCache    map[string]BobbaCacheEntry `json:"bobbaCache"`
 	ArchivedFlips []string                   `json:"archivedFlips"`
 	TourRooms     []TourRoom                 `json:"tourRooms"`
+	FurniCatalog  []FurniCatalogItem         `json:"furniCatalog,omitempty"`
 }
 
 // MarketBundleSummary reports counts for an exported or imported bundle.
@@ -31,6 +32,7 @@ type MarketBundleSummary struct {
 	MarketCount   int    `json:"marketCount"`
 	BobbaCount    int    `json:"bobbaCount"`
 	TourRoomCount int    `json:"tourRoomCount"`
+	FurniCount    int    `json:"furniCount"`
 	ArchivedCount int    `json:"archivedCount"`
 	ExportedAt    string `json:"exportedAt,omitempty"`
 }
@@ -64,6 +66,18 @@ func (a *App) buildMarketShareBundle() MarketShareBundle {
 	sort.Slice(rooms, func(i, j int) bool {
 		return rooms[i].RoomID < rooms[j].RoomID
 	})
+
+	furni := make([]FurniCatalogItem, 0, len(a.furniCatalog))
+	for _, it := range a.furniCatalog {
+		if strings.TrimSpace(it.ClassName) != "" && strings.TrimSpace(it.ObjectID) != "" {
+			it.IconURL = "" // keep bundle compact; icons load locally on demand
+			it.InCurrentRoom = false
+			furni = append(furni, it)
+		}
+	}
+	sort.Slice(furni, func(i, j int) bool {
+		return strings.ToLower(furni[i].ClassName) < strings.ToLower(furni[j].ClassName)
+	})
 	a.mu.RUnlock()
 
 	return MarketShareBundle{
@@ -74,6 +88,7 @@ func (a *App) buildMarketShareBundle() MarketShareBundle {
 		BobbaCache:    bobba,
 		ArchivedFlips: archived,
 		TourRooms:     rooms,
+		FurniCatalog:  furni,
 	}
 }
 
@@ -134,15 +149,35 @@ func (a *App) applyMarketShareBundle(bundle MarketShareBundle) (MarketBundleSumm
 		return roomList[i].RoomID < roomList[j].RoomID
 	})
 
+	furniMap := make(map[string]FurniCatalogItem, len(bundle.FurniCatalog))
+	furniList := make([]FurniCatalogItem, 0, len(bundle.FurniCatalog))
+	for _, it := range bundle.FurniCatalog {
+		clsLow := strings.ToLower(strings.TrimSpace(it.ClassName))
+		if clsLow == "" || strings.TrimSpace(it.ObjectID) == "" {
+			continue
+		}
+		it.Name = formatFurniClassName(it.ClassName)
+		it.IconURL = ""
+		furniMap[clsLow] = it
+	}
+	for _, it := range furniMap {
+		furniList = append(furniList, it)
+	}
+	sort.Slice(furniList, func(i, j int) bool {
+		return strings.ToLower(furniList[i].ClassName) < strings.ToLower(furniList[j].ClassName)
+	})
+
 	a.mu.Lock()
 	a.marketRecords = market
 	a.bobbaCache = bobba
 	a.archivedFlips = archived
 	a.tourRooms = rooms
+	a.furniCatalog = furniMap
 	marketPath := a.marketRecordsPath
 	bobbaPath := a.bobbaCachePath
 	archivedPath := a.archivedFlipsPath
 	tourPath := a.roomTourPath
+	furniPath := a.furniCatalogPath
 	a.mu.Unlock()
 
 	if marketPath != "" {
@@ -173,11 +208,19 @@ func (a *App) applyMarketShareBundle(bundle MarketShareBundle) (MarketBundleSumm
 			return MarketBundleSummary{}, fmt.Errorf("write room tour list: %w", err)
 		}
 	}
+	if furniPath != "" {
+		if b, err := json.Marshal(furniList); err != nil {
+			return MarketBundleSummary{}, fmt.Errorf("encode furni catalog: %w", err)
+		} else if err := os.WriteFile(furniPath, b, 0600); err != nil {
+			return MarketBundleSummary{}, fmt.Errorf("write furni catalog: %w", err)
+		}
+	}
 
 	return MarketBundleSummary{
 		MarketCount:   len(market),
 		BobbaCount:    len(bobba),
 		TourRoomCount: len(roomList),
+		FurniCount:    len(furniList),
 		ArchivedCount: len(archivedList),
 		ExportedAt:    bundle.ExportedAt,
 	}, nil
@@ -216,6 +259,7 @@ func (a *App) ExportMarketBundle() (MarketBundleSummary, error) {
 		MarketCount:   len(bundle.MarketRecords),
 		BobbaCount:    len(bundle.BobbaCache),
 		TourRoomCount: len(bundle.TourRooms),
+		FurniCount:    len(bundle.FurniCatalog),
 		ArchivedCount: len(bundle.ArchivedFlips),
 		ExportedAt:    bundle.ExportedAt,
 	}, nil

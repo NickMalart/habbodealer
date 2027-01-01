@@ -50,62 +50,73 @@ type App struct {
 	nextFeedID    uint64
 	tradeState    TradeState
 
-	currentRoom         RoomInfo
-	currencies          CurrencyState
-	inventory           map[int]InventoryItem
-	roomFurni           map[string]RoomFurniItem
-	bannedUsers         []BannedUser
-	watchlist           []string
-	modAlerts           []string
-	marketRecords       []MarketOfferRecord
-	lastMarketStallID   int
-	lastMarketStallName string
-	pendingOpenRoomID   int
-	pendingOpenStallID  int
-	pendingGotoRoomID   int
-	pendingGotoGen      uint64
-	lastGoRoomID        int
-	lastGoRoomAt        time.Time
-	lastAutoRemovedMsg  string
-	lastAutoRemovedSeq  uint64
-	autoScanStalls      bool
-	scanningStalls      bool
-	scanStatusText      string
-	scanGen             uint64
-	silentScanStalls    map[int]bool
-	bobbaCachePath      string
-	marketRecordsPath   string
-	archivedFlipsPath   string
-	archivedFlips       map[string]bool
-	bobbaCache          map[string]BobbaCacheEntry
-	bobbaScanMu         sync.Mutex
-	roomTourPath        string
-	tourRooms           map[int]TourRoom
-	tourRunning         bool
-	tourStatusText      string
-	tourSkipMinutes     int
-	tourGen             uint64
-	activeObjectsSeq    uint64
-	tourEntryDenied     bool
-	activity            ActivityState
-	tasks               TasksState
-	messengerLog        []MessengerEntry
+	currentRoom            RoomInfo
+	currencies             CurrencyState
+	inventory              map[int]InventoryItem
+	roomFurni              map[string]RoomFurniItem
+	furniCatalog           map[string]FurniCatalogItem
+	furniCatalogPath       string
+	stallResultsByClass    map[string]StallLookupResult
+	stallLookupSeq         uint64
+	furniStallScanGen      uint64
+	furniStallScanDone     int
+	furniStallScanTotal    int
+	pendingFindStallRoomID int
+	pendingFindStallClass  string
+	bannedUsers            []BannedUser
+	watchlist              []string
+	modAlerts              []string
+	marketRecords          []MarketOfferRecord
+	lastMarketStallID      int
+	lastMarketStallName    string
+	pendingOpenRoomID      int
+	pendingOpenStallID     int
+	pendingGotoRoomID      int
+	pendingGotoGen         uint64
+	lastGoRoomID           int
+	lastGoRoomAt           time.Time
+	lastAutoRemovedMsg     string
+	lastAutoRemovedSeq     uint64
+	autoScanStalls         bool
+	scanningStalls         bool
+	scanStatusText         string
+	scanGen                uint64
+	silentScanStalls       map[int]bool
+	bobbaCachePath         string
+	marketRecordsPath      string
+	archivedFlipsPath      string
+	archivedFlips          map[string]bool
+	bobbaCache             map[string]BobbaCacheEntry
+	bobbaScanMu            sync.Mutex
+	roomTourPath           string
+	tourRooms              map[int]TourRoom
+	tourRunning            bool
+	tourStatusText         string
+	tourSkipMinutes        int
+	tourGen                uint64
+	activeObjectsSeq       uint64
+	tourEntryDenied        bool
+	activity               ActivityState
+	tasks                  TasksState
+	messengerLog           []MessengerEntry
 }
 
 func NewApp(ext *g.Ext) *App {
 	return &App{
-		ext:              ext,
-		history:          make([]capturedPacket, 0, historyLimit),
-		nextID:           1,
-		lastError:        "",
-		roomUsers:        make(map[int]RoomUser),
-		inventory:        make(map[int]InventoryItem),
-		roomFurni:        make(map[string]RoomFurniItem),
-		silentScanStalls: make(map[int]bool),
-		bobbaCache:       make(map[string]BobbaCacheEntry),
-		archivedFlips:    make(map[string]bool),
-		tourRooms:        make(map[int]TourRoom),
-		tradeState:       TradeState{Status: "No active trade"},
+		ext:                 ext,
+		history:             make([]capturedPacket, 0, historyLimit),
+		nextID:              1,
+		lastError:           "",
+		roomUsers:           make(map[int]RoomUser),
+		inventory:           make(map[int]InventoryItem),
+		roomFurni:           make(map[string]RoomFurniItem),
+		furniCatalog:        make(map[string]FurniCatalogItem),
+		stallResultsByClass: make(map[string]StallLookupResult),
+		silentScanStalls:    make(map[int]bool),
+		bobbaCache:          make(map[string]BobbaCacheEntry),
+		archivedFlips:       make(map[string]bool),
+		tourRooms:           make(map[int]TourRoom),
+		tradeState:          TradeState{Status: "No active trade"},
 	}
 }
 

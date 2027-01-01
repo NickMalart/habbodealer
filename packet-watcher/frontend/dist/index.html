@@ -77,6 +77,10 @@
         <span>Room Tour</span>
         <span id="navTourCount" class="nav-count">0</span>
       </button>
+      <button type="button" class="nav-btn" data-view="stallfinder">
+        <span>Stall Finder</span>
+        <span id="navStallFinderCount" class="nav-count">0</span>
+      </button>
       <button type="button" class="nav-btn" data-view="messenger">
         <span>Messenger</span>
         <span id="navMsgCount" class="nav-count">0</span>
@@ -84,8 +88,8 @@
 
       <div class="sidebar-divider"></div>
       <div class="sidebar-section-title">Share Data</div>
-      <button id="exportMarketBundleBtn" type="button" class="side-action secondary" title="Download Market Watcher, Bobba Values, Profit Flips, and Room Tour into one file">Export Bundle…</button>
-      <button id="importMarketBundleBtn" type="button" class="side-action secondary" title="Load a shared Market Bundle file into Market Watcher, Bobba Values, Profit Flips, and Room Tour">Import Bundle…</button>
+      <button id="exportMarketBundleBtn" type="button" class="side-action secondary" title="Download Market Watcher, Bobba Values, Profit Flips, Room Tour, and Stall Finder IDs into one file">Export Bundle…</button>
+      <button id="importMarketBundleBtn" type="button" class="side-action secondary" title="Load a shared Market Bundle file into Market Watcher, Bobba Values, Profit Flips, Room Tour, and Stall Finder">Import Bundle…</button>
 
       <div class="sidebar-divider"></div>
       <div class="sidebar-section-title">Quick Actions</div>
@@ -537,6 +541,29 @@
         </section>
       </section>
 
+      <!-- VIEW 10B: STALL FINDER (DEDUPLICATED OUT 1307 LOOKUP) -->
+      <section id="view-stallfinder" class="view">
+        <section class="toolbar compact" aria-label="Stall finder controls">
+          <button id="scanRoomFurniStallsBtn" type="button" title="Scan hotel stalls (OUT 1307) for every item currently shown in the list below">Scan List (0)</button>
+          <button id="scanBobbaStallsBtn" type="button" class="secondary" title="Scan hotel stalls (OUT 1307) for all saved items that have a Bobba value">Scan Bobba Rares (0)</button>
+          <button id="stopRoomFurniStallsBtn" type="button" class="secondary" hidden>Stop</button>
+          <label class="check"><input id="stallFinderRoomOnly" type="checkbox"> Current room only</label>
+          <input id="stallFinderSearch" class="flex-1" type="search" placeholder="Search 1 item per type (e.g. Holo-dice, Dragon, Pillow)…">
+          <span id="stallFinderStatus" class="curr-pill">0 items</span>
+        </section>
+        <section class="packet-panel feed-panel">
+          <div class="table-wrap">
+            <table class="stallfinder-table">
+              <thead>
+                <tr><th>Item</th><th>Class</th><th>Sample ID</th><th>Source</th><th>Bobba</th><th>Last Lookup</th><th>Search</th></tr>
+              </thead>
+              <tbody id="stallFinderRows"></tbody>
+            </table>
+            <div id="stallFinderEmpty" class="empty">Enter a room to populate unique items here (1 row per item type). Click any item to open its Stall Finder popup and see prices &amp; stores.</div>
+          </div>
+        </section>
+      </section>
+
       <!-- VIEW 9: MESSENGER & FRIENDS -->
       <section id="view-messenger" class="view">
         <section class="toolbar" aria-label="Messenger controls">
@@ -560,6 +587,35 @@
     </div>
   </div>
 
-  <footer>Origins All-in-One Suite • Packet Decoder, Room &amp; Users, Trade, Inventory, Furni/Dice, Moderation, Market, Bobba Values, Flips, Room Tour &amp; Messenger</footer>
+  <div id="stallModal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="stallModalTitle">
+      <div class="modal-head">
+        <div class="sf-item-cell">
+          <img id="stallModalIcon" class="furni-icon" alt="" hidden>
+          <div>
+            <strong id="stallModalTitle">Stall Finder</strong>
+            <div id="stallModalMeta" class="muted" style="font-size:11px"></div>
+          </div>
+        </div>
+        <div class="inline-btns">
+          <span id="stallModalBobba" class="curr-pill" hidden></span>
+          <button id="stallModalRefresh" type="button" class="small">Search Again</button>
+          <button id="stallModalClose" type="button" class="small secondary">Close</button>
+        </div>
+      </div>
+      <div id="stallModalStatus" class="muted" style="font-size:12px"></div>
+      <div class="table-wrap" style="max-height:380px;overflow:auto">
+        <table class="stallmodal-table">
+          <thead>
+            <tr><th>Price</th><th>vs Bobba</th><th>Room</th><th>Owner</th><th>Jump</th></tr>
+          </thead>
+          <tbody id="stallModalRows"></tbody>
+        </table>
+        <div id="stallModalEmpty" class="empty">Waiting for server response…</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>Origins All-in-One Suite • Packet Decoder, Room &amp; Users, Trade, Inventory, Furni/Dice, Moderation, Market, Bobba Values, Flips, Room Tour, Stall Finder &amp; Messenger</footer>
 </body>
 </html>

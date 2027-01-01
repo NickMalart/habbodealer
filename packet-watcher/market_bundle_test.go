@@ -27,6 +27,10 @@ func TestMarketShareBundleRoundTrip(t *testing.T) {
 		RoomID: 100, Name: "Rare Market", Owner: "Dubbo",
 		Selected: true, StandsFound: 4, LastScanned: "17:00:00",
 	}
+	src.furniCatalog["rare_beehive_bulb*1035"] = FurniCatalogItem{
+		ClassName: "rare_beehive_bulb*1035", Name: "Jinn Lamp", Kind: "Floor",
+		ObjectID: "14453964", LastRoomID: 100, LastRoomName: "Rare Market",
+	}
 	src.mu.Unlock()
 
 	bundle := src.buildMarketShareBundle()
@@ -46,12 +50,13 @@ func TestMarketShareBundleRoundTrip(t *testing.T) {
 	dst.bobbaCachePath = filepath.Join(dir, "bobba_cache.local.json")
 	dst.archivedFlipsPath = filepath.Join(dir, "archived_flips.local.json")
 	dst.roomTourPath = filepath.Join(dir, "room_tour.local.json")
+	dst.furniCatalogPath = filepath.Join(dir, "furni_catalog.local.json")
 
 	summary, err := dst.applyMarketShareBundle(parsed)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if summary.MarketCount != 1 || summary.BobbaCount != 1 || summary.TourRoomCount != 1 || summary.ArchivedCount != 1 {
+	if summary.MarketCount != 1 || summary.BobbaCount != 1 || summary.TourRoomCount != 1 || summary.FurniCount != 1 || summary.ArchivedCount != 1 {
 		t.Fatalf("unexpected bundle summary: %+v", summary)
 	}
 
@@ -69,8 +74,12 @@ func TestMarketShareBundleRoundTrip(t *testing.T) {
 		t.Fatalf("unexpected Tour state: %+v", tour)
 	}
 
-	// Verify all 4 local files were written to disk for persistence across restarts.
-	for _, p := range []string{dst.marketRecordsPath, dst.bobbaCachePath, dst.archivedFlipsPath, dst.roomTourPath} {
+	if sf := dst.GetStallFinderState(); sf.TotalCount != 1 || sf.Items[0].ObjectID != "14453964" {
+		t.Fatalf("unexpected Stall Finder state: %+v", sf)
+	}
+
+	// Verify all 5 local files were written to disk for persistence across restarts.
+	for _, p := range []string{dst.marketRecordsPath, dst.bobbaCachePath, dst.archivedFlipsPath, dst.roomTourPath, dst.furniCatalogPath} {
 		if _, err := os.Stat(p); err != nil {
 			t.Fatalf("expected persisted file %s: %v", p, err)
 		}

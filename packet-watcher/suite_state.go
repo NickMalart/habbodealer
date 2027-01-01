@@ -110,6 +110,7 @@ type MarketOfferRecord struct {
 	ExchangeClass    string `json:"exchangeClass"`
 	ExchangeColorRaw string `json:"exchangeColorRaw"`
 	ExchangeQty      int    `json:"exchangeQty"`
+	ExchangeReqCount int    `json:"exchangeReqCount,omitempty"`
 	BobbaValue       int    `json:"bobbaValue"`
 	BobbaDiff        int    `json:"bobbaDiff"`
 	BobbaDiffPct     int    `json:"bobbaDiffPct"`
@@ -366,6 +367,7 @@ func (a *App) observeSuitePacket(dir g.Direction, header uint16, data []byte, at
 		}
 		for _, it := range items {
 			a.roomFurni[it.ID] = it
+			a.recordFurniCatalogLocked(it)
 			if it.IsMarketStall {
 				hasStalls = true
 			}
@@ -380,6 +382,7 @@ func (a *App) observeSuitePacket(dir g.Direction, header uint16, data []byte, at
 			a.pendingOpenRoomID = 0
 			delete(a.silentScanStalls, openStallID)
 		}
+		shouldFindStall := a.pendingFindStallClass != "" && a.pendingFindStallRoomID > 0 && a.currentRoom.ID == a.pendingFindStallRoomID
 		a.mu.Unlock()
 
 		if openStallID > 0 && a.ext != nil {
@@ -389,6 +392,16 @@ func (a *App) observeSuitePacket(dir g.Direction, header uint16, data []byte, at
 					a.ext.Send(g.Out.Id("PW_MARKET_STALL_OPEN"), encodeVL64Payload(sid))
 				}
 			}(openStallID)
+		} else if shouldFindStall && hasStalls && a.ext != nil {
+			go func() {
+				time.Sleep(500 * time.Millisecond)
+				a.mu.RLock()
+				stillWanted := a.scanGen == myGen && a.pendingFindStallClass != "" && a.currentRoom.ID == a.pendingFindStallRoomID
+				a.mu.RUnlock()
+				if stillWanted {
+					_ = a.ScanRoomStalls()
+				}
+			}()
 		} else if hasStalls && autoScan && a.ext != nil {
 			go func() {
 				time.Sleep(600 * time.Millisecond)
@@ -405,6 +418,7 @@ func (a *App) observeSuitePacket(dir g.Direction, header uint16, data []byte, at
 		if it, _, ok := parseSingleActiveObject(data, 0); ok {
 			a.mu.Lock()
 			a.roomFurni[it.ID] = it
+			a.recordFurniCatalogLocked(it)
 			a.mu.Unlock()
 		}
 
@@ -426,13 +440,15 @@ func (a *App) observeSuitePacket(dir g.Direction, header uint16, data []byte, at
 			line = strings.TrimSpace(strings.TrimSuffix(line, "\x02"))
 			cols := strings.Split(line, "\t")
 			if len(cols) >= 5 && cols[0] != "" {
-				a.roomFurni["w:"+cols[0]] = RoomFurniItem{
+				wItem := RoomFurniItem{
 					ID:        cols[0],
 					Kind:      "Wall",
 					ClassName: cols[1],
 					Name:      formatFurniClassName(cols[1]),
 					State:     cols[4],
 				}
+				a.roomFurni["w:"+cols[0]] = wItem
+				a.recordFurniCatalogLocked(wItem)
 			}
 		}
 		a.mu.Unlock()
@@ -570,6 +586,9 @@ func (a *App) observeSuitePacket(dir g.Direction, header uint16, data []byte, at
 		}
 
 	// --- Marketplace & Stalls ---
+	case 1307: // ORIGINS_FURNI_STALLS (handle_origins_furni_stalls)
+		a.handleOriginsFurniStalls1307(data, ts)
+
 	case 1260: // OPEN_MARKET: stallId, isOwner, slotCount, upgradeCost, signText, offerCount, offers...
 		stallID, signText, offers, ok := parseOpenMarket1260(data)
 		if ok {
@@ -588,6 +607,7 @@ func (a *App) observeSuitePacket(dir g.Direction, header uint16, data []byte, at
 				}
 				a.marketRecords = kept
 			}
+			matchedStallID := 0
 			for _, o := range offers {
 				o.Timestamp = ts
 				o.RoomID = room.ID
@@ -597,9 +617,30 @@ func (a *App) observeSuitePacket(dir g.Direction, header uint16, data []byte, at
 				o.StallName = signText
 				o.Key = fmt.Sprintf("%d:%d:%d", room.ID, stallID, o.OfferID)
 				a.upsertMarketRecordLocked(o)
+				if matchedStallID == 0 && stallID > 0 && o.Stock > 0 &&
+					a.pendingFindStallClass != "" && room.ID == a.pendingFindStallRoomID &&
+					strings.EqualFold(strings.TrimSpace(o.ClassName), a.pendingFindStallClass) {
+					matchedStallID = stallID
+				}
+			}
+			if matchedStallID > 0 {
+				a.pendingFindStallClass = ""
+				a.pendingFindStallRoomID = 0
+				a.scanGen++
+				a.scanningStalls = false
+				a.scanStatusText = ""
+				delete(a.silentScanStalls, matchedStallID)
 			}
 			a.mu.Unlock()
 			a.saveMarketRecordsAsync()
+			if matchedStallID > 0 && a.ext != nil {
+				go func(sid int) {
+					time.Sleep(150 * time.Millisecond)
+					if a.ext != nil {
+						a.ext.Send(g.Out.Id("PW_MARKET_STALL_OPEN"), encodeVL64Payload(sid))
+					}
+				}(matchedStallID)
+			}
 		}
 
 	case 1261: // MARKET_UPSERT_OFFER: single parse_market_offer
@@ -1290,7 +1331,7 @@ func (a *App) GetSuiteState() SuiteState {
 		}
 		if rec.ExchangeIsCoin && rec.PriceNum > 0 {
 			rec.EffectiveCost = rec.PriceNum
-		} else if !rec.ExchangeIsCoin && rec.ExchangeClass != "" && rec.ExchangeQty > 0 {
+		} else if !rec.ExchangeIsCoin && !isMultiRequirementOffer(*rec) && rec.ExchangeClass != "" && rec.ExchangeQty > 0 {
 			exName := formatFurniClassName(rec.ExchangeClass)
 			if exEntry, ok := a.lookupBobbaValueLocked(exName); ok {
 				rec.EffectiveCost = exEntry.Value * rec.ExchangeQty
@@ -1447,6 +1488,18 @@ func normalizeColorKey(raw string) string {
 	return strings.ToLower(strings.TrimSpace(raw))
 }
 
+// isMultiRequirementOffer returns true when a non-coin trade requires more than
+// one distinct requirement slot (e.g. "1x Vanilla ICM + 1x Holo-girl" or "1x Item + 20c").
+func isMultiRequirementOffer(r MarketOfferRecord) bool {
+	if r.ExchangeIsCoin {
+		return false
+	}
+	if r.ExchangeReqCount > 1 {
+		return true
+	}
+	return strings.Contains(r.PriceText, " + ")
+}
+
 func computeMarketFlips(records []MarketOfferRecord) []MarketFlip {
 	return computeMarketFlipsWithArchive(records, nil)
 }
@@ -1458,7 +1511,7 @@ func computeMarketFlipsWithArchive(records []MarketOfferRecord, archived map[str
 	}
 	sellOffers := make(map[itemKey][]MarketOfferRecord) // stands selling item for coins
 	buyOffers := make(map[itemKey][]MarketOfferRecord)  // stands paying coins for item
-	var swapOffers []MarketOfferRecord                  // stands swapping furni -> furni
+	var swapOffers []MarketOfferRecord                  // stands swapping 1 furni -> 1 furni
 
 	for _, r := range records {
 		if r.RoomID <= 0 || r.Stock <= 0 {
@@ -1467,10 +1520,10 @@ func computeMarketFlipsWithArchive(records []MarketOfferRecord, archived map[str
 		if !r.IsCoinOffer && r.ExchangeIsCoin && r.PriceNum > 0 {
 			k := itemKey{cls: strings.ToLower(r.ClassName), color: normalizeColorKey(r.ColorRaw)}
 			sellOffers[k] = append(sellOffers[k], r)
-		} else if r.IsCoinOffer && !r.ExchangeIsCoin && r.ExchangeClass != "" && r.ExchangeQty > 0 && r.OfferCoinValue > 0 {
+		} else if r.IsCoinOffer && !r.ExchangeIsCoin && !isMultiRequirementOffer(r) && r.ExchangeClass != "" && r.ExchangeQty > 0 && r.OfferCoinValue > 0 {
 			k := itemKey{cls: strings.ToLower(r.ExchangeClass), color: normalizeColorKey(r.ExchangeColorRaw)}
 			buyOffers[k] = append(buyOffers[k], r)
-		} else if !r.IsCoinOffer && !r.ExchangeIsCoin && r.ExchangeClass != "" && r.ExchangeQty > 0 {
+		} else if !r.IsCoinOffer && !r.ExchangeIsCoin && !isMultiRequirementOffer(r) && r.ExchangeClass != "" && r.ExchangeQty > 0 {
 			swapOffers = append(swapOffers, r)
 		}
 	}
@@ -2114,6 +2167,7 @@ func parseSingleMarketOffer(data []byte, pos int) (MarketOfferRecord, int, bool)
 		ExchangeClass:    firstExClass,
 		ExchangeColorRaw: firstExColor,
 		ExchangeQty:      firstExQty,
+		ExchangeReqCount: exCount,
 	}, cur, true
 }
 

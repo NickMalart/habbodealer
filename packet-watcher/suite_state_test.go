@@ -320,6 +320,34 @@ func TestCompareMarketListsDetectsDropsIncreasesNewAndRemoved(t *testing.T) {
 	}
 }
 
+func TestMultiRequirementSwapExcludedFromSingleItemChains(t *testing.T) {
+	records := []MarketOfferRecord{
+		// Room 10: selling Vanilla ICM for 20c
+		{
+			RoomID: 10, RoomName: "Mula Shop", Stock: 5,
+			ClassName: "rare_icecream*0", Name: "Vanilla Ice Cream Machine",
+			PriceNum: 20, PriceText: "20c (1x 20c)", ExchangeIsCoin: true,
+		},
+		// Room 20: Sky Dragon Lamp requiring BOTH Vanilla ICM + Holo-girl (2 requirements!)
+		{
+			RoomID: 20, RoomName: "Rofl Market", Stock: 1,
+			ClassName: "rare_dragonlamp*5", Name: "Sky Dragon Lamp",
+			PriceText: "1x Vanilla Ice Cream Machine + 1x Holo-girl",
+			ExchangeIsCoin: false, ExchangeClass: "rare_icecream*0", ExchangeQty: 1, ExchangeReqCount: 2,
+		},
+		// Room 30: buying Sky Dragon Lamp for 25c
+		{
+			RoomID: 30, RoomName: "AutoMart", Stock: 5,
+			ClassName: "CF_20_coin_gold", IsCoinOffer: true, OfferCoinValue: 25,
+			ExchangeIsCoin: false, ExchangeClass: "rare_dragonlamp*5", ExchangeQty: 1,
+		},
+	}
+	flips := computeMarketFlips(records)
+	if len(flips) != 0 {
+		t.Fatalf("multi-requirement swap (ICM + Holo-girl) should NOT create a fake 1-item chain flip, got: %+v", flips)
+	}
+}
+
 func TestItemToItemChainAndSwapFlips(t *testing.T) {
 	records := []MarketOfferRecord{
 		// Room 10: Sells Club sofa for 30c
