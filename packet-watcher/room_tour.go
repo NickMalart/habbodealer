@@ -45,6 +45,12 @@ type TourState struct {
 	DiscoveryLabel   string     `json:"discoveryLabel"`
 }
 
+// isStarterHotelRoom returns true for the default starter room ("Hotel Room")
+// every new Habbo Origins account receives, which floods room discovery scans.
+func isStarterHotelRoom(name string) bool {
+	return strings.EqualFold(strings.TrimSpace(name), "hotel room")
+}
+
 func (a *App) initRoomTour() {
 	dir := bobbaDataDir()
 	path := filepath.Join(dir, "room_tour.local.json")
@@ -64,19 +70,26 @@ func (a *App) initRoomTour() {
 			now := time.Now()
 			a.mu.Lock()
 			for _, r := range loaded {
-				if r.RoomID > 0 {
-					// Backfill LastScannedAt for rooms scanned before Unix timestamps were added
-					if r.LastScannedAt == 0 && r.LastScanned != "" {
-						if t, err := time.ParseInLocation("15:04:05", r.LastScanned, now.Location()); err == nil {
-							ts := time.Date(now.Year(), now.Month(), now.Day(), t.Hour(), t.Minute(), t.Second(), 0, now.Location())
-							if ts.After(now.Add(5 * time.Minute)) {
-								ts = ts.Add(-24 * time.Hour)
-							}
-							r.LastScannedAt = ts.Unix()
-						}
-					}
-					a.tourRooms[r.RoomID] = r
+				if r.RoomID <= 0 {
+					continue
 				}
+				if isStarterHotelRoom(r.Name) && r.StandsFound == 0 {
+					continue
+				}
+				if r.Door == "closed" || r.Door == "password" {
+					r.Selected = false
+				}
+				// Backfill LastScannedAt for rooms scanned before Unix timestamps were added
+				if r.LastScannedAt == 0 && r.LastScanned != "" {
+					if t, err := time.ParseInLocation("15:04:05", r.LastScanned, now.Location()); err == nil {
+						ts := time.Date(now.Year(), now.Month(), now.Day(), t.Hour(), t.Minute(), t.Second(), 0, now.Location())
+						if ts.After(now.Add(5 * time.Minute)) {
+							ts = ts.Add(-24 * time.Hour)
+						}
+						r.LastScannedAt = ts.Unix()
+					}
+				}
+				a.tourRooms[r.RoomID] = r
 			}
 			a.mu.Unlock()
 		}
@@ -124,6 +137,9 @@ func (a *App) upsertDiscoveredTourRooms(rooms []TourRoom) {
 		if r.RoomID <= 0 {
 			continue
 		}
+		if isStarterHotelRoom(r.Name) && r.StandsFound == 0 {
+			continue
+		}
 		if existing, ok := a.tourRooms[r.RoomID]; ok {
 			// Preserve user's selection and scan history
 			r.Selected = existing.Selected
@@ -142,6 +158,9 @@ func (a *App) upsertDiscoveredTourRooms(rooms []TourRoom) {
 			}
 		} else {
 			added++
+		}
+		if r.Door == "closed" || r.Door == "password" {
+			r.Selected = false
 		}
 		a.tourRooms[r.RoomID] = r
 	}
