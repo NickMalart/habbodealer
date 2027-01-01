@@ -247,6 +247,7 @@ func (a *App) registerSuiteHeaders() {
 	h.Add("PW_GET_CORE_BALANCES", g.Header{Dir: g.Out, Value: 11})
 	h.Add("PW_TRYFLAT", g.Header{Dir: g.Out, Value: 57})
 	h.Add("PW_GOTOFLAT", g.Header{Dir: g.Out, Value: 59})
+	h.Add("PW_ROOMFORWARD", g.Header{Dir: g.In, Value: 286})
 	h.Add("PW_GETSTRIP", g.Header{Dir: g.Out, Value: 65})
 	h.Add("PW_TRADE_ADDITEM", g.Header{Dir: g.Out, Value: 72})
 	h.Add("PW_TRADE_REMOVE_ITEM", g.Header{Dir: g.Out, Value: 405})
@@ -2772,27 +2773,18 @@ func (a *App) GoToRoom(roomID int) error {
 	}
 	a.lastGoRoomID = roomID
 	a.lastGoRoomAt = time.Now()
-	a.pendingGotoRoomID = roomID
+	a.pendingGotoRoomID = 0
 	a.pendingGotoGen++
-	myGen := a.pendingGotoGen
 	a.mu.Unlock()
 
-	// Send TRYFLAT(57); GOTOFLAT(59) will fire as soon as IN 41 (FLAT_LETIN) arrives,
-	// with a 750ms fallback in case FLAT_LETIN is already satisfied.
-	a.ext.Send(g.Out.Id("PW_TRYFLAT"), []byte(fmt.Sprintf("%d/", roomID)))
-	go func() {
-		time.Sleep(750 * time.Millisecond)
-		a.mu.Lock()
-		rid := 0
-		if a.pendingGotoGen == myGen && a.pendingGotoRoomID == roomID {
-			rid = a.pendingGotoRoomID
-			a.pendingGotoRoomID = 0
-		}
-		a.mu.Unlock()
-		if rid > 0 && a.ext != nil {
-			a.ext.Send(g.Out.Id("PW_GOTOFLAT"), []byte(strconv.Itoa(rid)))
-		}
-	}()
+	// Send IN 286 (ROOMFORWARD: isPublic=0, roomID, doorID=0) directly to the Habbo client.
+	// This triggers the client's own native roomForward(#private) flow so the game screen
+	// always transitions cleanly (even from Hotel View) without desyncing from the server.
+	var payload []byte
+	payload = append(payload, encodeVL64Payload(0)...)
+	payload = append(payload, encodeVL64Payload(roomID)...)
+	payload = append(payload, encodeVL64Payload(0)...)
+	a.ext.Send(g.In.Id("PW_ROOMFORWARD"), payload)
 	return nil
 }
 
