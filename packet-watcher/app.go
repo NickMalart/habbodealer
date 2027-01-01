@@ -178,6 +178,7 @@ func (a *App) setupExt() {
 }
 
 func (a *App) runExt() {
+	defer recoverAndReport("runExt")
 	err := a.ext.RunE()
 
 	a.mu.Lock()

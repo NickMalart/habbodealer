@@ -14,6 +14,8 @@ import (
 var assets embed.FS
 
 func main() {
+	defer recoverAndReport("main")
+
 	ext := g.NewExt(g.ExtInfo{
 		Title:       "Packet Watcher",
 		Description: "Watch incoming and outgoing packets without modifying them",
@@ -37,6 +39,8 @@ func main() {
 		Bind:             []interface{}{app},
 	})
 	if err != nil {
+		logPath := writeCrashLog("wails.Run", err, nil)
+		showWindowsErrorBox("Packet Watcher Failed to Start", "Error: "+err.Error()+"\n\nLog: "+logPath)
 		log.Fatal(err)
 	}
 }

@@ -44,6 +44,7 @@ type capturedPacket struct {
 }
 
 func (a *App) handlePacket(e *g.Intercept) {
+	defer recoverAndReport("handlePacket")
 	if e == nil || e.Packet == nil {
 		return
 	}

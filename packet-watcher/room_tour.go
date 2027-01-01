@@ -535,6 +535,7 @@ func (a *App) DeepSearchRooms() (int, error) {
 	a.mu.Unlock()
 
 	go func() {
+		defer recoverAndReport("DeepSearchRooms")
 		defer func() {
 			a.mu.Lock()
 			if a.discoveryGen == gen {
@@ -835,6 +836,7 @@ func (a *App) ScanRoomIDRange(startID int, endID int, visitNew bool) (int, error
 	a.mu.Unlock()
 
 	go func() {
+		defer recoverAndReport("ScanRoomIDRange")
 		defer func() {
 			a.mu.Lock()
 			if a.discoveryGen == gen {
@@ -1026,6 +1028,7 @@ func (a *App) StartAutoTour() error {
 	a.mu.Unlock()
 
 	go func() {
+		defer recoverAndReport("StartAutoTour")
 		total := len(queue)
 		for idx, room := range queue {
 			a.mu.Lock()

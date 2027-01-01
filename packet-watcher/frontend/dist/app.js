@@ -1,5 +1,32 @@
 "use strict";
 
+// Global crash / unhandled error reporter -> logs to packet_watcher_crash.log + pops up Windows error box.
+let lastReportedJsErrAt = 0;
+function reportJsCrash(source, detail) {
+  const now = Date.now();
+  if (now - lastReportedJsErrAt < 8000) return;
+  lastReportedJsErrAt = now;
+  const text = String(detail || "Unknown frontend error");
+  try {
+    const api = window.go && window.go.main && window.go.main.App;
+    if (api && api.ReportFrontendError) {
+      api.ReportFrontendError(source, text);
+      return;
+    }
+  } catch (_) { }
+  try { alert(`Packet Watcher UI Error (${source}):\n\n${text}`); } catch (_) { }
+}
+window.addEventListener("error", ev => {
+  const loc = ev.filename ? `${ev.filename}:${ev.lineno}:${ev.colno}` : "";
+  const stack = ev.error && ev.error.stack ? `\n${ev.error.stack}` : "";
+  reportJsCrash("window.error", `${ev.message || "Error"} ${loc}${stack}`);
+});
+window.addEventListener("unhandledrejection", ev => {
+  const r = ev.reason;
+  const msg = r && r.stack ? r.stack : String(r);
+  reportJsCrash("unhandledrejection", msg);
+});
+
 const state = {
   view: "packets",
   packets: [],
