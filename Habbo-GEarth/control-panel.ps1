@@ -12,9 +12,11 @@ $MAX   = 8
 $script:slots = @{}   # slot(int) -> G-Earth process id we launched
 
 function Find-Python {
+    foreach ($name in @('pythonw.exe','python.exe')) {
+        $p = (Get-Command $name -All -EA SilentlyContinue | Where-Object { $_.Source -and $_.Source -notlike '*\WindowsApps\*' } | Select-Object -First 1).Source
+        if ($p) { return $p }
+    }
     foreach ($c in @("$env:LOCALAPPDATA\Microsoft\WindowsApps\pythonw.exe","$env:LOCALAPPDATA\Microsoft\WindowsApps\python.exe")) { if (Test-Path $c) { return $c } }
-    $p=(Get-Command pythonw.exe -EA SilentlyContinue).Source; if ($p){return $p}
-    $p=(Get-Command python.exe -EA SilentlyContinue).Source; if ($p){return $p}
     return 'python'
 }
 function Find-Java {

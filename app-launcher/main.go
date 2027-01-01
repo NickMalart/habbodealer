@@ -165,6 +165,17 @@ func knownBuildTargets() []buildTarget {
 			},
 			OutExe: filepath.Join("multipurpose-app", "build", "bin", "multipurpose-app.exe"),
 		},
+		{
+			ID:        "smart-trade-manager",
+			Name:      "Smart Trade Manager",
+			SrcDir:    "smart-trade-manager",
+			BuildType: "wails",
+			CleanPaths: []string{
+				filepath.Join("smart-trade-manager", "build", "bin", "smart-trade-manager.exe"),
+				filepath.Join("smart-trade-manager", "smart-trade-manager.exe"),
+			},
+			OutExe: filepath.Join("smart-trade-manager", "build", "bin", "smart-trade-manager.exe"),
+		},
 	}
 }
 
