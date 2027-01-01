@@ -113,6 +113,9 @@ const ui = {
   flipDetailSteps: el("flipDetailSteps"),
 
   tourKeywords: el("tourKeywords"), tourSearchBtn: el("tourSearchBtn"), tourSkipMinutes: el("tourSkipMinutes"), tourStartBtn: el("tourStartBtn"),
+  tourDeepSweepBtn: el("tourDeepSweepBtn"), tourCrawlOwnersBtn: el("tourCrawlOwnersBtn"),
+  tourScanStartId: el("tourScanStartId"), tourScanEndId: el("tourScanEndId"), tourScanIdsBtn: el("tourScanIdsBtn"),
+  tourStopDiscoveryBtn: el("tourStopDiscoveryBtn"), tourDiscoveryStatus: el("tourDiscoveryStatus"),
   tourStatus: el("tourStatus"), tourFilter: el("tourFilter"), tourFilterText: el("tourFilterText"),
   tourSelectVisBtn: el("tourSelectVisBtn"), tourUnselectAllBtn: el("tourUnselectAllBtn"), tourResetScansBtn: el("tourResetScansBtn"),
   tourAddId: el("tourAddId"), tourAddBtn: el("tourAddBtn"), tourClearBtn: el("tourClearBtn"),
@@ -1752,6 +1755,22 @@ function renderTour() {
   if (ui.tourStatus) {
     ui.tourStatus.textContent = t.statusText || (t.running ? "Running…" : "Idle");
   }
+  const discRunning = !!t.discoveryRunning;
+  if (ui.tourDeepSweepBtn) ui.tourDeepSweepBtn.disabled = discRunning;
+  if (ui.tourCrawlOwnersBtn) ui.tourCrawlOwnersBtn.disabled = discRunning;
+  if (ui.tourScanIdsBtn) ui.tourScanIdsBtn.disabled = discRunning;
+  if (ui.tourStopDiscoveryBtn) ui.tourStopDiscoveryBtn.hidden = !discRunning;
+  if (ui.tourDiscoveryStatus) {
+    if (discRunning) {
+      ui.tourDiscoveryStatus.hidden = false;
+      ui.tourDiscoveryStatus.textContent = `${t.discoveryLabel || "Scanning"}: ${t.discoveryDone || 0}/${t.discoveryTotal || 0} (+${t.discoveryFound || 0} new)`;
+    } else if (t.discoveryTotal > 0 && t.discoveryDone > 0) {
+      ui.tourDiscoveryStatus.hidden = false;
+      ui.tourDiscoveryStatus.textContent = `${t.discoveryLabel || "Done"}: ${t.discoveryDone}/${t.discoveryTotal} (+${t.discoveryFound || 0} new)`;
+    } else {
+      ui.tourDiscoveryStatus.hidden = true;
+    }
+  }
 
   const visible = getVisibleTourRooms();
   const frag = document.createDocumentFragment();
@@ -2288,6 +2307,46 @@ ui.tourSearchBtn.addEventListener("click", async () => {
     showToast("Searching Navigator for matching rooms…");
   } catch (e) { showToast(String(e)); }
 });
+if (ui.tourDeepSweepBtn) {
+  ui.tourDeepSweepBtn.addEventListener("click", async () => {
+    const api = backend();
+    if (!api || !api.DeepSearchRooms) return;
+    try {
+      const n = await api.DeepSearchRooms();
+      showToast(`Deep Sweep started (${n} queries across keywords, A–Z & 0–9)…`);
+    } catch (e) { showToast(String(e)); }
+  });
+}
+if (ui.tourCrawlOwnersBtn) {
+  ui.tourCrawlOwnersBtn.addEventListener("click", async () => {
+    const api = backend();
+    if (!api || !api.CrawlKnownOwners) return;
+    try {
+      const n = await api.CrawlKnownOwners();
+      showToast(`Crawling ${n} known room owners for all their other rooms…`);
+    } catch (e) { showToast(String(e)); }
+  });
+}
+if (ui.tourScanIdsBtn) {
+  ui.tourScanIdsBtn.addEventListener("click", async () => {
+    const api = backend();
+    if (!api || !api.ScanRoomIDRange) return;
+    const startId = parseInt(ui.tourScanStartId && ui.tourScanStartId.value, 10) || 0;
+    const endId = parseInt(ui.tourScanEndId && ui.tourScanEndId.value, 10) || 0;
+    try {
+      const n = await api.ScanRoomIDRange(startId, endId);
+      showToast(`Scanning ${n} room IDs (${startId}–${endId}) via GETFLATINFO…`);
+    } catch (e) { showToast(String(e)); }
+  });
+}
+if (ui.tourStopDiscoveryBtn) {
+  ui.tourStopDiscoveryBtn.addEventListener("click", async () => {
+    const api = backend();
+    if (!api || !api.StopRoomDiscovery) return;
+    await api.StopRoomDiscovery();
+    showToast("Room discovery stopped");
+  });
+}
 ui.tourStartBtn.addEventListener("click", async () => {
   const api = backend();
   if (!api) return;

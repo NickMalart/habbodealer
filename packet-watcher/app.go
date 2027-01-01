@@ -100,6 +100,13 @@ type App struct {
 	tourGen                uint64
 	activeObjectsSeq       uint64
 	tourEntryDenied        bool
+	discoveryGen           uint64
+	discoveryRunning       bool
+	discoveryDone          int
+	discoveryTotal         int
+	discoveryFound         int
+	discoveryLabel         string
+	probedFlatIDs          map[int]time.Time
 	activity               ActivityState
 	tasks                  TasksState
 	messengerLog           []MessengerEntry

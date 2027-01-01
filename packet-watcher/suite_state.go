@@ -588,16 +588,21 @@ func (a *App) observeSuitePacket(dir g.Direction, header uint16, data []byte, at
 						if _, p5, ok5 := readShockwaveInString(data, p4); ok5 { // marker
 							if rname, _, ok6 := readShockwaveInString(data, p5); ok6 {
 								a.mu.Lock()
-								if a.currentRoom.ID != 0 && a.currentRoom.ID != flatID {
-									a.scanGen++
-									a.scanningStalls = false
-									a.scanStatusText = ""
-									a.silentScanStalls = make(map[int]bool)
-								}
-								a.currentRoom = RoomInfo{
-									ID:    flatID,
-									Name:  strings.TrimSpace(rname),
-									Owner: strings.TrimSpace(owner),
+								// Ignore FLATINFO replies triggered by background Room ID Range probing
+								// so we don't clobber the user's actual currentRoom.
+								isProbe := a.isProbedFlatLocked(flatID) && flatID != a.pendingGotoRoomID && flatID != a.lastGoRoomID
+								if !isProbe {
+									if a.currentRoom.ID != 0 && a.currentRoom.ID != flatID {
+										a.scanGen++
+										a.scanningStalls = false
+										a.scanStatusText = ""
+										a.silentScanStalls = make(map[int]bool)
+									}
+									a.currentRoom = RoomInfo{
+										ID:    flatID,
+										Name:  strings.TrimSpace(rname),
+										Owner: strings.TrimSpace(owner),
+									}
 								}
 								a.mu.Unlock()
 							}

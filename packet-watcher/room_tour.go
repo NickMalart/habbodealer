@@ -36,8 +36,13 @@ type TourState struct {
 	SelectedCnt int        `json:"selectedCount"`
 	DueCount    int        `json:"dueCount"`
 	SkipMinutes int        `json:"skipMinutes"`
-	Running     bool       `json:"running"`
-	StatusText  string     `json:"statusText"`
+	Running          bool       `json:"running"`
+	StatusText       string     `json:"statusText"`
+	DiscoveryRunning bool       `json:"discoveryRunning"`
+	DiscoveryDone    int        `json:"discoveryDone"`
+	DiscoveryTotal   int        `json:"discoveryTotal"`
+	DiscoveryFound   int        `json:"discoveryFound"`
+	DiscoveryLabel   string     `json:"discoveryLabel"`
 }
 
 func (a *App) initRoomTour() {
@@ -84,7 +89,152 @@ func (a *App) registerTourHeaders() {
 	}
 	h := a.ext.Headers()
 	h.Add("PW_SBUSYF", g.Header{Dir: g.Out, Value: 13})
+	h.Add("PW_SUSERF", g.Header{Dir: g.Out, Value: 16})
 	h.Add("PW_SRCHF", g.Header{Dir: g.Out, Value: 17})
+	h.Add("PW_GETFVRF", g.Header{Dir: g.Out, Value: 18})
+	h.Add("PW_GETFLATINFO", g.Header{Dir: g.Out, Value: 21})
+	h.Add("PW_GET_RECOMMENDED", g.Header{Dir: g.Out, Value: 264})
+}
+
+func (a *App) isProbedFlatLocked(flatID int) bool {
+	if a.probedFlatIDs == nil {
+		return false
+	}
+	t, ok := a.probedFlatIDs[flatID]
+	if !ok {
+		return false
+	}
+	if time.Since(t) > 12*time.Second {
+		delete(a.probedFlatIDs, flatID)
+		return false
+	}
+	return true
+}
+
+func (a *App) upsertDiscoveredTourRooms(rooms []TourRoom) {
+	if len(rooms) == 0 {
+		return
+	}
+	a.mu.Lock()
+	if a.tourRooms == nil {
+		a.tourRooms = make(map[int]TourRoom)
+	}
+	added := 0
+	for _, r := range rooms {
+		if r.RoomID <= 0 {
+			continue
+		}
+		if existing, ok := a.tourRooms[r.RoomID]; ok {
+			// Preserve user's selection and scan history
+			r.Selected = existing.Selected
+			r.Status = existing.Status
+			r.StandsFound = existing.StandsFound
+			r.LastScanned = existing.LastScanned
+			r.LastScannedAt = existing.LastScannedAt
+			if r.Name == "" {
+				r.Name = existing.Name
+			}
+			if r.Owner == "" {
+				r.Owner = existing.Owner
+			}
+			if r.Description == "" {
+				r.Description = existing.Description
+			}
+		} else {
+			added++
+		}
+		a.tourRooms[r.RoomID] = r
+	}
+	if added > 0 && a.discoveryRunning {
+		a.discoveryFound += added
+	}
+	a.mu.Unlock()
+	a.saveTourRoomsAsync()
+}
+
+// parseFlatInfo54 decodes IN 54 (FLATINFO) into a TourRoom.
+// Format: ableMove(vl64), door(vl64: 0=open,1=closed,2=password), flatId(vl64),
+// owner(str), marker(str), name(str), desc(str), showOwner(vl64), trading(vl64), alert(vl64), maxVisitors(vl64)...
+func parseFlatInfo54(data []byte) (TourRoom, bool) {
+	_, p1, ok1 := readVL64(data, 0)
+	doorCode, p2, ok2 := readVL64(data, p1)
+	flatID, p3, ok3 := readVL64(data, p2)
+	owner, p4, ok4 := readShockwaveInString(data, p3)
+	_, p5, ok5 := readShockwaveInString(data, p4) // marker
+	name, p6, ok6 := readShockwaveInString(data, p5)
+	if !ok1 || !ok2 || !ok3 || !ok4 || !ok5 || !ok6 || flatID <= 0 {
+		return TourRoom{}, false
+	}
+	desc, p7, _ := readShockwaveInString(data, p6)
+	maxUsers := 0
+	if _, q1, okA := readVL64(data, p7); okA {
+		if _, q2, okB := readVL64(data, q1); okB {
+			if _, q3, okC := readVL64(data, q2); okC {
+				if mv, _, okD := readVL64(data, q3); okD && mv > 0 && mv <= 200 {
+					maxUsers = mv
+				}
+			}
+		}
+	}
+	door := "open"
+	if doorCode == 1 {
+		door = "closed"
+	} else if doorCode == 2 {
+		door = "password"
+	}
+	return TourRoom{
+		RoomID:      flatID,
+		Name:        strings.TrimSpace(name),
+		Owner:       strings.TrimSpace(owner),
+		Door:        door,
+		UserCount:   0,
+		MaxUsers:    maxUsers,
+		Description: strings.TrimSpace(desc),
+		Selected:    door == "open",
+		Status:      "Pending",
+	}, true
+}
+
+// parseRecommendedRooms351 decodes IN 351 (RECOMMENDED_ROOM_LIST):
+// count(vl64), [flatId(vl64), name(str), owner(str), door(str), userCount(vl64), maxUsers(vl64), desc(str)]...
+func parseRecommendedRooms351(data []byte) []TourRoom {
+	count, cur, ok := readVL64(data, 0)
+	if !ok || count <= 0 || count > 200 {
+		return nil
+	}
+	out := make([]TourRoom, 0, count)
+	for i := 0; i < count; i++ {
+		id, p1, ok1 := readVL64(data, cur)
+		name, p2, ok2 := readShockwaveInString(data, p1)
+		owner, p3, ok3 := readShockwaveInString(data, p2)
+		doorStr, p4, ok4 := readShockwaveInString(data, p3)
+		users, p5, ok5 := readVL64(data, p4)
+		maxU, p6, ok6 := readVL64(data, p5)
+		desc, p7, ok7 := readShockwaveInString(data, p6)
+		if !ok1 || !ok2 || !ok3 || !ok4 || !ok5 || !ok6 || !ok7 {
+			break
+		}
+		cur = p7
+		if id <= 0 {
+			continue
+		}
+		door := strings.ToLower(strings.TrimSpace(doorStr))
+		if door == "" {
+			door = "open"
+		}
+		out = append(out, TourRoom{
+			RoomID:      id,
+			Name:        strings.TrimSpace(name),
+			Owner:       strings.TrimSpace(owner),
+			Door:        door,
+			UserCount:   users,
+			MaxUsers:    maxU,
+			Description: strings.TrimSpace(desc),
+			Selected:    door == "open",
+			Status:      "Pending",
+		})
+	}
+	return out
 }
 
 func (a *App) saveTourRoomsAsync() {
@@ -185,23 +335,16 @@ func (a *App) observeTourPacket(dir g.Direction, header uint16, data []byte, at 
 	switch header {
 	case 16, 55: // FLAT_RESULTS
 		rooms := parseFlatResults(data)
-		if len(rooms) == 0 {
-			return
+		a.upsertDiscoveredTourRooms(rooms)
+
+	case 54: // FLATINFO (from room entry OR Room ID Range scanner)
+		if r, ok := parseFlatInfo54(data); ok {
+			a.upsertDiscoveredTourRooms([]TourRoom{r})
 		}
-		a.mu.Lock()
-		for _, r := range rooms {
-			if existing, ok := a.tourRooms[r.RoomID]; ok {
-				// Preserve user's selection and scan history
-				r.Selected = existing.Selected
-				r.Status = existing.Status
-				r.StandsFound = existing.StandsFound
-				r.LastScanned = existing.LastScanned
-				r.LastScannedAt = existing.LastScannedAt
-			}
-			a.tourRooms[r.RoomID] = r
-		}
-		a.mu.Unlock()
-		a.saveTourRoomsAsync()
+
+	case 351: // RECOMMENDED_ROOM_LIST
+		rooms := parseRecommendedRooms351(data)
+		a.upsertDiscoveredTourRooms(rooms)
 
 	case 32: // ACTIVE_OBJECTS arrived — notify tour waiter if waiting for room load
 		a.mu.Lock()
@@ -274,13 +417,18 @@ func (a *App) GetTourState() TourState {
 	})
 
 	return TourState{
-		Rooms:       rooms,
-		TotalCount:  len(rooms),
-		SelectedCnt: sel,
-		DueCount:    due,
-		SkipMinutes: a.tourSkipMinutes,
-		Running:     a.tourRunning,
-		StatusText:  a.tourStatusText,
+		Rooms:            rooms,
+		TotalCount:       len(rooms),
+		SelectedCnt:      sel,
+		DueCount:         due,
+		SkipMinutes:      a.tourSkipMinutes,
+		Running:          a.tourRunning,
+		StatusText:       a.tourStatusText,
+		DiscoveryRunning: a.discoveryRunning,
+		DiscoveryDone:    a.discoveryDone,
+		DiscoveryTotal:   a.discoveryTotal,
+		DiscoveryFound:   a.discoveryFound,
+		DiscoveryLabel:   a.discoveryLabel,
 	}
 }
 
@@ -316,6 +464,238 @@ func (a *App) SearchMarketRooms(keywords string) error {
 		}
 	}()
 	return nil
+}
+
+// StopRoomDiscovery cancels any in-progress Deep Sweep, Owner Crawl, or Room ID Range scan.
+func (a *App) StopRoomDiscovery() {
+	a.mu.Lock()
+	a.discoveryGen++
+	a.discoveryRunning = false
+	a.mu.Unlock()
+}
+
+// DeepSearchRooms runs a comprehensive Navigator sweep (Popular, Favorites, Own, Recommended,
+// 45+ market/trade keywords, and a-z + 0-9 via SRCHF) to discover hundreds of empty and active rooms.
+func (a *App) DeepSearchRooms() (int, error) {
+	if a.ext == nil {
+		return 0, fmt.Errorf("not connected to G-Earth")
+	}
+
+	terms := []string{
+		"market", "shop", "trade", "rare", "swap", "stall",
+		"buy", "sell", "b>", "s>", "store", "mart", "mall", "bazaar",
+		"hc", "norm", "furni", "deal", "cheap", "coin", "credit",
+		"dice", "casino", "dono", "giveaway", "storage", "vault",
+		"club", "boutique", "exchange", "plaza", "mega", "mini",
+		"sale", "reduced", "restocked", "tele", "maze", "bank",
+		"gold", "amber", "dragon", "pillow", "throne", "petal", "para",
+	}
+	for c := 'a'; c <= 'z'; c++ {
+		terms = append(terms, string(c))
+	}
+	for c := '0'; c <= '9'; c++ {
+		terms = append(terms, string(c))
+	}
+
+	a.mu.Lock()
+	a.discoveryGen++
+	gen := a.discoveryGen
+	a.discoveryRunning = true
+	a.discoveryDone = 0
+	a.discoveryTotal = len(terms) + 4
+	a.discoveryFound = 0
+	a.discoveryLabel = "Deep Sweep"
+	a.mu.Unlock()
+
+	go func() {
+		defer func() {
+			a.mu.Lock()
+			if a.discoveryGen == gen {
+				a.discoveryRunning = false
+			}
+			a.mu.Unlock()
+		}()
+
+		isActive := func() bool {
+			a.mu.RLock()
+			ok := a.discoveryGen == gen && a.ext != nil
+			a.mu.RUnlock()
+			return ok
+		}
+		bump := func() {
+			a.mu.Lock()
+			if a.discoveryGen == gen {
+				a.discoveryDone++
+			}
+			a.mu.Unlock()
+		}
+
+		// 1. Popular, Favorites, Own, Recommended
+		for _, hdr := range []string{"PW_SBUSYF", "PW_GETFVRF", "PW_SUSERF", "PW_GET_RECOMMENDED"} {
+			if !isActive() {
+				return
+			}
+			a.ext.Send(g.Out.Id(hdr))
+			bump()
+			time.Sleep(280 * time.Millisecond)
+		}
+
+		// 2. SRCHF keyword + A-Z + 0-9 sweep
+		for _, term := range terms {
+			if !isActive() {
+				return
+			}
+			a.ext.Send(g.Out.Id("PW_SRCHF"), []byte(term))
+			bump()
+			time.Sleep(350 * time.Millisecond)
+		}
+	}()
+
+	return len(terms) + 4, nil
+}
+
+// CrawlKnownOwners queries SRCHF for every unique room owner already known from
+// Room Finder, Market Watcher, or the current room to discover all of their other (often empty) rooms.
+func (a *App) CrawlKnownOwners() (int, error) {
+	if a.ext == nil {
+		return 0, fmt.Errorf("not connected to G-Earth")
+	}
+
+	a.mu.RLock()
+	seen := make(map[string]bool)
+	var owners []string
+	addOwner := func(name string) {
+		n := strings.TrimSpace(name)
+		if n == "" || len(n) < 2 {
+			return
+		}
+		low := strings.ToLower(n)
+		if seen[low] {
+			return
+		}
+		seen[low] = true
+		owners = append(owners, n)
+	}
+	for _, r := range a.tourRooms {
+		addOwner(r.Owner)
+	}
+	for _, m := range a.marketRecords {
+		addOwner(m.RoomOwner)
+	}
+	for _, u := range a.roomUsers {
+		if u.Kind == "" || u.Kind == "user" {
+			addOwner(u.Username)
+		}
+	}
+	a.mu.RUnlock()
+
+	if len(owners) == 0 {
+		return 0, fmt.Errorf("no known room owners yet — run Deep Sweep or Find Rooms first")
+	}
+	sort.Strings(owners)
+
+	a.mu.Lock()
+	a.discoveryGen++
+	gen := a.discoveryGen
+	a.discoveryRunning = true
+	a.discoveryDone = 0
+	a.discoveryTotal = len(owners)
+	a.discoveryFound = 0
+	a.discoveryLabel = "Owner Crawl"
+	a.mu.Unlock()
+
+	go func() {
+		defer func() {
+			a.mu.Lock()
+			if a.discoveryGen == gen {
+				a.discoveryRunning = false
+			}
+			a.mu.Unlock()
+		}()
+		for idx, owner := range owners {
+			a.mu.RLock()
+			ok := a.discoveryGen == gen && a.ext != nil
+			a.mu.RUnlock()
+			if !ok {
+				return
+			}
+			a.ext.Send(g.Out.Id("PW_SRCHF"), []byte(owner))
+			a.mu.Lock()
+			if a.discoveryGen == gen {
+				a.discoveryDone = idx + 1
+			}
+			a.mu.Unlock()
+			time.Sleep(350 * time.Millisecond)
+		}
+	}()
+
+	return len(owners), nil
+}
+
+// ScanRoomIDRange probes room IDs from startID..endID using OUT 21 (GETFLATINFO)
+// so even empty, unlisted, or uniquely named rooms are discovered via IN 54 (FLATINFO).
+func (a *App) ScanRoomIDRange(startID int, endID int) (int, error) {
+	if a.ext == nil {
+		return 0, fmt.Errorf("not connected to G-Earth")
+	}
+	if startID <= 0 || endID < startID {
+		return 0, fmt.Errorf("invalid room ID range (%d to %d)", startID, endID)
+	}
+	total := endID - startID + 1
+	if total > 10000 {
+		return 0, fmt.Errorf("range too large (%d IDs) — scan up to 10,000 IDs at a time", total)
+	}
+
+	a.mu.Lock()
+	a.discoveryGen++
+	gen := a.discoveryGen
+	a.discoveryRunning = true
+	a.discoveryDone = 0
+	a.discoveryTotal = total
+	a.discoveryFound = 0
+	a.discoveryLabel = fmt.Sprintf("ID Scan %d–%d", startID, endID)
+	if a.probedFlatIDs == nil {
+		a.probedFlatIDs = make(map[int]time.Time)
+	}
+	a.mu.Unlock()
+
+	go func() {
+		defer func() {
+			a.mu.Lock()
+			if a.discoveryGen == gen {
+				a.discoveryRunning = false
+			}
+			a.mu.Unlock()
+		}()
+		for id := startID; id <= endID; id++ {
+			a.mu.Lock()
+			ok := a.discoveryGen == gen && a.ext != nil
+			if ok {
+				a.probedFlatIDs[id] = time.Now()
+				if len(a.probedFlatIDs) > 256 {
+					cutoff := time.Now().Add(-15 * time.Second)
+					for k, t := range a.probedFlatIDs {
+						if t.Before(cutoff) {
+							delete(a.probedFlatIDs, k)
+						}
+					}
+				}
+			}
+			a.mu.Unlock()
+			if !ok {
+				return
+			}
+			a.ext.Send(g.Out.Id("PW_GETFLATINFO"), []byte(strconv.Itoa(id)))
+			a.mu.Lock()
+			if a.discoveryGen == gen {
+				a.discoveryDone = id - startID + 1
+			}
+			a.mu.Unlock()
+			time.Sleep(160 * time.Millisecond)
+		}
+	}()
+
+	return total, nil
 }
 
 func (a *App) AddTourRoomManual(roomID int, name string) error {

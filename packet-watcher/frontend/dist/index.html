@@ -510,6 +510,16 @@
           <span id="tourStatus" class="curr-pill">Idle</span>
         </section>
 
+        <section class="toolbar compact" aria-label="Deep room discovery">
+          <button id="tourDeepSweepBtn" type="button" title="Sweep Popular, Favorites, Own, Recommended + 45 market keywords + A-Z &amp; 0-9 (includes empty rooms)">Deep Sweep (A–Z + Market)</button>
+          <button id="tourCrawlOwnersBtn" type="button" class="secondary" title="Search every known room owner to find all of their other empty/alt rooms">Crawl Owners</button>
+          <input id="tourScanStartId" class="qty-input" style="width:92px" type="number" value="250000" placeholder="Start ID" title="Start Room ID for direct FLATINFO scan">
+          <input id="tourScanEndId" class="qty-input" style="width:92px" type="number" value="252000" placeholder="End ID" title="End Room ID for direct FLATINFO scan (max 10,000 per run)">
+          <button id="tourScanIdsBtn" type="button" class="secondary" title="Probe every room ID in range via GETFLATINFO (finds empty/unlisted rooms)">Scan IDs</button>
+          <button id="tourStopDiscoveryBtn" type="button" class="small secondary" hidden>Stop Discovery</button>
+          <span id="tourDiscoveryStatus" class="curr-pill" hidden></span>
+        </section>
+
         <section class="toolbar compact" aria-label="Filter and manage room list">
           <select id="tourFilter">
             <option value="all">All rooms</option>
