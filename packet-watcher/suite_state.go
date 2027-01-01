@@ -2773,18 +2773,27 @@ func (a *App) GoToRoom(roomID int) error {
 	}
 	a.lastGoRoomID = roomID
 	a.lastGoRoomAt = time.Now()
-	a.pendingGotoRoomID = 0
+	a.pendingGotoRoomID = roomID
 	a.pendingGotoGen++
+	myGen := a.pendingGotoGen
 	a.mu.Unlock()
 
-	// Send IN 286 (ROOMFORWARD: isPublic=0, roomID, doorID=0) directly to the Habbo client.
-	// This triggers the client's own native roomForward(#private) flow so the game screen
-	// always transitions cleanly (even from Hotel View) without desyncing from the server.
-	var payload []byte
-	payload = append(payload, encodeVL64Payload(0)...)
-	payload = append(payload, encodeVL64Payload(roomID)...)
-	payload = append(payload, encodeVL64Payload(0)...)
-	a.ext.Send(g.In.Id("PW_ROOMFORWARD"), payload)
+	// Send TRYFLAT(57); GOTOFLAT(59) will fire as soon as IN 41 (FLAT_LETIN) arrives,
+	// with a 750ms fallback in case FLAT_LETIN is already satisfied.
+	a.ext.Send(g.Out.Id("PW_TRYFLAT"), []byte(fmt.Sprintf("%d/", roomID)))
+	go func() {
+		time.Sleep(750 * time.Millisecond)
+		a.mu.Lock()
+		rid := 0
+		if a.pendingGotoGen == myGen && a.pendingGotoRoomID == roomID {
+			rid = a.pendingGotoRoomID
+			a.pendingGotoRoomID = 0
+		}
+		a.mu.Unlock()
+		if rid > 0 && a.ext != nil {
+			a.ext.Send(g.Out.Id("PW_GOTOFLAT"), []byte(strconv.Itoa(rid)))
+		}
+	}()
 	return nil
 }
 
