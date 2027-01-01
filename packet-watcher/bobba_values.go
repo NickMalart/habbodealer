@@ -83,7 +83,9 @@ func (a *App) initBobba() {
 			a.mu.Lock()
 			for _, it := range loaded {
 				cls := strings.ToLower(strings.TrimSpace(it.ClassName))
-				if cls != "" && strings.TrimSpace(it.ObjectID) != "" {
+				cleanID := sanitizeFurniObjectID(it.ObjectID)
+				if cls != "" && cleanID != "" {
+					it.ObjectID = cleanID
 					it.Name = formatFurniClassName(it.ClassName)
 					a.furniCatalog[cls] = it
 				}

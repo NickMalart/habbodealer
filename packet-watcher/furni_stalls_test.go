@@ -61,3 +61,76 @@ func TestParseAndHandleOriginsFurniStalls1307(t *testing.T) {
 		t.Fatalf("expected seller room added to Room Tour, got: %+v", tour)
 	}
 }
+
+func TestSanitizeFurniObjectIDAndCachedStalls(t *testing.T) {
+	if got := sanitizeFurniObjectID("\x021015484\r\n"); got != "1015484" {
+		t.Fatalf("expected 1015484, got %q", got)
+	}
+
+	app := NewApp(nil)
+	app.mu.Lock()
+	app.furniCatalog["edice"] = FurniCatalogItem{
+		ClassName:    "edice",
+		Name:         "Holo-dice",
+		Kind:         "Floor",
+		ObjectID:     "201981",
+		LastRoomID:   4158,
+		LastRoomName: "REAL DEAL TRADES",
+	}
+	app.marketRecords = []MarketOfferRecord{
+		{
+			Key:            "stall1307:78296:edice:0",
+			Timestamp:      "18:11:05",
+			RoomID:         78296,
+			RoomName:       "Gigantic Store",
+			RoomOwner:      "Joel!",
+			Stock:          1,
+			Kind:           "Floor",
+			ClassName:      "edice",
+			PriceText:      "5c (1x 5c)",
+			PriceNum:       5,
+			ExchangeIsCoin: true,
+		},
+		{
+			Key:            "stall1307:210011:edice:1",
+			Timestamp:      "18:11:05",
+			RoomID:         210011,
+			RoomName:       "lamboshop",
+			RoomOwner:      "lambojimmy",
+			Stock:          1,
+			Kind:           "Floor",
+			ClassName:      "edice",
+			PriceText:      "3c (3x 1c)",
+			PriceNum:       3,
+			ExchangeIsCoin: true,
+		},
+	}
+	app.mu.Unlock()
+
+	sf := app.GetStallFinderState()
+	res, ok := sf.Results["edice"]
+	if !ok || !res.IsCached || res.TotalStalls != 2 || len(res.Offers) != 2 {
+		t.Fatalf("expected 2 cached stalls for edice, got ok=%v res=%+v", ok, res)
+	}
+	if res.Offers[0].PriceNum != 3 {
+		t.Fatalf("expected cheapest offer (3c) first, got %+v", res.Offers[0])
+	}
+	if len(sf.Items) != 1 || sf.Items[0].StallCount != 2 || sf.Items[0].LowestPrice != 3 || !sf.Items[0].StallCached {
+		t.Fatalf("expected item row pre-populated with cached stats, got %+v", sf.Items)
+	}
+
+	// Simulate server replying 0 stalls for an off-room objectId — cached stalls should be preserved.
+	var zero []byte
+	zero = append(zero, []byte("s\x02")...)
+	zero = append(zero, encodeVL64Payload(201981)...)
+	zero = append(zero, encodeVL64Payload(0)...)
+	zero = append(zero, encodeVL64Payload(0)...)
+	zero = append(zero, encodeVL64Payload(0)...)
+	app.handleOriginsFurniStalls1307(zero, "19:56:34")
+
+	sf2 := app.GetStallFinderState()
+	res2 := sf2.Results["edice"]
+	if !res2.IsCached || len(res2.Offers) != 2 {
+		t.Fatalf("expected off-room 0-stall reply to preserve cached offers, got %+v", res2)
+	}
+}

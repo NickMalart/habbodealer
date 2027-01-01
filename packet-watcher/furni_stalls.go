@@ -28,6 +28,7 @@ type FurniCatalogItem struct {
 	StallCount    int    `json:"stallCount,omitempty"`
 	LowestPrice   int    `json:"lowestPrice,omitempty"`
 	LastQueriedAt string `json:"lastQueriedAt,omitempty"`
+	StallCached   bool   `json:"stallCached,omitempty"`
 }
 
 // StallLookupOffer is one store returned by IN 1307 for the Stall Finder modal.
@@ -50,6 +51,7 @@ type StallLookupResult struct {
 	BobbaValue  int                `json:"bobbaValue,omitempty"`
 	TotalStalls int                `json:"totalStalls"`
 	HasMore     bool               `json:"hasMore"`
+	IsCached    bool               `json:"isCached,omitempty"`
 	UpdatedAt   string             `json:"updatedAt"`
 	Seq         uint64             `json:"seq"`
 	Offers      []StallLookupOffer `json:"offers"`
@@ -98,6 +100,23 @@ type FurniStallsResponse struct {
 	Offers      []FurniStallOffer
 }
 
+// sanitizeFurniObjectID strips any stray control bytes or non-digit characters
+// (e.g. Shockwave \x02 delimiters on wall item IDs) so numeric IDs parse cleanly.
+func sanitizeFurniObjectID(raw string) string {
+	s := strings.TrimSpace(raw)
+	if s == "" {
+		return ""
+	}
+	var b strings.Builder
+	b.Grow(len(s))
+	for i := 0; i < len(s); i++ {
+		if s[i] >= '0' && s[i] <= '9' {
+			b.WriteByte(s[i])
+		}
+	}
+	return b.String()
+}
+
 func (a *App) recordFurniCatalogLocked(it RoomFurniItem) {
 	if it.IsMarketStall {
 		return
@@ -107,7 +126,7 @@ func (a *App) recordFurniCatalogLocked(it RoomFurniItem) {
 	if clsLow == "" || clsLow == "post.it" || strings.HasPrefix(clsLow, "cf_") {
 		return
 	}
-	id := strings.TrimSpace(it.ID)
+	id := sanitizeFurniObjectID(it.ID)
 	if id == "" {
 		return
 	}
@@ -149,10 +168,88 @@ func (a *App) saveFurniCatalogAsync() {
 	}()
 }
 
-// GetStallFinderState returns deduplicated furni items (1 per class) + latest IN 1307 results.
+// buildCachedStallResultsLocked synthesizes StallLookupResult entries from
+// persisted market records so known stalls are immediately available on startup.
+func (a *App) buildCachedStallResultsLocked() map[string]StallLookupResult {
+	cached := make(map[string]StallLookupResult)
+	seenOffer := make(map[string]map[string]bool)
+
+	for _, r := range a.marketRecords {
+		if r.Stock <= 0 || r.RoomID <= 0 {
+			continue
+		}
+		cls := strings.TrimSpace(r.ClassName)
+		clsLow := strings.ToLower(cls)
+		if clsLow == "" || clsLow == "post.it" || strings.HasPrefix(clsLow, "cf_") {
+			continue
+		}
+		priceText := strings.TrimSpace(r.PriceText)
+		if priceText == "" {
+			priceText = "Listed on stall"
+		}
+		if seenOffer[clsLow] == nil {
+			seenOffer[clsLow] = make(map[string]bool)
+		}
+		dedupeKey := fmt.Sprintf("%d|%s", r.RoomID, priceText)
+		if seenOffer[clsLow][dedupeKey] {
+			continue
+		}
+		seenOffer[clsLow][dedupeKey] = true
+
+		isCoin := (r.IsCoinOffer || r.ExchangeIsCoin) && r.PriceNum > 0
+		res := cached[clsLow]
+		if res.ClassName == "" {
+			res.ClassName = cls
+			res.Name = formatFurniClassName(cls)
+			res.Kind = r.Kind
+			res.IsCached = true
+		}
+		if r.Timestamp != "" && (res.UpdatedAt == "" || r.Timestamp > res.UpdatedAt) {
+			res.UpdatedAt = r.Timestamp
+		}
+		res.Offers = append(res.Offers, StallLookupOffer{
+			RoomID:    r.RoomID,
+			RoomName:  r.RoomName,
+			Owner:     r.RoomOwner,
+			PriceText: priceText,
+			PriceNum:  r.PriceNum,
+			IsCoin:    isCoin,
+		})
+		cached[clsLow] = res
+	}
+
+	for clsLow, res := range cached {
+		sort.Slice(res.Offers, func(i, j int) bool {
+			if res.Offers[i].IsCoin != res.Offers[j].IsCoin {
+				return res.Offers[i].IsCoin
+			}
+			if res.Offers[i].IsCoin && res.Offers[i].PriceNum != res.Offers[j].PriceNum {
+				return res.Offers[i].PriceNum < res.Offers[j].PriceNum
+			}
+			return res.Offers[i].RoomName < res.Offers[j].RoomName
+		})
+		res.TotalStalls = len(res.Offers)
+		if res.UpdatedAt != "" {
+			res.UpdatedAt = "saved " + res.UpdatedAt
+		} else {
+			res.UpdatedAt = "saved"
+		}
+		if entry, ok := a.lookupBobbaValueLocked(res.Name); ok {
+			res.BobbaValue = entry.Value
+		}
+		cached[clsLow] = res
+	}
+
+	return cached
+}
+
+// GetStallFinderState returns deduplicated furni items (1 per class) + latest IN 1307 results
+// (pre-populated with cached stalls from market_records.local.json).
 func (a *App) GetStallFinderState() StallFinderState {
 	a.mu.RLock()
 	defer a.mu.RUnlock()
+
+	cachedResults := a.buildCachedStallResultsLocked()
 
 	// Map currently-in-room classes to a live object ID in the current room.
 	inRoomByClass := make(map[string]RoomFurniItem)
@@ -176,7 +273,7 @@ func (a *App) GetStallFinderState() StallFinderState {
 	buildItem := func(clsLow string, base FurniCatalogItem) FurniCatalogItem {
 		if live, ok := inRoomByClass[clsLow]; ok {
 			base.InCurrentRoom = true
-			base.ObjectID = live.ID
+			base.ObjectID = sanitizeFurniObjectID(live.ID)
 			base.Kind = live.Kind
 			if live.ColorHex != "" {
 				base.ColorHex = live.ColorHex
@@ -184,15 +281,21 @@ func (a *App) GetStallFinderState() StallFinderState {
 			currentRoomCount++
 		} else {
 			base.InCurrentRoom = false
+			base.ObjectID = sanitizeFurniObjectID(base.ObjectID)
 		}
 		base.Name = formatFurniClassName(base.ClassName)
 		base.IconURL = loadFurniIconDataURL(base.ClassName)
 		if entry, ok := a.lookupBobbaValueLocked(base.Name); ok {
 			base.BobbaValue = entry.Value
 		}
-		if res, ok := a.stallResultsByClass[clsLow]; ok {
+		res, hasRes := a.stallResultsByClass[clsLow]
+		if !hasRes {
+			res, hasRes = cachedResults[clsLow]
+		}
+		if hasRes {
 			base.StallCount = res.TotalStalls
 			base.LastQueriedAt = res.UpdatedAt
+			base.StallCached = res.IsCached
 			lowest := 0
 			for _, off := range res.Offers {
 				if off.IsCoin && off.PriceNum > 0 && (lowest == 0 || off.PriceNum < lowest) {
@@ -217,7 +320,7 @@ func (a *App) GetStallFinderState() StallFinderState {
 			Name:         formatFurniClassName(live.ClassName),
 			Kind:         live.Kind,
 			ColorHex:     live.ColorHex,
-			ObjectID:     live.ID,
+			ObjectID:     sanitizeFurniObjectID(live.ID),
 			LastRoomID:   a.currentRoom.ID,
 			LastRoomName: a.currentRoom.Name,
 		}))
@@ -230,7 +333,11 @@ func (a *App) GetStallFinderState() StallFinderState {
 		return strings.ToLower(items[i].Name) < strings.ToLower(items[j].Name)
 	})
 
-	results := make(map[string]StallLookupResult, len(a.stallResultsByClass))
+	results := make(map[string]StallLookupResult, len(cachedResults)+len(a.stallResultsByClass))
+	for k, v := range cachedResults {
+		v.IconURL = loadFurniIconDataURL(v.ClassName)
+		results[k] = v
+	}
 	for k, v := range a.stallResultsByClass {
 		v.IconURL = loadFurniIconDataURL(v.ClassName)
 		if entry, ok := a.lookupBobbaValueLocked(v.Name); ok {
@@ -323,17 +430,20 @@ func (a *App) handleOriginsFurniStalls1307(data []byte, ts string) {
 	a.mu.Lock()
 	var item RoomFurniItem
 	var foundItem bool
+	var inCurrentRoom bool
 	if rf, exists := a.roomFurni[objKey]; exists {
 		item = rf
 		foundItem = true
+		inCurrentRoom = true
 	} else if rf, exists := a.roomFurni["w:"+objKey]; exists {
 		item = rf
 		foundItem = true
+		inCurrentRoom = true
 	} else {
 		for _, cat := range a.furniCatalog {
-			if cat.ObjectID == objKey {
+			if sanitizeFurniObjectID(cat.ObjectID) == objKey {
 				item = RoomFurniItem{
-					ID:        cat.ObjectID,
+					ID:        objKey,
 					Kind:      cat.Kind,
 					ClassName: cat.ClassName,
 					Name:      cat.Name,
@@ -471,6 +581,23 @@ func (a *App) handleOriginsFurniStalls1307(data []byte, ts string) {
 	if a.stallResultsByClass == nil {
 		a.stallResultsByClass = make(map[string]StallLookupResult)
 	}
+	// If the server returned 0 stalls for an object ID that isn't in the current room,
+	// keep any saved stalls from market_records visible instead of wiping them out.
+	if resp.TotalStalls == 0 && !inCurrentRoom {
+		cachedAll := a.buildCachedStallResultsLocked()
+		if cachedRes, ok := cachedAll[clsLow]; ok && len(cachedRes.Offers) > 0 {
+			cachedRes.ObjectID = objKey
+			cachedRes.Kind = item.Kind
+			cachedRes.BobbaValue = bobbaVal
+			cachedRes.IsCached = true
+			cachedRes.Seq = a.stallLookupSeq
+			cachedRes.UpdatedAt = fmt.Sprintf("%s (0 live — showing saved)", ts)
+			a.stallResultsByClass[clsLow] = cachedRes
+			a.mu.Unlock()
+			a.saveFurniCatalogAsync()
+			return
+		}
+	}
 	a.stallResultsByClass[clsLow] = StallLookupResult{
 		ClassName:   item.ClassName,
 		Name:        displayName,
@@ -479,6 +606,7 @@ func (a *App) handleOriginsFurniStalls1307(data []byte, ts string) {
 		BobbaValue:  bobbaVal,
 		TotalStalls: resp.TotalStalls,
 		HasMore:     resp.HasMore,
+		IsCached:    false,
 		UpdatedAt:   ts,
 		Seq:         a.stallLookupSeq,
 		Offers:      lookupOffers,
@@ -499,7 +627,8 @@ func (a *App) QueryFurniStalls(kind string, objectID string) error {
 	if a.ext == nil {
 		return fmt.Errorf("not connected to G-Earth")
 	}
-	id, err := strconv.Atoi(strings.TrimSpace(objectID))
+	cleanID := sanitizeFurniObjectID(objectID)
+	id, err := strconv.Atoi(cleanID)
 	if err != nil || id <= 0 {
 		return fmt.Errorf("invalid furni object ID: %q", objectID)
 	}
@@ -512,6 +641,95 @@ func (a *App) QueryFurniStalls(kind string, objectID string) error {
 	return nil
 }
 
+// FindItemStallsSmart queries OUT 1307 immediately if the item is in the current room.
+// If the item is not in the current room but we previously saw it in another room,
+// it jumps to that room first and automatically runs OUT 1307 once the room loads.
+func (a *App) FindItemStallsSmart(className string, kind string, objectID string) (string, error) {
+	if a.ext == nil {
+		return "", fmt.Errorf("not connected to G-Earth")
+	}
+	clsLow := strings.ToLower(strings.TrimSpace(className))
+
+	a.mu.Lock()
+	// 1. Check if this class is already live in the current room.
+	for _, it := range a.roomFurni {
+		if it.IsMarketStall {
+			continue
+		}
+		if strings.ToLower(strings.TrimSpace(it.ClassName)) == clsLow {
+			liveKind := it.Kind
+			liveID := sanitizeFurniObjectID(it.ID)
+			a.pendingStallLookupRoomID = 0
+			a.pendingStallLookupClass = ""
+			a.pendingStallLookupKind = ""
+			a.pendingStallLookupObjID = ""
+			a.mu.Unlock()
+			if err := a.QueryFurniStalls(liveKind, liveID); err != nil {
+				return "", err
+			}
+			return "", nil
+		}
+	}
+
+	// 2. Not in current room — find a previously seen room for this item.
+	targetRoomID := 0
+	targetRoomName := ""
+	targetKind := kind
+	targetObjID := sanitizeFurniObjectID(objectID)
+	if cat, ok := a.furniCatalog[clsLow]; ok {
+		if cat.LastRoomID > 0 {
+			targetRoomID = cat.LastRoomID
+			targetRoomName = cat.LastRoomName
+		}
+		if targetKind == "" {
+			targetKind = cat.Kind
+		}
+		if targetObjID == "" {
+			targetObjID = sanitizeFurniObjectID(cat.ObjectID)
+		}
+	}
+	if targetRoomID == 0 {
+		for _, r := range a.marketRecords {
+			if r.RoomID > 0 && strings.ToLower(strings.TrimSpace(r.ClassName)) == clsLow {
+				targetRoomID = r.RoomID
+				targetRoomName = r.RoomName
+				break
+			}
+		}
+	}
+
+	alreadyInTarget := targetRoomID > 0 && a.currentRoom.ID == targetRoomID
+	if targetRoomID > 0 && !alreadyInTarget {
+		a.pendingStallLookupRoomID = targetRoomID
+		a.pendingStallLookupClass = clsLow
+		a.pendingStallLookupKind = targetKind
+		a.pendingStallLookupObjID = targetObjID
+		a.mu.Unlock()
+		if err := a.GoToRoom(targetRoomID); err != nil {
+			a.mu.Lock()
+			a.pendingStallLookupRoomID = 0
+			a.pendingStallLookupClass = ""
+			a.mu.Unlock()
+			return "", err
+		}
+		if strings.TrimSpace(targetRoomName) != "" {
+			return fmt.Sprintf("Jumping to %s (#%d) to search live stalls…", targetRoomName, targetRoomID), nil
+		}
+		return fmt.Sprintf("Jumping to Room #%d to search live stalls…", targetRoomID), nil
+	}
+
+	a.pendingStallLookupRoomID = 0
+	a.pendingStallLookupClass = ""
+	a.pendingStallLookupKind = ""
+	a.pendingStallLookupObjID = ""
+	a.mu.Unlock()
+
+	if err := a.QueryFurniStalls(targetKind, targetObjID); err != nil {
+		return "", err
+	}
+	return "", nil
+}
+
 // QueryFurniStallsList gently queries OUT 1307 for any caller-supplied list of items
 // (e.g. visible filtered rows, all saved items, or Bobba rares only).
 func (a *App) QueryFurniStallsList(targets []FurniStallTarget) (int, error) {
@@ -521,7 +739,7 @@ func (a *App) QueryFurniStallsList(targets []FurniStallTarget) (int, error) {
 	seen := make(map[string]bool)
 	queue := make([]FurniStallTarget, 0, len(targets))
 	for _, t := range targets {
-		id := strings.TrimSpace(t.ObjectID)
+		id := sanitizeFurniObjectID(t.ObjectID)
 		if id == "" || seen[id] {
 			continue
 		}

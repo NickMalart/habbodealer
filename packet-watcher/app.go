@@ -61,8 +61,12 @@ type App struct {
 	furniStallScanGen      uint64
 	furniStallScanDone     int
 	furniStallScanTotal    int
-	pendingFindStallRoomID int
-	pendingFindStallClass  string
+	pendingFindStallRoomID   int
+	pendingFindStallClass    string
+	pendingStallLookupRoomID int
+	pendingStallLookupClass  string
+	pendingStallLookupKind   string
+	pendingStallLookupObjID  string
 	bannedUsers            []BannedUser
 	watchlist              []string
 	modAlerts              []string

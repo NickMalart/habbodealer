@@ -36,7 +36,8 @@ const state = {
   stallFinder: { items: [], currentRoomCount: 0, totalCount: 0, currentRoomName: "", results: {}, lookupSeq: 0 },
   stallModalClass: null,
   stallModalItem: null,
-  stallModalWaitingSeq: 0
+  stallModalWaitingSeq: 0,
+  stallModalStatusNote: ""
 };
 
 const el = id => document.getElementById(id);
@@ -1480,10 +1481,13 @@ function renderStallModal() {
 
   const waiting = state.stallModalWaitingSeq > 0 && (!res || Number(res.seq || 0) <= state.stallModalWaitingSeq);
   if (waiting) {
-    ui.stallModalStatus.textContent = `Searching hotel stalls for ${ui.stallModalTitle.textContent} (OUT 1307)…`;
+    ui.stallModalStatus.textContent = state.stallModalStatusNote
+      || `Searching hotel stalls for ${ui.stallModalTitle.textContent} (OUT 1307)…`;
   } else if (res) {
+    state.stallModalStatusNote = "";
     const moreTxt = res.hasMore ? " (more exist)" : "";
-    ui.stallModalStatus.textContent = `Found ${res.totalStalls} stall${res.totalStalls === 1 ? "" : "s"}${moreTxt} • Updated ${res.updatedAt || "just now"}`;
+    const cachedTag = res.isCached ? " • Saved" : "";
+    ui.stallModalStatus.textContent = `Found ${res.totalStalls} stall${res.totalStalls === 1 ? "" : "s"}${moreTxt}${cachedTag} • Updated ${res.updatedAt || "just now"}`;
   } else {
     ui.stallModalStatus.textContent = "Click Search Again to query hotel stalls.";
   }
@@ -1567,6 +1571,7 @@ async function openStallFinderModal(item, triggerQuery) {
   const clsLow = String(item.className || "").toLowerCase();
   state.stallModalClass = clsLow;
   state.stallModalItem = item;
+  state.stallModalStatusNote = "";
   ui.stallModal.hidden = false;
   if (triggerQuery) {
     state.stallModalWaitingSeq = Number((state.stallFinder && state.stallFinder.lookupSeq) || 0) || 1;
@@ -1576,11 +1581,20 @@ async function openStallFinderModal(item, triggerQuery) {
     }
     renderStallModal();
     const api = backend();
-    if (api && api.QueryFurniStalls) {
+    if (api && (api.FindItemStallsSmart || api.QueryFurniStalls)) {
       try {
-        await api.QueryFurniStalls(item.kind, item.objectId);
+        if (api.FindItemStallsSmart) {
+          const msg = await api.FindItemStallsSmart(item.className, item.kind, item.objectId);
+          if (msg) {
+            state.stallModalStatusNote = msg;
+            showToast(msg);
+          }
+        } else {
+          await api.QueryFurniStalls(item.kind, item.objectId);
+        }
       } catch (e) {
         state.stallModalWaitingSeq = 0;
+        state.stallModalStatusNote = "";
         showToast(String(e));
       }
     }
@@ -1592,6 +1606,7 @@ function closeStallFinderModal() {
   state.stallModalClass = null;
   state.stallModalItem = null;
   state.stallModalWaitingSeq = 0;
+  state.stallModalStatusNote = "";
   if (ui.stallModal) ui.stallModal.hidden = true;
 }
 
@@ -1673,9 +1688,10 @@ function renderStallFinder() {
 
     const lastTd = document.createElement("td");
     if (it.lastQueriedAt) {
+      const suffix = it.stallCached ? " (saved)" : "";
       lastTd.textContent = it.stallCount > 0
-        ? (it.lowestPrice > 0 ? `${it.stallCount} stalls • from ${it.lowestPrice}c` : `${it.stallCount} stalls`)
-        : "0 stalls";
+        ? (it.lowestPrice > 0 ? `${it.stallCount} stalls • from ${it.lowestPrice}c${suffix}` : `${it.stallCount} stalls${suffix}`)
+        : `0 stalls${suffix}`;
     } else {
       lastTd.textContent = "—";
     }
@@ -1685,7 +1701,11 @@ function renderStallFinder() {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "small";
-    btn.textContent = "Find Stalls";
+    const willJump = !it.inCurrentRoom && it.lastRoomId > 0;
+    btn.textContent = willJump ? "Go & Search" : "Find Stalls";
+    if (willJump) {
+      btn.title = `Jump to ${it.lastRoomName || "Room #" + it.lastRoomId} and search live stalls`;
+    }
     btn.addEventListener("click", ev => {
       ev.stopPropagation();
       openStallFinderModal(it, true);

@@ -383,7 +383,40 @@ func (a *App) observeSuitePacket(dir g.Direction, header uint16, data []byte, at
 			delete(a.silentScanStalls, openStallID)
 		}
 		shouldFindStall := a.pendingFindStallClass != "" && a.pendingFindStallRoomID > 0 && a.currentRoom.ID == a.pendingFindStallRoomID
+		pendingLookupKind := ""
+		pendingLookupID := ""
+		if a.pendingStallLookupClass != "" && a.pendingStallLookupRoomID > 0 && a.currentRoom.ID == a.pendingStallLookupRoomID {
+			wantCls := a.pendingStallLookupClass
+			for _, it := range a.roomFurni {
+				if !it.IsMarketStall && strings.ToLower(strings.TrimSpace(it.ClassName)) == wantCls {
+					pendingLookupKind = it.Kind
+					pendingLookupID = sanitizeFurniObjectID(it.ID)
+					break
+				}
+			}
+			if pendingLookupID != "" {
+				a.pendingStallLookupRoomID = 0
+				a.pendingStallLookupClass = ""
+				a.pendingStallLookupKind = ""
+				a.pendingStallLookupObjID = ""
+			} else if !strings.EqualFold(a.pendingStallLookupKind, "wall") {
+				// Floor item not found in this room (e.g. picked up); fall back to saved ID.
+				pendingLookupKind = a.pendingStallLookupKind
+				pendingLookupID = a.pendingStallLookupObjID
+				a.pendingStallLookupRoomID = 0
+				a.pendingStallLookupClass = ""
+				a.pendingStallLookupKind = ""
+				a.pendingStallLookupObjID = ""
+			}
+		}
 		a.mu.Unlock()
+
+		if pendingLookupID != "" && a.ext != nil {
+			go func(k, id string) {
+				time.Sleep(350 * time.Millisecond)
+				_ = a.QueryFurniStalls(k, id)
+			}(pendingLookupKind, pendingLookupID)
+		}
 
 		if openStallID > 0 && a.ext != nil {
 			go func(sid int) {
@@ -439,19 +472,49 @@ func (a *App) observeSuitePacket(dir g.Direction, header uint16, data []byte, at
 		for _, line := range strings.Split(raw, "\r") {
 			line = strings.TrimSpace(strings.TrimSuffix(line, "\x02"))
 			cols := strings.Split(line, "\t")
-			if len(cols) >= 5 && cols[0] != "" {
+			if len(cols) >= 5 {
+				cleanID := sanitizeFurniObjectID(cols[0])
+				if cleanID == "" {
+					continue
+				}
 				wItem := RoomFurniItem{
-					ID:        cols[0],
+					ID:        cleanID,
 					Kind:      "Wall",
 					ClassName: cols[1],
 					Name:      formatFurniClassName(cols[1]),
 					State:     cols[4],
 				}
-				a.roomFurni["w:"+cols[0]] = wItem
+				a.roomFurni["w:"+cleanID] = wItem
 				a.recordFurniCatalogLocked(wItem)
 			}
 		}
+		pendingLookupKind := ""
+		pendingLookupID := ""
+		if a.pendingStallLookupClass != "" && a.pendingStallLookupRoomID > 0 && a.currentRoom.ID == a.pendingStallLookupRoomID {
+			wantCls := a.pendingStallLookupClass
+			for _, it := range a.roomFurni {
+				if !it.IsMarketStall && strings.ToLower(strings.TrimSpace(it.ClassName)) == wantCls {
+					pendingLookupKind = it.Kind
+					pendingLookupID = sanitizeFurniObjectID(it.ID)
+					break
+				}
+			}
+			if pendingLookupID == "" {
+				pendingLookupKind = a.pendingStallLookupKind
+				pendingLookupID = a.pendingStallLookupObjID
+			}
+			a.pendingStallLookupRoomID = 0
+			a.pendingStallLookupClass = ""
+			a.pendingStallLookupKind = ""
+			a.pendingStallLookupObjID = ""
+		}
 		a.mu.Unlock()
+		if pendingLookupID != "" && a.ext != nil {
+			go func(k, id string) {
+				time.Sleep(350 * time.Millisecond)
+				_ = a.QueryFurniStalls(k, id)
+			}(pendingLookupKind, pendingLookupID)
+		}
 
 	case 88: // STUFFDATAUPDATE
 		if idStr, p1, ok := readShockwaveInString(data, 0); ok {
