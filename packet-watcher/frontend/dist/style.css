@@ -1385,12 +1385,14 @@ header {
   border-radius: 5px;
   padding: 1px;
 }
+
 .item-with-icon {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   vertical-align: middle;
 }
+
 .flip-detail-summary {
   font-size: 12.5px;
   line-height: 1.45;

@@ -397,37 +397,83 @@ func (a *App) startup(ctx context.Context) {
 // 笏笏 Workspace root detection 笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏笏
 
 func (a *App) resolveWorkspaceRoot() string {
+	// Explicit override wins (e.g. HABBODEALER_ROOT=d:\Habbo-Sandbox\habbodealer).
+	if env := strings.TrimSpace(os.Getenv("HABBODEALER_ROOT")); env != "" {
+		if abs, err := filepath.Abs(env); err == nil && dirExists(abs) {
+			return abs
+		}
+	}
+
 	cwd, _ := os.Getwd()
 	exePath, _ := os.Executable()
 	exeDir := filepath.Dir(exePath)
 
-	candidates := []string{cwd, exeDir, filepath.Dir(cwd), filepath.Dir(exeDir)}
+	// Seed candidates and walk a few ancestors up from each, so a launcher exe
+	// parked in <app>\build\bin still reaches the true workspace root. Without
+	// this, heuristic hits on nested app folders (they contain app.go+main.go!)
+	// yield a bogus root and builds die with "The directory name is invalid".
+	ordered := []string{}
 	seen := map[string]struct{}{}
+	addCandidate := func(c string) {
+		cur := c
+		for i := 0; i < 6 && cur != ""; i++ {
+			abs, err := filepath.Abs(cur)
+			if err != nil {
+				break
+			}
+			if _, dup := seen[abs]; !dup {
+				seen[abs] = struct{}{}
+				ordered = append(ordered, abs)
+			}
+			parent := filepath.Dir(abs)
+			if parent == abs {
+				break
+			}
+			cur = parent
+		}
+	}
+	addCandidate(cwd)
+	addCandidate(exeDir)
 
-	for _, c := range candidates {
-		if c == "" {
-			continue
+	// Pass 1 (strong signal): a folder holding several known app subdirectories.
+	for _, abs := range ordered {
+		if countKnownSubdirs(abs) >= 3 {
+			return abs
 		}
-		abs, err := filepath.Abs(c)
-		if err != nil {
-			continue
-		}
-		if _, ok := seen[abs]; ok {
-			continue
-		}
-		seen[abs] = struct{}{}
-		// workspace root has both app.go and main.go side by side
+	}
+	// Pass 2 (legacy heuristic): workspace root has app.go and main.go side by side.
+	for _, abs := range ordered {
 		if fileExists(filepath.Join(abs, "app.go")) && fileExists(filepath.Join(abs, "main.go")) {
 			return abs
 		}
 	}
+	// Pass 3: deterministic absolute fallback (never return a relative dir for exec).
 	if cwd != "" {
-		return cwd
+		if abs, err := filepath.Abs(cwd); err == nil {
+			return abs
+		}
 	}
-	if exeDir != "" {
-		return exeDir
+	if abs, err := filepath.Abs("."); err == nil {
+		return abs
 	}
 	return "."
+}
+
+// countKnownSubdirs scores how many declared build-target sources exist as
+// subdirectories of abs — a reliable fingerprint of the workspace root.
+func countKnownSubdirs(abs string) int {
+	n := 0
+	for _, t := range knownBuildTargets() {
+		if st, err := os.Stat(filepath.Join(abs, t.SrcDir)); err == nil && st.IsDir() {
+			n++
+		}
+	}
+	return n
+}
+
+func dirExists(path string) bool {
+	st, err := os.Stat(path)
+	return err == nil && st.IsDir()
 }
 
 func fileExists(path string) bool {
@@ -735,6 +781,14 @@ func (a *App) streamToLog(r io.ReadCloser, prefix, defaultKind string) {
 
 func (a *App) runCmd(dir string, args ...string) error {
 	cmd := exec.Command(args[0], args[1:]...)
+	if !filepath.IsAbs(dir) {
+		if ad, err := filepath.Abs(dir); err == nil {
+			dir = ad
+		}
+	}
+	if info, err := os.Stat(dir); err != nil || !info.IsDir() {
+		return fmt.Errorf("working directory does not exist: %q (bad workspace-root resolution?)", dir)
+	}
 	cmd.Dir = dir
 	hideWindow(cmd)
 
@@ -903,14 +957,14 @@ func (a *App) BuildAll() string {
 			a.building = false
 			a.mu.Unlock()
 			a.RefreshApps()
-			a.emitLog("笊絶武笊絶武 All builds complete 笊絶武笊絶武", "success")
+			a.emitLog("*** All builds complete ***", "success")
 		}()
 
 		root := a.resolveWorkspaceRoot()
 		targets := knownBuildTargets()
 
 		a.emitLog(fmt.Sprintf("Root: %s", root), "info")
-		a.emitLog(fmt.Sprintf("Building %d app(s)窶ｦ", len(targets)), "info")
+		a.emitLog(fmt.Sprintf("Building %d app(s)...", len(targets)), "info")
 
 		for _, t := range targets {
 			a.emitLog(fmt.Sprintf("笆ｶ [%s]", t.Name), "info")
@@ -956,7 +1010,7 @@ func (a *App) BuildSingle(appID string) string {
 			a.building = false
 			a.mu.Unlock()
 			a.RefreshApps()
-			a.emitLog("笊絶武笊絶武 Build complete 笊絶武笊絶武", "success")
+			a.emitLog("*** Build complete ***", "success")
 		}()
 
 		a.emitLog(fmt.Sprintf("笆ｶ [%s]", t.Name), "info")
